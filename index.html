@@ -144,8 +144,8 @@
       </div>
 
       <div class="role-tabs">
-        <button id="tabOwnerLogin" class="role-tab active" onclick="setLoginRole('owner')">Owner Login (2 Admins)</button>
-        <button id="tabEmpLogin" class="role-tab" onclick="setLoginRole('employee')">Employee Login</button>
+        <button id="tabOwnerLogin" class="role-tab active" onclick="setLoginRole('owner')">Administrative</button>
+        <button id="tabEmpLogin" class="role-tab" onclick="setLoginRole('employee')">Employee</button>
       </div>
 
       <div id="loginError" class="alert alert-error hidden"></div>
@@ -165,13 +165,8 @@
 
       <button class="btn btn-primary btn-block" onclick="handleLogin()">Sign In</button>
 
-      <div class="demo-box">
-        <p>Quick Fill Login</p>
-        <div class="demo-grid">
-          <button class="demo-btn" onclick="quickFill('owner','9241008571','0857112345')"><strong>Dr. G.N. Patil</strong><br/>Owner • 9241008571</button>
-          <button class="demo-btn" onclick="quickFill('owner','9886030311','3031112345')"><strong>Suresh</strong><br/>Owner • 9886030311</button>
-          <button class="demo-btn" onclick="quickFill('employee','9611160251','1234')" style="grid-column: span 2;"><strong>Dhanalakshmi</strong><br/>Staff • 9611160251</button>
-        </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openOtpModal()">Forgot / Reset Password (Mobile OTP)</button>
       </div>
     </div>
   </div>
@@ -207,15 +202,28 @@
 
         <div class="card">
           <div class="card-title">
+            <span>Employee Sales Performance</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Staff</th><th>Bills Count</th><th>Gross Sales</th><th>Refunds</th><th>Net Sales</th><th>Balance Due</th></tr></thead>
+              <tbody id="perfBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
             <span>Recent Bills & Invoices</span>
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-outline btn-sm" onclick="switchTab('rx')">+ New Rx</button>
               <button class="btn btn-primary btn-sm" onclick="switchTab('billing')">+ New Bill</button>
+              <button class="btn btn-danger btn-sm" id="btnClearAllBills" onclick="clearAllBillingDetails()">Clear All Billing</button>
             </div>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Bill No</th><th>Customer</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+              <thead><tr><th>Bill No</th><th>Customer</th><th>Billed By</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody id="recentBillsBody"></tbody>
             </table>
           </div>
@@ -353,6 +361,16 @@
           </div>
           <button class="btn btn-primary btn-block" onclick="createBill()">Generate & Save Bill</button>
         </div>
+
+        <div class="card">
+          <div class="card-title"><span>Customer Records (Delete Customer Data)</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Customer</th><th>Phone</th><th>Address</th><th>Bills</th><th>Action</th></tr></thead>
+              <tbody id="customerBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- STAFF CONTROL (OWNERS ONLY) -->
@@ -429,6 +447,59 @@
     </div>
   </div>
 
+  <!-- MOBILE OTP RESET PASSWORD MODAL -->
+  <div id="otpModal" class="modal-bg hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="card-title">
+        <span>Reset Password via Mobile OTP</span>
+        <button class="btn btn-outline btn-sm" onclick="closeOtpModal()">Close</button>
+      </div>
+      <div id="otpMsg" class="alert alert-success hidden"></div>
+      <div id="otpErr" class="alert alert-error hidden"></div>
+      <div class="form-group">
+        <label>Registered Mobile Number (Admin or Employee)</label>
+        <input id="otpPhone" class="form-control" type="tel" placeholder="Enter 10-digit mobile" />
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="sendMobileOtp()">Send OTP</button>
+        <span id="otpHint" style="font-size:12px; color:var(--navy); align-self:center;"></span>
+      </div>
+      <div class="form-group">
+        <label>Enter 6-Digit OTP</label>
+        <input id="otpCode" class="form-control" type="tel" maxlength="6" placeholder="6-digit OTP" />
+      </div>
+      <div class="form-group">
+        <label>New Password / PIN</label>
+        <input id="otpNewPass" class="form-control" type="password" placeholder="Enter new password" />
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onclick="verifyOtpAndReset()">Verify OTP & Reset Password</button>
+    </div>
+  </div>
+
+  <!-- REFUND ISSUE MODAL -->
+  <div id="refundModal" class="modal-bg hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="card-title">
+        <span>Issue Refund</span>
+        <button class="btn btn-outline btn-sm" onclick="closeRefundModal()">Close</button>
+      </div>
+      <input type="hidden" id="refundBillNo" />
+      <div id="refundInfo" class="meta-box"></div>
+      <div class="form-group">
+        <label>Refund Amount (₹)</label>
+        <input id="refundAmount" class="form-control" type="number" min="1" />
+      </div>
+      <div class="form-group">
+        <label>Refund Reason</label>
+        <input id="refundReason" class="form-control" placeholder="e.g. Frame exchange / cancelled order" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeRefundModal()">Cancel</button>
+        <button class="btn btn-gold" onclick="submitRefund()">Confirm Refund</button>
+      </div>
+    </div>
+  </div>
+
   <!-- INVOICE MODAL -->
   <div id="invoiceModal" class="modal-bg hidden">
     <div class="modal-card">
@@ -453,11 +524,7 @@
       { id: "EMP-1", name: "Dhanalakshmi", phone: "9611160251", password: "1234", role: "employee", active: true }
     ];
 
-    const DEFAULT_BILLS = [
-      { billNo: "GUR-2026-00482", dateTime: "26-Dec-2026, 11:32 AM", dueDate: "28-Dec-2026", customerName: "Gurpreet Singh", phone: "9812345678", address: "BSK 6th Stage, Bengaluru", billedBy: "Rajesh K.", itemsJson: "Titan Rimless Frame + Crizal Progressive Blue-Cut", subtotal: 6999, discount: 924.9, gst: 863.84, grandTotal: 6938, advance: 3000, balanceDue: 3938, paymentMode: "UPI / GPay", status: "Partially Paid" },
-      { billNo: "GUR-2026-00483", dateTime: "26-Dec-2026, 12:05 PM", dueDate: "27-Dec-2026", customerName: "Ananya Rao", phone: "9845011223", address: "Chikkegowdanapalya, Bengaluru", billedBy: "Priya M.", itemsJson: "Acetate Round Frame + Anti-Glare Single Vision", subtotal: 2400, discount: 200, gst: 264, grandTotal: 2464, advance: 2464, balanceDue: 0, paymentMode: "Cash", status: "Paid" },
-      { billNo: "GUR-2026-00484", dateTime: "26-Dec-2026, 12:30 PM", dueDate: "29-Dec-2026", customerName: "Kiran Kumar", phone: "9900122334", address: "Banashankari, Bengaluru", billedBy: "Suresh", itemsJson: "Photochromic Bifocal Lenses + Metal Frame", subtotal: 4200, discount: 200, gst: 480, grandTotal: 4480, advance: 2000, balanceDue: 2480, paymentMode: "UPI / GPay", status: "Partially Paid" }
-    ];
+    const DEFAULT_BILLS = [];
 
     let state = {
       users: [], attendance: [], prescriptions: [], bills: [],
@@ -520,7 +587,7 @@
         }
         if (data && Array.isArray(data.attendance)) state.attendance = data.attendance;
         if (data && Array.isArray(data.prescriptions)) state.prescriptions = data.prescriptions;
-        if (data && Array.isArray(data.bills) && data.bills.length > 0) state.bills = data.bills;
+        if (data && Array.isArray(data.bills)) state.bills = data.bills;
         saveLocal();
         renderAll();
         badge.textContent = "☁ Cloud Synced";
@@ -582,7 +649,7 @@
       state.currentUser = user;
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
-      document.getElementById("userGreeting").textContent = `${user.name} (${user.role.toUpperCase()})`;
+      document.getElementById("userGreeting").textContent = user.role === "owner" ? "Administrative" : `${user.name} (Employee)`;
       document.getElementById("navStaff").classList.toggle("hidden", user.role !== "owner");
       renderAll();
       syncFromCloud(false);
@@ -917,6 +984,147 @@
       renderAll();
     }
 
+
+    let pendingOtp = { phone: "", code: "", expiresAt: 0 };
+
+    function isAdmin() {
+      return state.currentUser && state.currentUser.role === "owner";
+    }
+
+    function openOtpModal() {
+      document.getElementById("otpPhone").value = document.getElementById("loginPhone").value.trim();
+      document.getElementById("otpCode").value = "";
+      document.getElementById("otpNewPass").value = "";
+      document.getElementById("otpHint").textContent = "";
+      document.getElementById("otpMsg").classList.add("hidden");
+      document.getElementById("otpErr").classList.add("hidden");
+      document.getElementById("otpModal").classList.remove("hidden");
+    }
+    function closeOtpModal() { document.getElementById("otpModal").classList.add("hidden"); }
+
+    function sendMobileOtp() {
+      const phone = document.getElementById("otpPhone").value.trim();
+      const err = document.getElementById("otpErr");
+      const user = state.users.find(u => String(u.phone).trim() === phone);
+      if (!user) {
+        err.textContent = "Mobile number not registered.";
+        err.classList.remove("hidden");
+        return;
+      }
+      err.classList.add("hidden");
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      pendingOtp = { phone, code, expiresAt: Date.now() + 5 * 60 * 1000 };
+      document.getElementById("otpHint").textContent = `Demo OTP: ${code}`;
+      pushToCloud("OtpLogs", { phone, role: user.role, otpSentAt: new Date().toISOString() });
+    }
+
+    function verifyOtpAndReset() {
+      const phone = document.getElementById("otpPhone").value.trim();
+      const code = document.getElementById("otpCode").value.trim();
+      const newPass = document.getElementById("otpNewPass").value.trim();
+      const err = document.getElementById("otpErr");
+      const msg = document.getElementById("otpMsg");
+      if (!pendingOtp.code || pendingOtp.phone !== phone || Date.now() > pendingOtp.expiresAt) {
+        err.textContent = "Request a fresh OTP first.";
+        err.classList.remove("hidden");
+        return;
+      }
+      if (code !== pendingOtp.code) {
+        err.textContent = "Invalid OTP code.";
+        err.classList.remove("hidden");
+        return;
+      }
+      if (!newPass || newPass.length < 4) {
+        err.textContent = "Enter a new password (at least 4 characters).";
+        err.classList.remove("hidden");
+        return;
+      }
+      const idx = state.users.findIndex(u => String(u.phone).trim() === phone);
+      if (idx === -1) return;
+      state.users[idx].password = newPass;
+      saveLocal();
+      pushToCloud("Users", state.users[idx]);
+      pendingOtp = { phone: "", code: "", expiresAt: 0 };
+      err.classList.add("hidden");
+      msg.textContent = "Password updated successfully. You can now sign in.";
+      msg.classList.remove("hidden");
+      document.getElementById("loginPhone").value = phone;
+      document.getElementById("loginPassword").value = newPass;
+    }
+
+    function adminResetEmpPassword(id) {
+      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      const nextPw = prompt(`Enter new password for ${u.name} (${u.phone}):`, u.password);
+      if (!nextPw || !nextPw.trim()) return;
+      u.password = nextPw.trim();
+      saveLocal();
+      pushToCloud("Users", u);
+      const msg = document.getElementById("staffMsg");
+      msg.textContent = `Password reset for ${u.name}`;
+      msg.classList.remove("hidden");
+      renderAll();
+    }
+
+    function deleteBill(billNo) {
+      if (!confirm(`Delete bill ${billNo}?`)) return;
+      state.bills = state.bills.filter(b => b.billNo !== billNo);
+      saveLocal();
+      pushToCloud("Bills", { billNo, deletedAt: new Date().toISOString() }, "delete");
+      renderAll();
+    }
+
+    function clearAllBillingDetails() {
+      if (!confirm("Delete ALL billing details and reset Total Sales & Balance Due to ₹0?")) return;
+      state.bills = [];
+      saveLocal();
+      pushToCloud("Bills", { clearedAt: new Date().toISOString() }, "clear");
+      renderAll();
+    }
+
+    function deleteCustomerData(phone, name) {
+      if (!confirm(`Delete customer data and bills for ${name || phone}?`)) return;
+      state.bills = state.bills.filter(b => String(b.phone || "") !== String(phone || ""));
+      state.prescriptions = state.prescriptions.filter(r => String(r.phone || "") !== String(phone || ""));
+      saveLocal();
+      pushToCloud("Customers", { phone, name, deletedAt: new Date().toISOString() }, "delete");
+      renderAll();
+    }
+
+    function openRefundModal(billNo) {
+      const b = state.bills.find(x => x.billNo === billNo);
+      if (!b) return;
+      const refunded = Number(b.refunded || 0);
+      const maxRefund = Math.max(0, Number(b.advance || 0) - refunded);
+      document.getElementById("refundBillNo").value = billNo;
+      document.getElementById("refundInfo").innerHTML = `<strong>Bill:</strong> ${billNo} | <strong>Customer:</strong> ${b.customerName}<br/><strong>Advance Paid:</strong> ₹${b.advance || 0} | <strong>Already Refunded:</strong> ₹${refunded}`;
+      document.getElementById("refundAmount").value = maxRefund || "";
+      document.getElementById("refundReason").value = "";
+      document.getElementById("refundModal").classList.remove("hidden");
+    }
+
+    function closeRefundModal() { document.getElementById("refundModal").classList.add("hidden"); }
+
+    function submitRefund() {
+      const billNo = document.getElementById("refundBillNo").value;
+      const amt = Number(document.getElementById("refundAmount").value) || 0;
+      const reason = document.getElementById("refundReason").value.trim() || "Refund issued";
+      const idx = state.bills.findIndex(b => b.billNo === billNo);
+      if (idx === -1 || amt <= 0) { alert("Enter a valid refund amount."); return; }
+      const b = state.bills[idx];
+      b.refunded = Number(b.refunded || 0) + amt;
+      b.refundReason = reason;
+      b.grandTotal = Math.max(0, Number(b.grandTotal || 0) - amt);
+      b.balanceDue = Math.max(0, Number(b.balanceDue || 0));
+      b.status = "Refunded";
+      state.bills[idx] = b;
+      saveLocal();
+      pushToCloud("Refunds", { billNo, customerName: b.customerName, amount: amt, reason, dateTime: new Date().toLocaleString("en-IN") });
+      closeRefundModal();
+      renderAll();
+    }
+
     function renderAll() {
       const totalSales = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
       const totalDue = state.bills.reduce((s, b) => s + Number(b.balanceDue || 0), 0);
@@ -925,15 +1133,59 @@
       document.getElementById("kpiDue").textContent = "₹" + totalDue.toLocaleString("en-IN");
       document.getElementById("kpiAtt").textContent = state.attendance.length;
 
+      const perfMap = {};
+      state.bills.forEach(b => {
+        const staff = b.billedBy || "Staff";
+        if (!perfMap[staff]) perfMap[staff] = { count: 0, gross: 0, refunds: 0, due: 0 };
+        const ref = Number(b.refunded || 0);
+        perfMap[staff].count += 1;
+        perfMap[staff].gross += Number(b.grandTotal || 0) + ref;
+        perfMap[staff].refunds += ref;
+        perfMap[staff].due += Number(b.balanceDue || 0);
+      });
+      document.getElementById("perfBody").innerHTML = Object.entries(perfMap).map(([staff, p]) => `
+        <tr>
+          <td><strong>${staff}</strong></td>
+          <td>${p.count}</td>
+          <td>₹${p.gross.toLocaleString("en-IN")}</td>
+          <td>₹${p.refunds.toLocaleString("en-IN")}</td>
+          <td><strong>₹${Math.max(0, p.gross - p.refunds).toLocaleString("en-IN")}</strong></td>
+          <td>₹${p.due.toLocaleString("en-IN")}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No employee sales yet.</td></tr>`;
+
       document.getElementById("recentBillsBody").innerHTML = state.bills.map(b => `
         <tr>
           <td><strong>${b.billNo}</strong></td>
           <td>${b.customerName}</td>
+          <td>${b.billedBy || "-"}</td>
           <td>₹${b.grandTotal}</td>
           <td><span class="badge ${b.balanceDue > 0 ? 'badge-partial' : 'badge-paid'}">${b.status}</span></td>
-          <td><button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button></td>
+          <td>
+            <div class="action-group">
+              <button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button>
+              <button class="btn btn-gold btn-sm" onclick="openRefundModal('${b.billNo}')">Refund</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteBill('${b.billNo}')">Delete</button>
+            </div>
+          </td>
         </tr>
-      `).join("");
+      `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No bills yet. Total Sales & Balance Due are ₹0.</td></tr>`;
+
+      const custMap = {};
+      state.bills.forEach(b => {
+        const key = `${b.customerName || 'Customer'}|${b.phone || ''}`;
+        if (!custMap[key]) custMap[key] = { name: b.customerName || "Customer", phone: b.phone || "-", address: b.address || "-", count: 0 };
+        custMap[key].count += 1;
+      });
+      document.getElementById("customerBody").innerHTML = Object.values(custMap).map(c => `
+        <tr>
+          <td><strong>${c.name}</strong></td>
+          <td>${c.phone}</td>
+          <td>${c.address}</td>
+          <td>${c.count}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteCustomerData('${c.phone}', '${c.name.replace(/'/g, "")}')">Delete Data</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No customer records.</td></tr>`;
 
       document.getElementById("attBody").innerHTML = state.attendance.map(a => `
         <tr>
@@ -972,10 +1224,11 @@
           <td><span class="badge ${isActive ? 'badge-paid' : 'badge-inactive'}">${isActive ? 'Active' : 'Inactive'}</span></td>
           <td>
             ${u.role === 'owner'
-              ? '<span style="font-size:11px; color:var(--muted);">Protected</span>'
+              ? `<button class="btn btn-outline btn-sm" onclick="adminResetEmpPassword('${u.id}')">Reset PW</button>`
               : `<div class="action-group">
                    <button class="btn btn-outline btn-sm" onclick="openEditEmp('${u.id}')">Edit</button>
-                   <button class="btn ${isActive ? 'btn-gold' : 'btn-success'} btn-sm" onclick="toggleEmpStatus('${u.id}')">${isActive ? 'Disable' : 'Enable'}</button>
+                   <button class="btn btn-gold btn-sm" onclick="adminResetEmpPassword('${u.id}')">Reset PW</button>
+                   <button class="btn ${isActive ? 'btn-outline' : 'btn-success'} btn-sm" onclick="toggleEmpStatus('${u.id}')">${isActive ? 'Disable' : 'Enable'}</button>
                    <button class="btn btn-danger btn-sm" onclick="removeEmployee('${u.id}')">Remove</button>
                  </div>`
             }
