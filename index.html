@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Guram Business App — Guram Optics</title>
+  <meta name="theme-color" content="#0B2D59" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Guram Business" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
   <style>
     :root {
       --navy: #0B2D59;
@@ -162,8 +170,7 @@
         <div class="demo-grid">
           <button class="demo-btn" onclick="quickFill('owner','9241008571','0857112345')"><strong>Dr. G.N. Patil</strong><br/>Owner • 9241008571</button>
           <button class="demo-btn" onclick="quickFill('owner','9886030311','3031112345')"><strong>Suresh</strong><br/>Owner • 9886030311</button>
-          <button class="demo-btn" onclick="quickFill('employee','9886000001','1234')"><strong>Rajesh K.</strong><br/>Staff • 9886000001</button>
-          <button class="demo-btn" onclick="quickFill('employee','9886000002','5678')"><strong>Priya M.</strong><br/>Staff • 9886000002</button>
+          <button class="demo-btn" onclick="quickFill('employee','9611160251','1234')" style="grid-column: span 2;"><strong>Dhanalakshmi</strong><br/>Staff • 9611160251</button>
         </div>
       </div>
     </div>
@@ -443,8 +450,7 @@
     const DEFAULT_USERS = [
       { id: "OWN-1", name: "Dr. G.N. Patil", phone: "9241008571", password: "0857112345", role: "owner", active: true },
       { id: "OWN-2", name: "Suresh", phone: "9886030311", password: "3031112345", role: "owner", active: true },
-      { id: "EMP-1", name: "Rajesh K.", phone: "9886000001", password: "1234", role: "employee", active: true },
-      { id: "EMP-2", name: "Priya M.", phone: "9886000002", password: "5678", role: "employee", active: true }
+      { id: "EMP-1", name: "Dhanalakshmi", phone: "9611160251", password: "1234", role: "employee", active: true }
     ];
 
     const DEFAULT_BILLS = [
@@ -473,7 +479,7 @@
 
     function loadLocal() {
       try {
-        state.users = JSON.parse(localStorage.getItem("guram_users")) || DEFAULT_USERS;
+        state.users = JSON.parse(localStorage.getItem("guram_users_v4")) || DEFAULT_USERS;
         state.attendance = JSON.parse(localStorage.getItem("guram_attendance")) || [];
         state.prescriptions = JSON.parse(localStorage.getItem("guram_rx")) || [];
         state.bills = JSON.parse(localStorage.getItem("guram_bills")) || DEFAULT_BILLS;
@@ -491,7 +497,7 @@
 
     function saveLocal() {
       try {
-        localStorage.setItem("guram_users", JSON.stringify(state.users));
+        localStorage.setItem("guram_users_v4", JSON.stringify(state.users));
         localStorage.setItem("guram_attendance", JSON.stringify(state.attendance));
         localStorage.setItem("guram_rx", JSON.stringify(state.prescriptions));
         localStorage.setItem("guram_bills", JSON.stringify(state.bills));
@@ -980,6 +986,11 @@
 
     loadLocal();
     startClock();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
