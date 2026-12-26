@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Guram Business" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" href="guram-logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="guram-logo.png" />
 
   <style>
     :root {
@@ -28,7 +28,7 @@
       --danger: #B91C1C;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--cream); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    body { background: var(--cream); color: var(--text); min-height: 100vh; padding-bottom: 28px; }
     .hidden { display: none !important; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -98,10 +98,32 @@
     .badge-emp { background: var(--cream-dark); color: var(--text); }
     .badge-inactive { background: #FEE2E2; color: var(--danger); }
 
-    /* Bottom Navigation */
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--white); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 30; }
-    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
-    .nav-btn.active { color: var(--navy); background: var(--cream-dark); }
+    /* Organised Top Tab Navigation */
+    .top-tabs {
+      position: sticky; top: 60px; z-index: 19;
+      background: var(--white); border-bottom: 2px solid var(--gold-light);
+      display: flex; align-items: center; gap: 6px; padding: 8px 14px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      box-shadow: 0 2px 6px rgba(11,45,89,0.04);
+    }
+    .top-tabs::-webkit-scrollbar { height: 4px; }
+    .nav-btn {
+      background: var(--cream); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; color: var(--navy); font-weight: 600;
+      cursor: pointer; padding: 8px 14px; border-radius: 8px;
+      white-space: nowrap; flex-shrink: 0; transition: 0.15s;
+    }
+    .nav-btn:hover { background: var(--cream-dark); }
+    .nav-btn.active { color: var(--white); background: var(--navy); border-color: var(--navy); }
+    .fin-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 560px) { .fin-kpi-grid { grid-template-columns: 1fr; } }
+    .fin-kpi { background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--navy); border-radius: 10px; padding: 12px 14px; }
+    .fin-kpi.spent { border-left-color: #DC2626; }
+    .fin-kpi.bal { border-left-color: #0F766E; }
+    .fin-subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .fin-subtab { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--cream); color: var(--navy); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .fin-subtab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
     /* Modal / Invoice Print */
     .modal-bg { position: fixed; inset: 0; background: rgba(7,30,61,0.6); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
@@ -119,9 +141,25 @@
     button:disabled, .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; filter: grayscale(100%); }
     .meta-box { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--navy); margin-bottom: 10px; }
 
-    .inv-table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 12px; }
-    .inv-table th, .inv-table td { border: 1px solid #0B2D59; padding: 6px 8px; text-align: left; }
+    .inv-table {
+      width: 100%; border-collapse: collapse; border-spacing: 0;
+      table-layout: fixed; margin: 8px 0 10px; font-size: 12px;
+    }
+    .inv-table th, .inv-table td {
+      border: 1px solid #0B2D59; padding: 6px 8px; text-align: left;
+      vertical-align: middle; word-wrap: break-word; overflow-wrap: break-word;
+    }
     .inv-table th { background: #F3EBDC; color: #0B2D59; font-weight: 700; }
+    .inv-terms-plain {
+      margin-top: 14px; padding: 4px 2px; border: none !important;
+      color: #DC2626 !important; font-size: 11px; line-height: 1.5;
+    }
+    .inv-terms-plain h4 {
+      color: #DC2626 !important; font-size: 11.5px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px;
+    }
+    .inv-terms-plain ol { padding-left: 18px; margin: 0; }
+    .inv-terms-plain li { color: #DC2626 !important; margin-bottom: 2px; }
     .inv-grid-2 { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #0B2D59; margin-bottom: 10px; font-size: 12px; }
     .inv-grid-cell { padding: 7px 9px; border: 0.5px solid #CBD5E1; }
 
@@ -136,6 +174,7 @@
       .inv-box { border: 1.5px solid #0B2D59 !important; padding: 10px !important; border-radius: 0 !important; }
       .inv-table th { background: #F3EBDC !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .inv-head { border-bottom: 2px solid #B8892D !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .inv-terms-plain, .inv-terms-plain * { color: #DC2626 !important; border: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
 
     body.thermal-print #invoiceModal .modal-card { max-width: 80mm !important; font-size: 10px !important; }
@@ -153,12 +192,7 @@
   <div id="authScreen" class="auth-wrap">
     <div class="auth-card">
       <div class="brand-logo">
-        <svg width="68" height="68" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="50" cy="50" r="46" fill="#FBF8F1" stroke="#B8892D" stroke-width="4"/>
-          <circle cx="50" cy="50" r="40" fill="#0B2D59" stroke="#E2CFA6" stroke-width="1.5"/>
-          <text x="50" y="54" text-anchor="middle" fill="#E2CFA6" font-size="30" font-weight="800" font-family="Georgia, serif">GO</text>
-          <path d="M26 66 C38 74, 62 74, 74 66" stroke="#B8892D" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
+        <img src="guram-logo.png" alt="Guram Optics Logo" style="width:82px; height:82px; border-radius:50%; border:3px solid var(--gold); object-fit:cover; background:#fff;" />
         <h1>GURAM BUSINESS APP</h1>
         <p>Guram Optics • Bengaluru</p>
       </div>
@@ -195,10 +229,7 @@
   <div id="appShell" class="hidden">
     <header class="topbar">
       <div class="topbar-left">
-        <svg width="34" height="34" viewBox="0 0 100 100" fill="none">
-          <circle cx="50" cy="50" r="46" fill="#0B2D59" stroke="#B8892D" stroke-width="5"/>
-          <text x="50" y="59" text-anchor="middle" fill="#E2CFA6" font-size="34" font-weight="800" font-family="Georgia, serif">GO</text>
-        </svg>
+        <img src="guram-logo.png" alt="Guram Optics Logo" style="width:36px; height:36px; border-radius:50%; border:2px solid var(--gold); object-fit:cover; background:#fff;" />
         <div>
           <div class="topbar-title">GURAM BUSINESS APP</div>
           <div class="topbar-sub" id="userGreeting">Guram Optics</div>
@@ -209,6 +240,16 @@
         <button class="btn btn-gold btn-sm" onclick="logout()">Log Out</button>
       </div>
     </header>
+
+    <nav class="top-tabs no-print" id="topNavTabs">
+      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
+      <button class="nav-btn" data-tab="attendance" onclick="switchTab('attendance')">📍 Attendance</button>
+      <button class="nav-btn" data-tab="rx" onclick="switchTab('rx')">👓 Prescriptions</button>
+      <button class="nav-btn" data-tab="billing" onclick="switchTab('billing')">🧾 Billing</button>
+      <button class="nav-btn hidden" id="navFinance" data-tab="finance" onclick="switchTab('finance')">💰 Financial Management</button>
+      <button class="nav-btn hidden" id="navActivity" data-tab="activity" onclick="switchTab('activity')">📋 Activity Log</button>
+      <button class="nav-btn hidden" id="navStaff" data-tab="staff" onclick="switchTab('staff')">👥 Staff</button>
+    </nav>
 
     <main class="container">
       <!-- DASHBOARD (DAILY VIEW ONLY + ADMIN ANALYTICS) -->
@@ -637,17 +678,94 @@
           </div>
         </div>
       </section>
+      <!-- FINANCIAL MANAGEMENT (ADMIN ONLY) -->
+      <section id="view-finance" class="hidden">
+        <div id="finAccessDenied" class="card hidden" style="text-align:center; padding:32px; color:var(--danger);">
+          <h3 style="margin-bottom:6px;">Access Restricted</h3>
+          <p>The Financial Management module is accessible, viewable and editable only by Admin users.</p>
+        </div>
+
+        <div id="finContent">
+          <div class="card">
+            <div class="card-title">
+              <span>FINANCIAL MANAGEMENT (Admin Only)</span>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <label for="finOpeningInput" style="font-size:12px; font-weight:700; color:var(--navy);">Opening Amount (&#8377;):</label>
+                <input type="number" id="finOpeningInput" class="form-control" style="width:140px; padding:6px 10px;" min="0" step="1" onchange="saveFinOpening()" />
+                <button class="btn btn-primary btn-sm" onclick="saveFinOpening()">Save Fund</button>
+              </div>
+            </div>
+
+            <div class="fin-kpi-grid">
+              <div class="fin-kpi">
+                <div class="kpi-label">Total Amount (Opening Fund)</div>
+                <div class="kpi-val" id="finKpiTotal">&#8377;1,00,000</div>
+              </div>
+              <div class="fin-kpi spent">
+                <div class="kpi-label">Total Spent Amount</div>
+                <div class="kpi-val" id="finKpiSpent" style="color:#DC2626;">&#8377;0</div>
+              </div>
+              <div class="fin-kpi bal">
+                <div class="kpi-label">Available Balance</div>
+                <div class="kpi-val" id="finKpiBalance" style="color:#0F766E;">&#8377;1,00,000</div>
+              </div>
+            </div>
+
+            <form onsubmit="saveFinExpense(event)" style="background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:14px;">
+              <input type="hidden" id="finEditId" value="" />
+              <div class="row-2" style="margin-bottom:10px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Date *</label>
+                  <input type="date" id="finDate" class="form-control" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Particulars (Description / Purpose) *</label>
+                  <input type="text" id="finParticulars" class="form-control" placeholder="e.g. Shop Maintenance" required />
+                </div>
+              </div>
+              <div class="row-3" style="align-items:end;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Spent Amount (&#8377;) *</label>
+                  <input type="number" id="finAmount" class="form-control" min="0.01" step="0.01" placeholder="e.g. 2000" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Payment Mode *</label>
+                  <select id="finMode" class="form-control" required>
+                    <option value="Cash">Cash</option>
+                    <option value="Online">Online</option>
+                  </select>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="submit" class="btn btn-primary" id="finSubmitBtn" style="flex:1;">+ Add Expense</button>
+                  <button type="button" class="btn btn-outline hidden" id="finCancelBtn" onclick="cancelFinEdit()">Cancel</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Expense Reports &amp; Running Balance History</span>
+            </div>
+            <div class="fin-subtabs">
+              <button type="button" class="fin-subtab active" id="finTab-total" onclick="setFinReport('total')">Total Expenses</button>
+              <button type="button" class="fin-subtab" id="finTab-daily" onclick="setFinReport('daily')">Daily Expenses</button>
+              <button type="button" class="fin-subtab" id="finTab-weekly" onclick="setFinReport('weekly')">Weekly Expenses</button>
+              <button type="button" class="fin-subtab" id="finTab-monthly" onclick="setFinReport('monthly')">Monthly Expenses</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead id="finTableHead"></thead>
+                <tbody id="finTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
 
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊</span>Dashboard</button>
-      <button class="nav-btn" data-tab="attendance" onclick="switchTab('attendance')"><span>📍</span>Attendance</button>
-      <button class="nav-btn" data-tab="rx" onclick="switchTab('rx')"><span>👓</span>Prescriptions</button>
-      <button class="nav-btn" data-tab="billing" onclick="switchTab('billing')"><span>🧾</span>Billing</button>
-      <button class="nav-btn hidden" id="navActivity" data-tab="activity" onclick="switchTab('activity')"><span>📋</span>Activity Log</button>
-      <button class="nav-btn hidden" id="navStaff" data-tab="staff" onclick="switchTab('staff')"><span>👥</span>Staff</button>
-<button class="nav-btn" data-tab="legacy-finance" onclick="document.querySelectorAll('.app-view').forEach(v=>v.style.display='none');const el=document.getElementById('view-legacy-finance');if(el)el.style.display='block';">Legacy Finance</button>
-    </nav>
+
   </div>
 
   <!-- EDIT EMPLOYEE MODAL -->
@@ -1057,7 +1175,7 @@
 
     function switchTab(tab) {
 
-      ["dashboard", "attendance", "rx", "billing", "activity", "staff"].forEach(t => {
+      ["dashboard", "attendance", "rx", "billing", "finance", "activity", "staff"].forEach(t => {
         const el = document.getElementById("view-" + t);
         if (el) el.classList.toggle("hidden", t !== tab);
       });
@@ -1812,26 +1930,39 @@
 
       document.getElementById("invoiceContent").innerHTML = `<div id="printBillSection">
         <div class="inv-head">
-          <div>
-            <div class="inv-title">GURAM OPTICS</div>
-            <div style="font-size:11px; color:var(--gold); font-weight:700;">See Better Live Brighter</div>
-            <div style="font-size:11px; color:#334155; margin-top:4px;">No 34/165, Chikkegowdanapalya, BSK 6th Stage, 4th Block, Near RV College of Architecture, Bengaluru - 560062</div>
+          <div style="display:flex; align-items:flex-start; gap:10px; max-width:65%;">
+            <img src="guram-logo.png" alt="GURAM OPTICS Logo" style="width:62px; height:62px; border-radius:50%; border:2px solid #B8892D; object-fit:cover; flex-shrink:0;" />
+            <div>
+              <div class="inv-title">GURAM OPTICS</div>
+              <div style="font-size:11px; color:var(--gold); font-weight:700;">See Better Live Brighter</div>
+              <div style="font-size:11px; color:#334155; margin-top:3px; line-height:1.35;">No 34/165, Chikkegowdanapalya, BSK 6th Stage, 4th Block, Near RV College of Architecture, Bengaluru - 560062</div>
+            </div>
           </div>
-          <div class="inv-meta">
+          <div class="inv-meta" style="min-width:30%; white-space:nowrap;">
             <strong>Bill No: ${b.billNo}</strong><br/>
-            Bill Date: ${billDate}<br/>
-            Expected Delivery: ${b.dueDate || "-"}<br/>
             Billed By: ${b.billedBy || "-"}
           </div>
         </div>
 
         <table class="inv-table">
+          <colgroup>
+            <col style="width:19%;" />
+            <col style="width:31%;" />
+            <col style="width:19%;" />
+            <col style="width:31%;" />
+          </colgroup>
           <tbody>
             <tr>
-              <th style="width:18%;">Customer Name</th>
-              <td style="width:32%;">${b.customerName || "-"}</td>
-              <th style="width:18%;">Phone Number</th>
-              <td style="width:32%;">${b.phone || "-"}</td>
+              <th>Customer Name</th>
+              <td>${b.customerName || "-"}</td>
+              <th>Phone Number</th>
+              <td>${b.phone || "-"}</td>
+            </tr>
+            <tr>
+              <th>Order Date</th>
+              <td>${billDate || "-"}</td>
+              <th>Delivery Date</th>
+              <td>${b.dueDate || "-"}</td>
             </tr>
             <tr>
               <th>Address</th>
@@ -1896,17 +2027,12 @@
           </tbody>
         </table>
 
-        <table class="inv-table" style="font-size:10px;">
-          <thead>
-            <tr>
-              <th style="width:36px; text-align:center;">#</th>
-              <th>Terms & Conditions</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${termsRowsHtml}
-          </tbody>
-        </table>
+        <div class="inv-terms-plain">
+          <h4>Terms and Conditions</h4>
+          <ol>
+            ${TERMS_AND_CONDITIONS.map(t => `<li>${t.replace(/^\d+\.\s*/, "")}</li>`).join("")}
+          </ol>
+        </div>
 
         <div style="text-align:center; font-weight:800; color:var(--navy); font-size:12px; margin-top:6px;">
           THANK YOU FOR CHOOSING GURAM OPTICS!
@@ -2488,666 +2614,167 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
-  </script>
 
-<style>
-.legacy-finance-wrap :root {
-      --navy: #0b2545;
-      --gold: #c99a2e;
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #1e293b;
-      --muted: #64748b;
-      --danger: #dc2626;
-      --success: #15803d;
-    }
-.legacy-finance-wrap { box-sizing: border-box; margin: 0; padding: 0; }
-.legacy-finance-wrap {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-.legacy-finance-wrap header {
-      background: var(--navy);
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 3px solid var(--gold);
-    }
-.legacy-finance-wrap .brand { display: flex; align-items: center; gap: 12px; }
-.legacy-finance-wrap .brand img {
-      width: 44px; height: 44px; border-radius: 50%;
-      border: 2px solid var(--gold); object-fit: cover; background: #fff;
-    }
-.legacy-finance-wrap .brand h1 { font-size: 1.15rem; letter-spacing: 0.5px; }
-.legacy-finance-wrap .brand span { font-size: 0.75rem; color: #e2e8f0; display: block; }
-.legacy-finance-wrap .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.legacy-finance-wrap select, .legacy-finance-wrap input, .legacy-finance-wrap button {
-      font-family: inherit;
-      font-size: 0.9rem;
-      padding: 7px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-.legacy-finance-wrap button { cursor: pointer; font-weight: 600; transition: opacity 0.15s; }
-.legacy-finance-wrap button:hover { opacity: 0.9; }
-.legacy-finance-wrap .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
-.legacy-finance-wrap .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); }
-.legacy-finance-wrap .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-.legacy-finance-wrap .btn-outline { background: #fff; color: var(--navy); border-color: var(--navy); }
-.legacy-finance-wrap .tabs {
-      display: flex; gap: 4px; background: #e2e8f0; padding: 8px 20px 0;
-      border-bottom: 1px solid var(--border); flex-wrap: wrap;
-    }
-.legacy-finance-wrap .tab-btn {
-      background: transparent; border: none; border-radius: 6px 6px 0 0;
-      padding: 10px 18px; color: var(--text); font-weight: 600;
-    }
-.legacy-finance-wrap .tab-btn.active { background: var(--card); color: var(--navy); border: 1px solid var(--border); border-bottom: 1px solid var(--card); margin-bottom: -1px; }
-.legacy-finance-wrap main { max-width: 1100px; margin: 20px auto; padding: 0 16px 40px; }
-.legacy-finance-wrap .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 20px; margin-bottom: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-    }
-.legacy-finance-wrap .hidden { display: none !important; }
-.legacy-finance-wrap /* BILLING SHEET */
-    .bill-sheet {
-      background: #fff; border: 1px solid #94a3b8;
-      padding: 20px; margin: 0 auto; max-width: 820px;
-    }
-.legacy-finance-wrap .bill-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--navy);
-    }
-.legacy-finance-wrap .bill-header-left { display: flex; align-items: center; gap: 12px; }
-.legacy-finance-wrap .bill-header-left img {
-      width: 68px; height: 68px; border-radius: 50%;
-      border: 2px solid var(--gold); object-fit: cover;
-    }
-.legacy-finance-wrap .bill-header-left h2 { color: var(--navy); font-size: 1.45rem; }
-.legacy-finance-wrap .bill-header-left p { font-size: 0.8rem; color: var(--muted); }
-.legacy-finance-wrap .bill-title-badge {
-      text-align: right; font-size: 0.85rem; color: var(--navy); font-weight: 700;
-    }
-.legacy-finance-wrap table.bill-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      margin-bottom: 12px;
-      font-size: 0.85rem;
-    }
-.legacy-finance-wrap table.bill-table th, .legacy-finance-wrap table.bill-table td {
-      border: 1px solid #334155;
-      padding: 7px 8px;
-      text-align: left;
-      vertical-align: middle;
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-    }
-.legacy-finance-wrap table.bill-table th {
-      background: #f1f5f9;
-      color: var(--navy);
-      font-weight: 700;
-    }
-.legacy-finance-wrap table.bill-table input {
-      width: 100%; border: none; background: transparent;
-      padding: 2px 4px; font-size: 0.85rem;
-    }
-.legacy-finance-wrap table.bill-table input:focus { outline: 1px solid var(--gold); background: #fffbeb; }
-.legacy-finance-wrap .num { text-align: right !important; }
-.legacy-finance-wrap .center { text-align: center !important; }
-.legacy-finance-wrap /* SEPARATE BORDERLESS RED TERMS & CONDITIONS */
-    .terms-section {
-      margin-top: 16px;
-      padding: 4px 2px;
-      border: none;
-      color: #dc2626;
-      font-size: 0.82rem;
-      line-height: 1.5;
-    }
-.legacy-finance-wrap .terms-section h4 {
-      color: #dc2626;
-      font-size: 0.9rem;
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-.legacy-finance-wrap .terms-section ol { padding-left: 18px; }
-.legacy-finance-wrap /* FINANCIAL MANAGEMENT */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px; margin-bottom: 20px;
-    }
-.legacy-finance-wrap .kpi {
-      background: #f8fafc; border: 1px solid var(--border);
-      border-left: 4px solid var(--navy); border-radius: 8px; padding: 14px 16px;
-    }
-.legacy-finance-wrap .kpi.spent { border-left-color: var(--danger); }
-.legacy-finance-wrap .kpi.bal { border-left-color: var(--success); }
-.legacy-finance-wrap .kpi label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-.legacy-finance-wrap .kpi .val { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
-.legacy-finance-wrap .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px; align-items: end;
-    }
-.legacy-finance-wrap .field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
-.legacy-finance-wrap .field input, .legacy-finance-wrap .field select { width: 100%; }
-.legacy-finance-wrap .report-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-.legacy-finance-wrap table.fin-table {
-      width: 100%; border-collapse: collapse; font-size: 0.88rem;
-    }
-.legacy-finance-wrap table.fin-table th, .legacy-finance-wrap table.fin-table td {
-      border: 1px solid var(--border); padding: 8px 10px; text-align: left;
-    }
-.legacy-finance-wrap table.fin-table th { background: var(--navy); color: #fff; }
-.legacy-finance-wrap table.fin-table tr:nth-child(even) td { background: #f8fafc; }
-.legacy-finance-wrap .table-wrap { overflow-x: auto; }
-.legacy-finance-wrap @page { size: A4 portrait; margin: 12mm; }
-.legacy-finance-wrap { background: #fff; }
-.legacy-finance-wrap header, .legacy-finance-wrap .tabs, .legacy-finance-wrap .no-print, .legacy-finance-wrap #tab-finance { display: none !important; }
-.legacy-finance-wrap main { margin: 0; padding: 0; max-width: 100%; }
-.legacy-finance-wrap .card { border: none; box-shadow: none; padding: 0; margin: 0; }
-.legacy-finance-wrap .bill-sheet { border: none; padding: 0; max-width: 100%; }
-.legacy-finance-wrap table.bill-table input { border: none !important; outline: none !important; padding: 0; }
-.legacy-finance-wrap .terms-section, .legacy-finance-wrap .terms-section * {
-        color: #dc2626 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        border: none !important;
-      }
-.legacy-finance-wrap { margin-top: 24px; padding: 16px; border-top: 2px solid #0b2545; }
-</style>
-<section id="view-legacy-finance" class="app-view" style="display:none;">
-  <div class="legacy-finance-wrap">
-    <div style="margin-bottom:12px;font-weight:600;color:#0b2545;">Legacy Billing &amp; Financial Management (Merged from guram-optics-pwa)</div>
-    
-  <header class="no-print">
-    <div class="brand">
-      <img src="174455.png" alt="GURAM OPTICS Logo" onerror="this.style.display='none'" />
-      <div>
-        <h1>GURAM OPTICS</h1>
-        <span>Billing &amp; Admin Financial Management PWA</span>
-      </div>
-    </div>
-    <div class="controls">
-      <label for="roleSelect" style="font-size:0.82rem;">Role:</label>
-      <select id="leg_roleSelect" onchange="switchRole(this.value)">
-        <option value="admin">Admin</option>
-        <option value="employee">Employee</option>
-      </select>
-    </div>
-  </header>
+    /* === FINANCIAL MANAGEMENT MODULE (ADMIN ONLY) === */
+    const FIN_KEY_FUND = 'guram_optics_fin_opening_v1';
+    const FIN_KEY_TX = 'guram_optics_fin_expenses_v1';
+    let finReportView = 'total';
 
-  <nav class="tabs no-print">
-    <button class="tab-btn active" id="leg_btn-tab-billing" onclick="legacy_switchTab('billing')">Billing &amp; Print</button>
-    <button class="tab-btn" id="leg_btn-tab-finance" onclick="legacy_switchTab('finance')">Financial Management (Admin Only)</button>
-  </nav>
-
-  <main>
-    <!-- TAB 1: BILLING PAGE -->
-    <section id="leg_tab-billing" class="card">
-      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-        <h3 style="color:var(--navy);">Customer Bill &amp; Prescription</h3>
-        <div style="display:flex; gap:8px;">
-          <button class="btn-outline" onclick="addItemRow()">+ Add Item</button>
-          <button class="btn-gold" onclick="window.print()">Print / Save as PDF</button>
-        </div>
-      </div>
-
-      <div class="bill-sheet" id="leg_billPrintArea">
-        <div class="bill-header">
-          <div class="bill-header-left">
-            <img src="174455.png" alt="GURAM OPTICS Logo" onerror="this.style.display='none'" />
-            <div>
-              <h2>GURAM OPTICS</h2>
-              <p>Complete Eye Care &amp; Optical Showroom</p>
-            </div>
-          </div>
-          <div class="bill-title-badge">
-            <div>OPTICAL ORDER &amp; BILL</div>
-            <div style="font-weight:400; color:#475569; margin-top:2px;">Bill No: <input id="leg_billNo" value="GO-1001" style="width:90px; border:none; border-bottom:1px solid #cbd5e1; text-align:right; font-weight:700;" /></div>
-          </div>
-        </div>
-
-        <!-- Customer & Dates Table (fixed layout, contained dates) -->
-        <table class="bill-table">
-          <colgroup>
-            <col style="width:18%;" />
-            <col style="width:32%;" />
-            <col style="width:18%;" />
-            <col style="width:32%;" />
-          </colgroup>
-          <tr>
-            <th>Customer Name</th>
-            <td><input type="text" id="leg_custName" placeholder="Enter customer name" /></td>
-            <th>Order Date</th>
-            <td><input type="date" id="leg_orderDate" /></td>
-          </tr>
-          <tr>
-            <th>Phone</th>
-            <td><input type="tel" id="leg_custPhone" placeholder="Enter phone number" /></td>
-            <th>Delivery Date</th>
-            <td><input type="date" id="leg_deliveryDate" /></td>
-          </tr>
-        </table>
-
-        <!-- Prescription Table -->
-        <table class="bill-table">
-          <colgroup>
-            <col style="width:12%;" />
-            <col style="width:22%;" />
-            <col style="width:22%;" />
-            <col style="width:22%;" />
-            <col style="width:22%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th class="center">Eye</th>
-              <th class="center">SPH</th>
-              <th class="center">CYL</th>
-              <th class="center">AXIS</th>
-              <th class="center">ADD / VA</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th class="center">RE (OD)</th>
-              <td><input type="text" class="center" placeholder="0.00" /></td>
-              <td><input type="text" class="center" placeholder="0.00" /></td>
-              <td><input type="text" class="center" placeholder="180" /></td>
-              <td><input type="text" class="center" placeholder="6/6" /></td>
-            </tr>
-            <tr>
-              <th class="center">LE (OS)</th>
-              <td><input type="text" class="center" placeholder="0.00" /></td>
-              <td><input type="text" class="center" placeholder="0.00" /></td>
-              <td><input type="text" class="center" placeholder="180" /></td>
-              <td><input type="text" class="center" placeholder="6/6" /></td>
-            </tr>
-          </tbody>
-        </table>
-
-        <!-- Itemized Billing Table -->
-        <table class="bill-table" id="leg_itemsTable">
-          <colgroup>
-            <col style="width:8%;" />
-            <col style="width:52%;" />
-            <col style="width:12%;" />
-            <col style="width:14%;" />
-            <col style="width:14%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th class="center">#</th>
-              <th>Description (Frame / Lens / Accessories)</th>
-              <th class="center">Qty</th>
-              <th class="num">Rate (&#8377;)</th>
-              <th class="num">Amount (&#8377;)</th>
-            </tr>
-          </thead>
-          <tbody id="leg_itemsBody">
-            <tr>
-              <td class="center">1</td>
-              <td><input type="text" value="Optical Frame + Anti-Glare Lens" /></td>
-              <td><input type="number" class="center item-qty" value="1" min="1" oninput="calcBill()" /></td>
-              <td><input type="number" class="num item-rate" value="2500" min="0" oninput="calcBill()" /></td>
-              <td class="num item-amt">2500.00</td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr>
-              <th colspan="4" class="num">Total Amount (&#8377;)</th>
-              <th class="num" id="leg_billTotal">2500.00</th>
-            </tr>
-            <tr>
-              <th colspan="4" class="num">Advance Paid (&#8377;)</th>
-              <td class="num"><input type="number" id="leg_billAdvance" value="1000" min="0" class="num" oninput="calcBill()" /></td>
-            </tr>
-            <tr>
-              <th colspan="4" class="num">Balance Due (&#8377;)</th>
-              <th class="num" id="leg_billBalance">1500.00</th>
-            </tr>
-          </tfoot>
-        </table>
-
-        <!-- SEPARATE PLAIN TERMS AND CONDITIONS (NO TABLE BORDERS, RED TEXT) -->
-        <div class="terms-section">
-          <h4>Terms and Conditions</h4>
-          <ol>
-            <li>Goods once sold will not be taken back or exchanged.</li>
-            <li>50% advance payment is required at the time of booking the order.</li>
-            <li>Please bring this bill at the time of delivery.</li>
-            <li>Delivery date is subject to lens availability and laboratory processing.</li>
-            <li>No responsibility is accepted for old frames used for refitting new lenses.</li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: ADMIN-ONLY FINANCIAL MANAGEMENT -->
-    <section id="leg_tab-finance" class="card hidden">
-      <div id="leg_accessDenied" class="hidden" style="text-align:center; padding:40px 20px; color:var(--danger);">
-        <h3>Access Restricted</h3>
-        <p>The Financial Management module is accessible only to Admin users.</p>
-      </div>
-
-      <div id="leg_financeContent">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-          <h3 style="color:var(--navy);">Financial Management Dashboard</h3>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <label style="font-size:0.85rem; font-weight:600;">Opening Fund (&#8377;):</label>
-            <input type="number" id="leg_openingAmount" value="100000" min="0" style="width:140px;" onchange="saveOpeningAmount()" />
-          </div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi">
-            <label>Total Amount (Opening Fund)</label>
-            <div class="val" id="leg_kpiTotal">&#8377;1,00,000</div>
-          </div>
-          <div class="kpi spent">
-            <label>Total Spent Amount</label>
-            <div class="val" id="leg_kpiSpent" style="color:var(--danger);">&#8377;0</div>
-          </div>
-          <div class="kpi bal">
-            <label>Available Balance</label>
-            <div class="val" id="leg_kpiBalance" style="color:var(--success);">&#8377;1,00,000</div>
-          </div>
-        </div>
-
-        <form onsubmit="saveExpense(event)" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:20px;">
-          <input type="hidden" id="leg_editId" value="" />
-          <div class="form-grid">
-            <div class="field">
-              <label>Date</label>
-              <input type="date" id="leg_expDate" required />
-            </div>
-            <div class="field">
-              <label>Particulars (Description)</label>
-              <input type="text" id="leg_expParticulars" placeholder="e.g., Shop Maintenance" required />
-            </div>
-            <div class="field">
-              <label>Spent Amount (&#8377;)</label>
-              <input type="number" id="leg_expAmount" min="1" step="0.01" placeholder="e.g., 2000" required />
-            </div>
-            <div class="field">
-              <label>Payment Mode</label>
-              <select id="leg_expMode" required>
-                <option value="Cash">Cash</option>
-                <option value="Online">Online</option>
-              </select>
-            </div>
-            <div class="field" style="display:flex; gap:6px;">
-              <button type="submit" class="btn-primary" id="leg_submitExpBtn" style="flex:1;">Add Expense</button>
-              <button type="button" class="btn-outline hidden" id="leg_cancelEditBtn" onclick="cancelEdit()">Cancel</button>
-            </div>
-          </div>
-        </form>
-
-        <div class="report-tabs">
-          <button class="btn-primary" id="leg_rep-total" onclick="setReportView('total')">Total Expenses</button>
-          <button class="btn-outline" id="leg_rep-daily" onclick="setReportView('daily')">Daily Expenses</button>
-          <button class="btn-outline" id="leg_rep-weekly" onclick="setReportView('weekly')">Weekly Expenses</button>
-          <button class="btn-outline" id="leg_rep-monthly" onclick="setReportView('monthly')">Monthly Expenses</button>
-        </div>
-
-        <div class="table-wrap">
-          <table class="fin-table" id="leg_finTable">
-            <thead id="leg_finHead"></thead>
-            <tbody id="leg_finBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  
-
-  </div>
-</section>
-<script>
-(function() {
-
-    const STORAGE_KEY_EXP = 'guram_optics_expenses_v1';
-    const STORAGE_KEY_FUND = 'guram_optics_opening_fund_v1';
-    let currentRole = 'admin';
-    let reportView = 'total';
-
-    // Default sample data matching user specification
-    function loadExpenses() {
-      const raw = localStorage.getItem(STORAGE_KEY_EXP);
-      if (raw) return JSON.parse(raw);
-      const sample = [
+    function isFinAdmin() {
+      return state && state.currentUser && state.currentUser.role === 'owner';
+    }
+    function loadFinFund() {
+      const raw = localStorage.getItem(FIN_KEY_FUND);
+      return raw !== null ? (parseFloat(raw) || 0) : 100000;
+    }
+    function loadFinExpenses() {
+      try {
+        const raw = localStorage.getItem(FIN_KEY_TX);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const seed = [
         { id: 1, date: '2027-01-01', particulars: 'Shop Maintenance', amount: 2000, mode: 'Cash' },
         { id: 2, date: '2027-01-02', particulars: 'Electricity Bill', amount: 1500, mode: 'Online' },
         { id: 3, date: '2027-01-03', particulars: 'Staff Expenses', amount: 3000, mode: 'Cash' }
       ];
-      localStorage.setItem(STORAGE_KEY_EXP, JSON.stringify(sample));
-      return sample;
+      localStorage.setItem(FIN_KEY_TX, JSON.stringify(seed));
+      return seed;
     }
-
-    function loadOpeningFund() {
-      const raw = localStorage.getItem(STORAGE_KEY_FUND);
-      return raw !== null ? parseFloat(raw) || 0 : 100000;
+    function finFmtINR(n) {
+      return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
     }
-
-    function fmtINR(n) {
-      return '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-    }
-
-    function fmtDateDMY(iso) {
+    function finFmtDMY(iso) {
       if (!iso) return '';
-      const [y, m, d] = iso.split('-');
-      return `${d}-${m}-${y}`;
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : iso;
     }
-
-    function switchRole(role) {
-      currentRole = role;
-      const finTabBtn = document.getElementById('leg_btn-tab-finance');
-      if (role === 'employee') {
-        finTabBtn.classList.add('hidden');
-        legacy_switchTab('billing');
-      } else {
-        finTabBtn.classList.remove('hidden');
-      }
-      legacy_renderFinance();
-    }
-
-    function legacy_switchTab(tab) {
-      const isBill = tab === 'billing';
-      document.getElementById('leg_tab-billing').classList.toggle('hidden', !isBill);
-      document.getElementById('leg_tab-finance').classList.toggle('hidden', isBill);
-      document.getElementById('leg_btn-tab-billing').classList.toggle('active', isBill);
-      document.getElementById('leg_btn-tab-finance').classList.toggle('active', !isBill);
-      if (!isBill) legacy_renderFinance();
-    }
-
-    // BILLING FUNCTIONS
-    function addItemRow() {
-      const tbody = document.getElementById('leg_itemsBody');
-      const idx = tbody.rows.length + 1;
-      const tr = tbody.insertRow();
-      tr.innerHTML = `
-        <td class="center">${idx}</td>
-        <td><input type="text" placeholder="Frame / Lens / Accessory" /></td>
-        <td><input type="number" class="center item-qty" value="1" min="1" oninput="calcBill()" /></td>
-        <td><input type="number" class="num item-rate" value="0" min="0" oninput="calcBill()" /></td>
-        <td class="num item-amt">0.00</td>
-      `;
-    }
-
-    function calcBill() {
-      let total = 0;
-      document.querySelectorAll('#itemsBody tr').forEach(row => {
-        const qty = parseFloat(row.querySelector('.item-qty')?.value) || 0;
-        const rate = parseFloat(row.querySelector('.item-rate')?.value) || 0;
-        const amt = qty * rate;
-        row.querySelector('.item-amt').textContent = amt.toFixed(2);
-        total += amt;
-      });
-      const adv = parseFloat(document.getElementById('leg_billAdvance').value) || 0;
-      document.getElementById('leg_billTotal').textContent = total.toFixed(2);
-      document.getElementById('leg_billBalance').textContent = (total - adv).toFixed(2);
-    }
-
-    // FINANCIAL MANAGEMENT FUNCTIONS
-    function saveOpeningAmount() {
-      const val = parseFloat(document.getElementById('leg_openingAmount').value) || 0;
-      localStorage.setItem(STORAGE_KEY_FUND, val);
-      legacy_renderFinance();
-    }
-
-    function saveExpense(e) {
-      e.preventDefault();
-      if (currentRole !== 'admin') return;
-      const date = document.getElementById('leg_expDate').value;
-      const particulars = document.getElementById('leg_expParticulars').value.trim();
-      const amount = parseFloat(document.getElementById('leg_expAmount').value) || 0;
-      const mode = document.getElementById('leg_expMode').value;
-      const editId = document.getElementById('leg_editId').value;
-
-      if (!date || !particulars || amount <= 0) return;
-
-      let expenses = loadExpenses();
-      if (editId) {
-        expenses = expenses.map(item =>
-          String(item.id) === String(editId) ? { ...item, date, particulars, amount, mode } : item
-        );
-      } else {
-        const dup = expenses.some(x => x.date === date && x.particulars.toLowerCase() === particulars.toLowerCase() && Number(x.amount) === amount);
-        if (dup && !confirm('A matching expense already exists for this date. Add anyway?')) return;
-        expenses.push({ id: Date.now(), date, particulars, amount, mode });
-      }
-      localStorage.setItem(STORAGE_KEY_EXP, JSON.stringify(expenses));
-      cancelEdit();
-      legacy_renderFinance();
-    }
-
-    function legacy_editExpense(id) {
-      const item = loadExpenses().find(x => String(x.id) === String(id));
-      if (!item) return;
-      document.getElementById('leg_editId').value = item.id;
-      document.getElementById('leg_expDate').value = item.date;
-      document.getElementById('leg_expParticulars').value = item.particulars;
-      document.getElementById('leg_expAmount').value = item.amount;
-      document.getElementById('leg_expMode').value = item.mode;
-      document.getElementById('leg_submitExpBtn').textContent = 'Update Expense';
-      document.getElementById('leg_cancelEditBtn').classList.remove('hidden');
-    }
-
-    function cancelEdit() {
-      document.getElementById('leg_editId').value = '';
-      document.getElementById('leg_expParticulars').value = '';
-      document.getElementById('leg_expAmount').value = '';
-      document.getElementById('leg_submitExpBtn').textContent = 'Add Expense';
-      document.getElementById('leg_cancelEditBtn').classList.add('hidden');
-    }
-
-    function legacy_deleteExpense(id) {
-      if (currentRole !== 'admin') return;
-      if (!confirm('Delete this expense record?')) return;
-      const expenses = loadExpenses().filter(x => String(x.id) !== String(id));
-      localStorage.setItem(STORAGE_KEY_EXP, JSON.stringify(expenses));
-      legacy_renderFinance();
-    }
-
-    function setReportView(view) {
-      reportView = view;
-      ['total', 'daily', 'weekly', 'monthly'].forEach(v => {
-        const b = document.getElementById('rep-' + v);
-        b.className = v === view ? 'btn-primary' : 'btn-outline';
-      });
-      legacy_renderFinance();
-    }
-
-    function getWeekKey(iso) {
+    function finWeekKey(iso) {
       const d = new Date(iso + 'T00:00:00');
       const jan1 = new Date(d.getFullYear(), 0, 1);
-      const week = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
-      return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
+      const w = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+      return `${d.getFullYear()}-W${String(w).padStart(2, '0')}`;
     }
+    function saveFinOpening() {
+      if (!isFinAdmin()) return;
+      const val = parseFloat(document.getElementById('finOpeningInput').value) || 0;
+      localStorage.setItem(FIN_KEY_FUND, String(val));
+      renderFinanceModule();
+    }
+    function saveFinExpense(e) {
+      e.preventDefault();
+      if (!isFinAdmin()) return;
+      const date = document.getElementById('finDate').value;
+      const particulars = document.getElementById('finParticulars').value.trim();
+      const amount = parseFloat(document.getElementById('finAmount').value) || 0;
+      const mode = document.getElementById('finMode').value;
+      const editId = document.getElementById('finEditId').value;
+      if (!date || !particulars || amount <= 0) return;
+      let list = loadFinExpenses();
+      if (editId) {
+        list = list.map(x => String(x.id) === String(editId) ? { ...x, date, particulars, amount, mode } : x);
+      } else {
+        const dup = list.some(x => x.date === date && x.particulars.toLowerCase() === particulars.toLowerCase() && Number(x.amount) === amount);
+        if (dup && !confirm('Duplicate entry detected for this date. Add anyway?')) return;
+        list.push({ id: Date.now(), date, particulars, amount, mode });
+      }
+      localStorage.setItem(FIN_KEY_TX, JSON.stringify(list));
+      cancelFinEdit();
+      renderFinanceModule();
+    }
+    function editFinExpense(id) {
+      if (!isFinAdmin()) return;
+      const item = loadFinExpenses().find(x => String(x.id) === String(id));
+      if (!item) return;
+      document.getElementById('finEditId').value = item.id;
+      document.getElementById('finDate').value = item.date;
+      document.getElementById('finParticulars').value = item.particulars;
+      document.getElementById('finAmount').value = item.amount;
+      document.getElementById('finMode').value = item.mode;
+      document.getElementById('finSubmitBtn').textContent = 'Update Expense';
+      document.getElementById('finCancelBtn').classList.remove('hidden');
+    }
+    function cancelFinEdit() {
+      document.getElementById('finEditId').value = '';
+      document.getElementById('finParticulars').value = '';
+      document.getElementById('finAmount').value = '';
+      document.getElementById('finSubmitBtn').textContent = '+ Add Expense';
+      document.getElementById('finCancelBtn').classList.add('hidden');
+    }
+    function deleteFinExpense(id) {
+      if (!isFinAdmin()) return;
+      if (!confirm('Delete this expense record? Running balances will recalculate automatically.')) return;
+      const list = loadFinExpenses().filter(x => String(x.id) !== String(id));
+      localStorage.setItem(FIN_KEY_TX, JSON.stringify(list));
+      renderFinanceModule();
+    }
+    function setFinReport(view) {
+      finReportView = view;
+      ['total', 'daily', 'weekly', 'monthly'].forEach(v => {
+        const btn = document.getElementById('finTab-' + v);
+        if (btn) btn.classList.toggle('active', v === view);
+      });
+      renderFinanceModule();
+    }
+    function renderFinanceModule() {
+      const denied = document.getElementById('finAccessDenied');
+      const content = document.getElementById('finContent');
+      if (!denied || !content) return;
+      const admin = isFinAdmin();
+      denied.classList.toggle('hidden', admin);
+      content.classList.toggle('hidden', !admin);
+      if (!admin) return;
 
-    function legacy_renderFinance() {
-      const isAdmin = currentRole === 'admin';
-      document.getElementById('leg_accessDenied').classList.toggle('hidden', isAdmin);
-      document.getElementById('leg_financeContent').classList.toggle('hidden', !isAdmin);
-      if (!isAdmin) return;
+      const opening = loadFinFund();
+      const openingEl = document.getElementById('finOpeningInput');
+      if (openingEl) openingEl.value = opening;
+      const dateEl = document.getElementById('finDate');
+      if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().split('T')[0];
 
-      const opening = loadOpeningFund();
-      document.getElementById('leg_openingAmount').value = opening;
-      const sorted = loadExpenses().slice().sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-
-      let running = opening;
-      let totalSpent = 0;
+      const sorted = loadFinExpenses().slice().sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+      let running = opening, totalSpent = 0;
       const enriched = sorted.map(e => {
         totalSpent += Number(e.amount);
         running -= Number(e.amount);
         return { ...e, balance: running };
       });
+      document.getElementById('finKpiTotal').textContent = finFmtINR(opening);
+      document.getElementById('finKpiSpent').textContent = finFmtINR(totalSpent);
+      document.getElementById('finKpiBalance').textContent = finFmtINR(opening - totalSpent);
 
-      document.getElementById('leg_kpiTotal').textContent = fmtINR(opening);
-      document.getElementById('leg_kpiSpent').textContent = fmtINR(totalSpent);
-      document.getElementById('leg_kpiBalance').textContent = fmtINR(opening - totalSpent);
-
-      const head = document.getElementById('leg_finHead');
-      const body = document.getElementById('leg_finBody');
+      const head = document.getElementById('finTableHead');
+      const body = document.getElementById('finTableBody');
       body.innerHTML = '';
 
-      if (reportView === 'total' || reportView === 'daily') {
-        head.innerHTML = `<tr>
-          <th>Date</th><th>Particulars</th><th class="num">Amount Spent</th>
-          <th>Payment Mode</th><th class="num">Remaining Balance</th><th class="center">Actions</th>
-        </tr>`;
+      if (finReportView === 'total' || finReportView === 'daily') {
+        head.innerHTML = '<tr><th>Date</th><th>Particulars</th><th style="text-align:right;">Amount Spent</th><th>Payment Mode</th><th style="text-align:right;">Remaining Balance</th><th>Actions</th></tr>';
         enriched.forEach(e => {
           const tr = body.insertRow();
-          tr.innerHTML = `
-            <td>${fmtDateDMY(e.date)}</td>
-            <td>${e.particulars}</td>
-            <td class="num">${fmtINR(e.amount)}</td>
-            <td>${e.mode}</td>
-            <td class="num" style="font-weight:700;">${fmtINR(e.balance)}</td>
-            <td class="center">
-              <button class="btn-outline" style="padding:3px 8px; font-size:0.78rem;" onclick="legacy_editExpense(${e.id})">Edit</button>
-              <button class="btn-danger" style="padding:3px 8px; font-size:0.78rem;" onclick="legacy_deleteExpense(${e.id})">Delete</button>
-            </td>`;
+          tr.innerHTML = `<td>${finFmtDMY(e.date)}</td><td>${e.particulars}</td><td style="text-align:right;">${finFmtINR(e.amount)}</td><td>${e.mode}</td><td style="text-align:right;font-weight:700;">${finFmtINR(e.balance)}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="editFinExpense(${e.id})">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteFinExpense(${e.id})">Delete</button></td>`;
         });
       } else {
-        const label = reportView === 'weekly' ? 'Week' : 'Month';
-        head.innerHTML = `<tr><th>${label}</th><th class="num">Total Spent</th><th class="num">Remaining Balance</th></tr>`;
+        const lbl = finReportView === 'weekly' ? 'Week' : 'Month';
+        head.innerHTML = `<tr><th>${lbl}</th><th style="text-align:right;">Total Spent</th><th style="text-align:right;">Remaining Balance</th></tr>`;
         const groups = {};
         enriched.forEach(e => {
-          const key = reportView === 'weekly' ? getWeekKey(e.date) : e.date.slice(0, 7);
-          if (!groups[key]) groups[key] = { spent: 0, balance: e.balance };
-          groups[key].spent += Number(e.amount);
-          groups[key].balance = e.balance;
+          const k = finReportView === 'weekly' ? finWeekKey(e.date) : e.date.slice(0, 7);
+          if (!groups[k]) groups[k] = { spent: 0, balance: e.balance };
+          groups[k].spent += Number(e.amount);
+          groups[k].balance = e.balance;
         });
         Object.keys(groups).forEach(k => {
           const tr = body.insertRow();
-          tr.innerHTML = `<td>${k}</td><td class="num">${fmtINR(groups[k].spent)}</td><td class="num" style="font-weight:700;">${fmtINR(groups[k].balance)}</td>`;
+          tr.innerHTML = `<td>${k}</td><td style="text-align:right;">${finFmtINR(groups[k].spent)}</td><td style="text-align:right;font-weight:700;">${finFmtINR(groups[k].balance)}</td>`;
         });
       }
     }
-
-    // Initialize dates & service worker
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('leg_orderDate').value = today;
-    document.getElementById('leg_deliveryDate').value = today;
-    document.getElementById('leg_expDate').value = today;
-    calcBill();
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+    const _origSwitchTab = typeof switchTab === 'function' ? switchTab : null;
+    if (_origSwitchTab) {
+      window.switchTab = function(tab) {
+        _origSwitchTab(tab);
+        if (tab === 'finance') renderFinanceModule();
+      };
     }
-  
-})();
-</script>
 
+  </script>
 </body>
 </html>

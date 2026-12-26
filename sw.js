@@ -1,17 +1,11 @@
-const CACHE_NAME = 'guram-app-merged-v13';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon.svg',
-  './174455.png',
-  './phonepe-qr.png'
-];
+const CACHE_NAME = 'guram-app-v13';
+const ASSETS = ['./', './index.html', './manifest.json', './guram-logo.png', './guram-logo-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).catch(() => {}).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {

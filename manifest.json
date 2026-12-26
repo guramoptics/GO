@@ -1,7 +1,6 @@
 {
-  "name": "Guram Business App",
-  "short_name": "Guram App",
-  "description": "GURAM OPTICS Billing & Admin Financial Management PWA",
+  "name": "Guram Business App — Guram Optics",
+  "short_name": "Guram Optics",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -10,20 +9,16 @@
   "theme_color": "#0B2D59",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "guram-logo.png",
+      "sizes": "256x256",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "174455.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "174455.png",
+      "src": "guram-logo-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
