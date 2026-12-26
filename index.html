@@ -430,15 +430,33 @@
           <div id="billMsg" class="alert alert-success hidden"></div>
           <div id="billErr" class="alert alert-error hidden"></div>
           <input type="hidden" id="bEditBillNo" />
+          <input type="hidden" id="bLinkedRxId" />
 
           <div class="row-2">
             <div class="form-group"><label>Customer Name</label><input id="bName" class="form-control" placeholder="Customer Name" /></div>
-            <div class="form-group"><label>Contact Number (Customer No.)</label><input id="bPhone" class="form-control" type="tel" placeholder="10-digit mobile" /></div>
+            <div class="form-group"><label>Contact Number (Customer No.)</label><input id="bPhone" class="form-control" type="tel" maxlength="10" placeholder="10-digit mobile" oninput="onBillingPhoneLookup()" /></div>
           </div>
+          <div id="custHistoryPanel" class="meta-box hidden" style="border-left:4px solid var(--gold); background:#FFFCF5;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="color:var(--navy);">Customer History Found</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('custHistoryPanel').classList.add('hidden')">Hide</button>
+            </div>
+            <div id="custHistorySummary" style="margin-bottom:8px;"></div>
+            <div id="custHistoryBills" style="margin-bottom:8px;"></div>
+            <div id="custHistoryRx"></div>
+          </div>
+
           <div class="row-3">
             <div class="form-group"><label>Address</label><input id="bAddress" class="form-control" placeholder="Customer Address" /></div>
             <div class="form-group"><label>Order Date (Billing Date) *</label><input id="bOrderDate" class="form-control" type="date" /></div>
             <div class="form-group"><label>Expected Delivery Date (Due Date) *</label><input id="bDueDate" class="form-control" type="date" /></div>
+          </div>
+
+          <div class="form-group">
+            <label>Link Eye Prescription (Rx)</label>
+            <select id="bRxSelect" class="form-control" onchange="document.getElementById('bLinkedRxId').value = this.value">
+              <option value="">-- Select Customer Prescription (Optional / Auto-linked) --</option>
+            </select>
           </div>
 
           <div class="role-tabs" style="margin-top:8px;">
@@ -668,9 +686,10 @@
     <div class="modal-card">
       <div class="no-print" style="display:flex; justify-content:space-between; margin-bottom:12px;">
         <strong style="color:var(--navy);">Invoice Preview</strong>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-gold btn-sm" onclick="window.print()">Print / PDF</button>
-          <button class="btn btn-primary btn-sm" onclick="shareWhatsApp()">WhatsApp</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="editActiveBillFromInvoice()">Edit Bill</button>
+          <button class="btn btn-gold btn-sm" onclick="window.print()">Print / Save PDF</button>
+          <button class="btn btn-primary btn-sm" onclick="shareWhatsApp()">Share WhatsApp</button>
           <button class="btn btn-outline btn-sm" onclick="closeInvoice()">Close</button>
         </div>
       </div>
@@ -716,6 +735,105 @@
 
     const clipStore = {};
     let pendingOtp = { phone: "", code: "", expiresAt: 0 };
+
+
+    const TERMS_AND_CONDITIONS = [
+      "1. Goods once sold cannot be returned or refunded.",
+      "2. No exchange on spectacles, frames or lenses once delivered, except for eligible manufacturing defects under warranty.",
+      "3. Please check your spectacles and prescription at the time of delivery.",
+      "4. Warranty covers manufacturing defects only, subject to manufacturer policy.",
+      "5. Physical damage, scratches, breakage, accidental damage and mishandling are not covered.",
+      "6. Damage due to heat, chemicals or improper cleaning is not covered.",
+      "7. Normal wear and tear is not covered under warranty.",
+      "8. Repairs or replacements are subject to inspection and manufacturer approval.",
+      "9. Any service, inspection, repair, transportation or other charges imposed by the manufacturer will be payable by the customer, wherever applicable. Such charges will be communicated before proceeding.",
+      "10. Prescription changes or customer-requested alterations after order confirmation are chargeable.",
+      "11. Custom-made lenses and special orders cannot be cancelled once processing begins.",
+      "12. Original bill must be produced for warranty claims."
+    ];
+
+    function populateBillingRxDropdown(phoneFilter = "") {
+      const sel = document.getElementById("bRxSelect");
+      if (!sel) return;
+      const cleanPhone = String(phoneFilter || "").replace(/\D/g, "");
+      const currentVal = document.getElementById("bLinkedRxId")?.value || sel.value || "";
+      const list = cleanPhone.length === 10
+        ? state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") === cleanPhone)
+        : state.prescriptions;
+      const others = cleanPhone.length === 10
+        ? state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") !== cleanPhone)
+        : [];
+      let opts = '<option value="">-- Select Customer Prescription (Auto-linked if matched) --</option>';
+      if (list.length > 0) {
+        opts += list.map(r => `<option value="${r.id}">[Matched] ${r.customerName} (${r.phone || "-"}) — OD: ${r.odSph||"-"} / OS: ${r.osSph||"-"} — ${r.lensType||"Standard"}</option>`).join("");
+      }
+      if (others.length > 0) {
+        opts += others.map(r => `<option value="${r.id}">${r.customerName} (${r.phone || "-"}) — OD: ${r.odSph||"-"} / OS: ${r.osSph||"-"}</option>`).join("");
+      }
+      sel.innerHTML = opts;
+      if (currentVal && sel.querySelector(`option[value="${currentVal}"]`)) {
+        sel.value = currentVal;
+      } else if (cleanPhone.length === 10 && list.length > 0) {
+        sel.value = list[0].id;
+        const hid = document.getElementById("bLinkedRxId");
+        if (hid) hid.value = list[0].id;
+      }
+    }
+
+    function onBillingPhoneLookup() {
+      const raw = document.getElementById("bPhone").value.trim();
+      const phone = raw.replace(/\D/g, "");
+      populateBillingRxDropdown(phone);
+      const panel = document.getElementById("custHistoryPanel");
+      if (!panel) return;
+      if (phone.length < 10) {
+        panel.classList.add("hidden");
+        return;
+      }
+      const prevBills = state.bills.filter(b => String(b.phone || "").replace(/\D/g, "") === phone);
+      const prevRx = state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") === phone);
+
+      if (prevBills.length === 0 && prevRx.length === 0) {
+        panel.classList.add("hidden");
+        return;
+      }
+
+      // Auto-fill customer details if blank
+      const latestBill = prevBills[0];
+      const latestRx = prevRx[0];
+      const nameEl = document.getElementById("bName");
+      const addrEl = document.getElementById("bAddress");
+      if (nameEl && !nameEl.value.trim()) {
+        nameEl.value = (latestBill && latestBill.customerName) || (latestRx && latestRx.customerName) || "";
+      }
+      if (addrEl && !addrEl.value.trim()) {
+        addrEl.value = (latestBill && latestBill.address) || (latestRx && latestRx.address) || "";
+      }
+
+      document.getElementById("custHistorySummary").innerHTML =
+        `<div><strong>Name:</strong> ${(latestBill?.customerName || latestRx?.customerName || "-")} | <strong>Phone:</strong> ${phone} | <strong>Address:</strong> ${(latestBill?.address || latestRx?.address || "-")}</div>`;
+
+      document.getElementById("custHistoryBills").innerHTML =
+        `<div style="font-size:11px; font-weight:700; color:var(--navy); margin-bottom:3px;">Previous Bills (${prevBills.length}):</div>` +
+        (prevBills.length > 0
+          ? prevBills.map(b => `<div style="font-size:12px; margin-bottom:2px;">• <a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;">Bill #${b.billNo}</a> — ${b.orderDate || b.dateKey || b.dateTime} — Total: ₹${b.grandTotal} (Bal: ₹${b.balanceDue || 0})</div>`).join("")
+          : `<div style="font-size:12px; color:var(--muted);">No previous bills.</div>`);
+
+      document.getElementById("custHistoryRx").innerHTML =
+        `<div style="font-size:11px; font-weight:700; color:var(--navy); margin-bottom:3px;">Prescriptions (${prevRx.length}):</div>` +
+        (prevRx.length > 0
+          ? prevRx.map(r => `<div style="font-size:12px; margin-bottom:2px;">• <strong>OD:</strong> ${r.odSph||"-"} / ${r.odCyl||"-"} (${r.odAxis||"-"}) | <strong>OS:</strong> ${r.osSph||"-"} / ${r.osCyl||"-"} (${r.osAxis||"-"}) — ${r.lensType||"Standard"}</div>`).join("")
+          : `<div style="font-size:12px; color:var(--muted);">No prescriptions found.</div>`);
+
+      panel.classList.remove("hidden");
+    }
+
+    function editActiveBillFromInvoice() {
+      if (!state.activeBill) return;
+      const billNo = state.activeBill.billNo;
+      closeInvoice();
+      editBill(billNo);
+    }
 
     function isAdmin() {
       return state.currentUser && state.currentUser.role === "owner";
@@ -1184,6 +1302,7 @@
         `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No Business</td></tr>`;
       }
 
+      populateBillingRxDropdown(document.getElementById("bPhone")?.value || "");
       updateAttendanceButtons();
         return;
       }
@@ -1368,6 +1487,8 @@
 
     function resetBillForm() {
       document.getElementById("bEditBillNo").value = "";
+      const _lrx = document.getElementById("bLinkedRxId"); if (_lrx) _lrx.value = "";
+      const _chp = document.getElementById("custHistoryPanel"); if (_chp) _chp.classList.add("hidden");
       document.getElementById("billFormTitle").textContent = "Create GST Bill — Frame & Lens Separate";
       ["bName","bPhone","bAddress","bOrderDate","bDueDate","bFrameName","bLensName"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       const od = document.getElementById("bOrderDate"); if (od) od.value = getTodayDateKey();
@@ -1387,6 +1508,8 @@
       const b = state.bills.find(x => String(x.billNo) === String(billNo));
       if (!b) return;
       document.getElementById("bEditBillNo").value = b.billNo;
+      const _lrx = document.getElementById("bLinkedRxId"); if (_lrx) _lrx.value = b.rxId || "";
+      populateBillingRxDropdown(b.phone || "");
       document.getElementById("billFormTitle").textContent = `Edit Bill #${b.billNo}`;
       document.getElementById("bName").value = b.customerName || "";
       document.getElementById("bPhone").value = b.phone || "";
@@ -1479,6 +1602,7 @@
         balanceDue: t.rem,
         refunded: existing ? Number(existing.refunded || 0) : 0,
         paymentMode: document.getElementById("bMode").value,
+        rxId: document.getElementById("bLinkedRxId")?.value || document.getElementById("bRxSelect")?.value || (state.prescriptions.find(r => String(r.phone || "").replace(/\D/g, "") === phone.replace(/\D/g, ""))?.id || ""),
         status: t.rem === 0 ? "No Due / 0 Balance" : "Partially Paid"
       };
 
@@ -1562,29 +1686,60 @@
       const b = state.bills.find(x => String(x.billNo) === String(billNo));
       if (!b) return;
       state.activeBill = b;
+      const cleanPhone = String(b.phone || "").replace(/\D/g, "");
+      const linkedRx = (b.rxId ? state.prescriptions.find(r => r.id === b.rxId) : null) ||
+                       state.prescriptions.find(r => String(r.phone || "").replace(/\D/g, "") === cleanPhone);
       const cgst = (Number(b.gst) / 2).toFixed(2);
-      const balText = Number(b.balanceDue || 0) === 0 ? "No Balance (₹0)" : `₹${b.balanceDue}`;
+      const totalPaid = Number(b.totalPaid ?? (Number(b.advance || 0) + Number(b.remPaid || 0)));
+      const balAmt = Number(b.balanceDue || 0);
+      const balText = balAmt === 0 ? "No Due / ₹0" : `₹${balAmt}`;
+      const billDate = b.orderDate || b.dateKey || b.dateTime;
+
+      const rxHtml = linkedRx ? `
+        <div class="inv-section">
+          <div class="inv-sec-head">Linked Eye Prescription (Rx) — ${linkedRx.doctor || "Dr. G.N. Patil"}</div>
+          <div><strong>Right Eye (OD):</strong> SPH ${linkedRx.odSph||"-"} | CYL ${linkedRx.odCyl||"-"} | AXIS ${linkedRx.odAxis||"-"} | ADD ${linkedRx.odAdd||"-"} | PD ${linkedRx.odPd||"-"}</div>
+          <div><strong>Left Eye (OS):</strong> SPH ${linkedRx.osSph||"-"} | CYL ${linkedRx.osCyl||"-"} | AXIS ${linkedRx.osAxis||"-"} | ADD ${linkedRx.osAdd||"-"} | PD ${linkedRx.osPd||"-"}</div>
+        </div>` : "";
+
+      const termsHtml = `
+        <div class="inv-section" style="font-size:10px; line-height:1.45; color:#334155;">
+          <div class="inv-sec-head">Terms & Conditions</div>
+          ${TERMS_AND_CONDITIONS.map(t => `<div>${t}</div>`).join("")}
+          <div style="text-align:center; font-weight:800; color:var(--navy); font-size:11px; margin-top:8px;">THANK YOU FOR CHOOSING GURAM OPTICS!</div>
+        </div>`;
+
       document.getElementById("invoiceContent").innerHTML = `
         <div class="inv-head">
           <div>
             <div class="inv-title">GURAM OPTICS</div>
             <div style="font-size:11px; color:var(--gold); font-weight:700;">See Better Live Brighter</div>
-            <div style="font-size:11px; color:#334155; margin-top:4px;">No 34/165, Chikkegowdanapalya, BSK 6th Stage, Bengaluru - 560062</div>
+            <div style="font-size:11px; color:#334155; margin-top:4px;">No 34/165, Chikkegowdanapalya, BSK 6th Stage, 4th Block, Near RV College of Architecture, Bengaluru - 560062</div>
           </div>
           <div class="inv-meta">
-            <strong>Invoice No: ${b.billNo}</strong><br/>Date: ${b.dateTime}<br/>Billed By: ${b.billedBy}
+            <strong>Bill No: ${b.billNo}</strong><br/>
+            Bill Date: ${billDate}<br/>
+            Expected Delivery: ${b.dueDate || "-"}<br/>
+            Billed By: ${b.billedBy || "-"}
           </div>
         </div>
         <div class="inv-section">
-          <strong>${b.customerName}</strong> | Ph: ${b.phone || "-"}<br/>Address: ${b.address || "-"}
+          <div class="inv-sec-head">Customer Details</div>
+          <div><strong>Name:</strong> ${b.customerName}</div>
+          <div><strong>Phone Number:</strong> ${b.phone || "-"}</div>
+          <div><strong>Address:</strong> ${b.address || "-"}</div>
         </div>
+        ${rxHtml}
         <div class="inv-section">
+          <div class="inv-sec-head">Billing Summary</div>
           <div>Frame: ${b.frameName || "-"} — ₹${b.frameCharge ?? 0}</div>
           <div>Lens: ${b.lensName || "-"} — ₹${b.lensCharge ?? 0}</div>
           <div>Discount: ₹${b.discount || 0} | CGST: ₹${cgst} | SGST: ₹${cgst}</div>
-          <div><strong>Total Amount: ₹${b.grandTotal}</strong> | <strong>Initial Paid: ₹${b.advance}</strong></div>
-          <div><strong>Remaining: ${balText}</strong> | Mode: ${b.paymentMode}</div>
+          <div style="margin-top:6px;"><strong>Total Bill Amount: ₹${b.grandTotal}</strong></div>
+          <div><strong>Amount Paid: ₹${totalPaid}</strong> | <strong>Balance Amount: ${balText}</strong></div>
+          <div>Payment Mode: ${b.paymentMode || "-"}</div>
         </div>
+        ${termsHtml}
       `;
       document.getElementById("invoiceModal").classList.remove("hidden");
     }
@@ -1593,8 +1748,31 @@
     function shareWhatsApp() {
       const b = state.activeBill;
       if (!b) return;
-      const text = `GURAM OPTICS - Bill #${b.billNo}%0ACustomer: ${b.customerName}%0A${b.itemsJson}%0ATotal: ₹${b.grandTotal}%0AInitial Paid: ₹${b.advance}%0ARemaining: ${Number(b.balanceDue) === 0 ? "No Balance" : "₹" + b.balanceDue}`;
-      window.open(`https://wa.me/91${String(b.phone).replace(/\D/g, "")}?text=${text}`, "_blank");
+      const billDate = b.orderDate || b.dateKey || b.dateTime;
+      const totalPaid = Number(b.totalPaid ?? (Number(b.advance || 0) + Number(b.remPaid || 0)));
+      const balAmt = Number(b.balanceDue || 0);
+      const balText = balAmt === 0 ? "No Due / Rs. 0" : `Rs. ${balAmt}`;
+      const lines = [
+        "*GURAM OPTICS*",
+        "See Better Live Brighter",
+        "------------------------",
+        `Bill Number: ${b.billNo}`,
+        `Bill Date: ${billDate}`,
+        `Customer Name: ${b.customerName}`,
+        `Phone Number: ${b.phone || "-"}`,
+        `Customer Address: ${b.address || "-"}`,
+        `Total Bill Amount: Rs. ${b.grandTotal}`,
+        `Amount Paid: Rs. ${totalPaid}`,
+        `Balance Amount: ${balText}`,
+        "------------------------",
+        "*TERMS & CONDITIONS*",
+        ...TERMS_AND_CONDITIONS,
+        "",
+        "*THANK YOU FOR CHOOSING GURAM OPTICS!*"
+      ];
+      const text = encodeURIComponent(lines.join("\n"));
+      const phone = String(b.phone || "").replace(/\D/g, "");
+      window.open(`https://wa.me/91${phone}?text=${text}`, "_blank");
     }
 
     /* REFUND */
@@ -1771,7 +1949,7 @@
         if (mode === "initial") {
           return `
           <tr>
-            <td><strong>${b.billNo}</strong></td>
+            <td><a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;" title="Click to view / edit bill">${b.billNo}</a></td>
             <td>${b.customerName}</td>
             <td>₹${b.advance}</td>
             <td>₹${b.grandTotal}</td>
@@ -1787,7 +1965,7 @@
         }
         return `
         <tr>
-          <td><strong>${b.billNo}</strong></td>
+          <td><a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;" title="Click to view / edit bill">${b.billNo}</a></td>
           <td>${b.customerName}</td>
           <td>₹${b.grandTotal}</td>
           <td>₹${b.advance}</td>
@@ -1807,7 +1985,7 @@
         const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
         return `
         <tr>
-          <td><strong>${b.billNo}</strong></td>
+          <td><a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;" title="Click to view / edit bill">${b.billNo}</a></td>
           <td>${b.customerName}</td>
           <td>${b.billedBy || "-"}</td>
           <td>₹${b.grandTotal} <span style="font-size:11px; color:var(--muted);">(Rem: ₹${rem})</span></td>
@@ -1978,6 +2156,7 @@
         `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No Business</td></tr>`;
       }
 
+      populateBillingRxDropdown(document.getElementById("bPhone")?.value || "");
       updateAttendanceButtons();
     }
 
