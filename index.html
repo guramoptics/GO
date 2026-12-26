@@ -231,10 +231,10 @@
         </div>
       </section>
 
-      <!-- ATTENDANCE (LOGIN & LOGOUT WITH DATE, TIME, LOCATION & VIDEO) -->
+      <!-- ATTENDANCE (LOGIN, LOGOUT, LEAVE & MONTHLY SUMMARY JAN 1 TO MONTH END) -->
       <section id="view-attendance" class="hidden">
         <div class="card">
-          <div class="card-title"><span>Shift Login & Logout Verification (Date, Time, GPS & Video)</span></div>
+          <div class="card-title"><span>Shift Login, Logout & Leave Tracking (GPS & Video)</span></div>
           <div id="attMsg" class="alert alert-success hidden"></div>
 
           <div class="meta-box" id="liveShiftMeta">
@@ -266,24 +266,54 @@
           </div>
 
           <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
-            <button id="btnShiftLogin" class="btn btn-primary" onclick="submitShiftEvent('Login (Punch In)')">✅ Login with Date, Time, GPS & Video</button>
-            <button id="btnShiftLogout" class="btn btn-danger" onclick="submitShiftEvent('Logout (Punch Out)')">🚪 Logout with Date, Time, GPS & Video</button>
+            <button id="btnShiftLogin" class="btn btn-primary" onclick="submitShiftEvent('Login (Punch In)')">✅ Login (1/Day)</button>
+            <button id="btnShiftLogout" class="btn btn-danger" onclick="submitShiftEvent('Logout (Punch Out)')">🚪 Logout (1/Day)</button>
+            <button id="btnMarkLeave" class="btn btn-gold" onclick="markEmployeeLeave()">🗓 Mark Leave</button>
           </div>
           <div id="empPunchLimitNote" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
         </div>
 
         <div class="card">
-          <div class="card-title"><span>Login & Logout Video Monitoring (Admin View)</span></div>
+          <div class="card-title">
+            <span>Monthly Attendance & Leave Summary (From 1st Jan)</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <select id="attMonthFilter" class="form-control" style="padding:5px 8px; font-size:12px; width:auto;" onchange="renderAll()">
+                <option value="all">Full Year (Jan 1 - Dec 31)</option>
+                <option value="01">January</option>
+                <option value="02">February</option>
+                <option value="03">March</option>
+                <option value="04">April</option>
+                <option value="05">May</option>
+                <option value="06">June</option>
+                <option value="07">July</option>
+                <option value="08">August</option>
+                <option value="09">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+            </div>
+          </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Staff</th><th>Event</th><th>Date & Time</th><th>GPS Location</th><th>Login Video</th></tr></thead>
+              <thead><tr><th>Employee Name</th><th>Days Present</th><th>Leaves Taken</th><th>Period</th></tr></thead>
+              <tbody id="attSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Login, Logout & Leave Logs (Admin Can Play Video & Delete)</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Staff</th><th>Event</th><th>Date & Time</th><th>GPS / Reason</th><th>Video</th><th>Action</th></tr></thead>
               <tbody id="attBody"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- PRESCRIPTIONS (Rx - ADMIN ONLY) -->
+      <!-- PRESCRIPTIONS (Rx - ADMIN FULL RIGHTS + DELETE WITH REASON) -->
       <section id="view-rx" class="hidden">
         <div class="card">
           <div class="card-title"><span id="rxFormTitle">Add Eye Prescription (Rx — Admin Only)</span></div>
@@ -339,10 +369,13 @@
         </div>
       </section>
 
-      <!-- BILLING (FRAME & LENS SEPARATE TABS) -->
+      <!-- BILLING (FRAME & LENS TABS + OPTIONAL PHONEPE QR + 2 TRACKING TABS) -->
       <section id="view-billing" class="hidden">
         <div class="card">
-          <div class="card-title"><span id="billFormTitle">Create GST Bill — Frame & Lens Separate</span></div>
+          <div class="card-title">
+            <span id="billFormTitle">Create GST Bill — Frame & Lens Separate</span>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openQrModal()">📱 Show PhonePe QR (Optional)</button>
+          </div>
           <div id="billMsg" class="alert alert-success hidden"></div>
           <div id="billErr" class="alert alert-error hidden"></div>
           <input type="hidden" id="bEditBillNo" />
@@ -382,11 +415,13 @@
           </div>
 
           <div class="row-3">
-            <div class="form-group"><label>Advance Paid (₹)</label><input id="bAdvance" class="form-control" type="number" value="1000" oninput="calcBillTotals()" /></div>
-            <div class="form-group"><label>Remaining Amount (₹)</label><input id="bRemCalc" class="form-control" type="text" readonly value="₹1,800" /></div>
+            <div class="form-group"><label>Initial Amount Paid / Advance (₹)</label><input id="bAdvance" class="form-control" type="number" value="1000" oninput="calcBillTotals()" /></div>
+            <div class="form-group"><label>Remaining / Balance Amount (₹)</label><input id="bRemCalc" class="form-control" type="text" readonly value="₹1,800" /></div>
             <div class="form-group">
               <label>Payment Mode</label>
               <select id="bMode" class="form-control">
+                <option>PhonePe QR (App)</option>
+                <option>PhonePe QR (Wall / Skipped)</option>
                 <option>UPI / GPay</option>
                 <option>Cash</option>
                 <option>Card</option>
@@ -394,19 +429,54 @@
             </div>
           </div>
 
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary btn-block" onclick="createBill()">Generate & Save Bill</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" style="flex:1;" onclick="createBill()">Generate & Save Bill</button>
+            <button class="btn btn-outline" onclick="openQrModal()">Skip / Show QR</button>
             <button class="btn btn-outline" onclick="resetBillForm()">Clear</button>
           </div>
         </div>
 
+        <!-- BILLING TRACKING TABS (INITIAL AMOUNT PAID & BALANCE AMOUNT) -->
+        <div class="card">
+          <div class="card-title">
+            <span>Saved Bills — Payment Tracking</span>
+          </div>
+          <div class="role-tabs">
+            <button type="button" id="tabBillInitial" class="role-tab active" onclick="setBillingTrackTab('initial')">Initial Amount Paid</button>
+            <button type="button" id="tabBillBalance" class="role-tab" onclick="setBillingTrackTab('balance')">Balance Amount Pending</button>
+          </div>
+
+          <div id="billingInitialPane" class="table-wrap">
+            <table>
+              <thead><tr><th>Bill No</th><th>Customer</th><th>Initial Paid</th><th>Total</th><th>Mode</th><th>Actions</th></tr></thead>
+              <tbody id="billInitialBody"></tbody>
+            </table>
+          </div>
+
+          <div id="billingBalancePane" class="table-wrap hidden">
+            <table>
+              <thead><tr><th>Bill No</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance Due</th><th>Actions</th></tr></thead>
+              <tbody id="billBalanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="card" id="customerRecordsCard">
-          <div class="card-title"><span>Customer Records (Admin Only)</span></div>
+          <div class="card-title"><span>Customer Records & Deleted History (Admin Only)</span></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Customer</th><th>Phone</th><th>Address</th><th>Bills</th></tr></thead>
               <tbody id="customerBody"></tbody>
             </table>
+          </div>
+          <div style="margin-top:12px;">
+            <div style="font-size:12px; font-weight:700; color:var(--navy); margin-bottom:6px;">Deleted Records / Audit Comments Log</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Type</th><th>Ref / Name</th><th>Reason / Comment</th><th>Deleted By</th><th>Date</th></tr></thead>
+                <tbody id="auditBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -553,9 +623,26 @@
     </div>
   </div>
 
+  <!-- PHONEPE QR MODAL (OPTIONAL) -->
+  <div id="qrModal" class="modal-bg hidden">
+    <div class="modal-card modal-card-sm" style="text-align:center;">
+      <div class="card-title">
+        <span>PhonePe Payment QR (Optional)</span>
+        <button class="btn btn-outline btn-sm" onclick="closeQrModal()">Close</button>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+        Scan below to pay <strong>Vinu Visions — A Unit of Guram Optics</strong>, or skip if the customer pays using the wall QR code.
+      </div>
+      <img src="phonepe-qr.png" alt="PhonePe QR Code" style="width:100%; max-width:300px; border-radius:12px; border:2px solid var(--gold); margin:0 auto 12px; display:block;" />
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button class="btn btn-primary" onclick="selectQrMode('PhonePe QR (App)')">Customer Paid via App QR</button>
+        <button class="btn btn-outline" onclick="selectQrMode('PhonePe QR (Wall / Skipped)')">Skip (Wall QR)</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycby1e9bRMZJJjhFTG8rfjuLiV9PobgxjcXY3XQF61hPA3luSUbXBK-RebucFjYRTv1xsIw/exec";
-    const BILL_BASE_PREFIX = "20261226";
     const BILL_BASE_START = 202612260010;
 
     const DEFAULT_USERS = [
@@ -565,7 +652,7 @@
     ];
 
     let state = {
-      users: [], attendance: [], prescriptions: [], bills: [],
+      users: [], attendance: [], prescriptions: [], bills: [], auditLogs: [],
       currentUser: null, loginRole: "owner", activeBill: null,
       lastGps: "Not captured", videoStream: null,
       recordedClipUrl: null, recordedClipDataUrl: null,
@@ -590,13 +677,15 @@
 
     function loadLocal() {
       try {
-        state.users = JSON.parse(localStorage.getItem("guram_users_v6")) || DEFAULT_USERS;
-        state.attendance = JSON.parse(localStorage.getItem("guram_attendance_v6")) || [];
-        state.prescriptions = JSON.parse(localStorage.getItem("guram_rx_v6")) || [];
-        state.bills = JSON.parse(localStorage.getItem("guram_bills_v6")) || [];
+        state.users = JSON.parse(localStorage.getItem("guram_users_v8")) || DEFAULT_USERS;
+        state.attendance = JSON.parse(localStorage.getItem("guram_attendance_v8")) || [];
+        state.prescriptions = JSON.parse(localStorage.getItem("guram_rx_v8")) || [];
+        state.bills = JSON.parse(localStorage.getItem("guram_bills_v8")) || [];
+        state.auditLogs = JSON.parse(localStorage.getItem("guram_audit_v8")) || [];
       } catch (e) {
         state.users = [...DEFAULT_USERS];
         state.bills = [];
+        state.auditLogs = [];
       }
       DEFAULT_USERS.slice(0, 2).forEach(owner => {
         const idx = state.users.findIndex(u => u.id === owner.id);
@@ -608,11 +697,25 @@
 
     function saveLocal() {
       try {
-        localStorage.setItem("guram_users_v6", JSON.stringify(state.users));
-        localStorage.setItem("guram_attendance_v6", JSON.stringify(state.attendance));
-        localStorage.setItem("guram_rx_v6", JSON.stringify(state.prescriptions));
-        localStorage.setItem("guram_bills_v6", JSON.stringify(state.bills));
+        localStorage.setItem("guram_users_v8", JSON.stringify(state.users));
+        localStorage.setItem("guram_attendance_v8", JSON.stringify(state.attendance));
+        localStorage.setItem("guram_rx_v8", JSON.stringify(state.prescriptions));
+        localStorage.setItem("guram_bills_v8", JSON.stringify(state.bills));
+        localStorage.setItem("guram_audit_v8", JSON.stringify(state.auditLogs));
       } catch (e) {}
+    }
+
+    function logAudit(type, refName, reason) {
+      const entry = {
+        type,
+        refName,
+        reason: reason || "No reason provided",
+        deletedBy: state.currentUser ? state.currentUser.name : "Admin",
+        dateTime: new Date().toLocaleString("en-IN")
+      };
+      state.auditLogs.unshift(entry);
+      saveLocal();
+      pushToCloud("AuditLogs", entry);
     }
 
     async function syncFromCloud(showAlert = false) {
@@ -718,6 +821,14 @@
       if (tab === "billing") calcBillTotals();
     }
 
+    /* QR MODAL */
+    function openQrModal() { document.getElementById("qrModal").classList.remove("hidden"); }
+    function closeQrModal() { document.getElementById("qrModal").classList.add("hidden"); }
+    function selectQrMode(mode) {
+      document.getElementById("bMode").value = mode;
+      closeQrModal();
+    }
+
     /* OTP & PASSWORD RESET */
     function openOtpModal() {
       document.getElementById("otpPhone").value = document.getElementById("loginPhone").value.trim();
@@ -766,7 +877,7 @@
       document.getElementById("loginPassword").value = newPass;
     }
 
-    /* ATTENDANCE & VIDEO MONITORING */
+    /* ATTENDANCE, LEAVE & VIDEO MONITORING */
     function getGpsLocation() {
       const out = document.getElementById("gpsStatus");
       if (!navigator.geolocation) { out.textContent = "GPS not supported"; return; }
@@ -875,13 +986,12 @@
       if (isAdmin()) {
         loginBtn.disabled = false;
         logoutBtn.disabled = false;
-        if (noteEl) noteEl.textContent = "";
+        if (noteEl) noteEl.textContent = "Admin has full access to Login, Logout, Reset, and Delete.";
         return;
       }
 
       const loggedInToday = hasEmployeePunchedToday(state.currentUser.phone, "Login (Punch In)");
       const loggedOutToday = hasEmployeePunchedToday(state.currentUser.phone, "Logout (Punch Out)");
-
       loginBtn.disabled = loggedInToday;
       logoutBtn.disabled = loggedOutToday;
 
@@ -896,6 +1006,44 @@
           noteEl.textContent = "Limit: 1 Login and 1 Logout per day.";
         }
       }
+    }
+
+    function markEmployeeLeave() {
+      const reason = prompt("Enter reason for Leave (optional):", "Personal Leave");
+      if (reason === null) return;
+      const now = new Date();
+      const row = {
+        id: "LV-" + Date.now(),
+        userName: state.currentUser.name,
+        phone: state.currentUser.phone,
+        type: "Leave",
+        dateKey: getTodayDateKey(),
+        dateTime: now.toLocaleString("en-IN"),
+        location: reason.trim() || "Leave Marked",
+        videoStatus: "-",
+        videoDataUrl: "",
+        createdAt: now.toISOString()
+      };
+      state.attendance.unshift(row);
+      saveLocal();
+      pushToCloud("Attendance", row);
+      renderAll();
+      const msg = document.getElementById("attMsg");
+      msg.textContent = `Leave marked for ${row.userName} (${row.dateKey})`;
+      msg.classList.remove("hidden");
+    }
+
+    function adminDeleteAttendance(id) {
+      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      const rec = state.attendance.find(a => a.id === id);
+      if (!rec) return;
+      const reason = prompt(`Reason for deleting ${rec.type} log of ${rec.userName}:`);
+      if (reason === null) return;
+      state.attendance = state.attendance.filter(a => a.id !== id);
+      saveLocal();
+      pushToCloud("Attendance", { id, deletedAt: new Date().toISOString() }, "delete");
+      logAudit("Attendance Deleted", `${rec.userName} - ${rec.type}`, reason);
+      renderAll();
     }
 
     function adminResetAttendance(phone, eventType, empName) {
@@ -953,7 +1101,7 @@
       const rec = state.attendance.find(a => a.id === id);
       const src = clipStore[id] || (rec && rec.videoDataUrl) || null;
       if (!src) {
-        alert("No playable video file attached to this log. Record or upload a video during login.");
+        alert("No playable video file attached to this log.");
         return;
       }
       document.getElementById("clipModalTitle").textContent = `${rec ? rec.type : "Login"} Video — ${rec ? rec.userName : ""}`;
@@ -972,7 +1120,7 @@
       document.getElementById("clipModal").classList.add("hidden");
     }
 
-    /* PRESCRIPTIONS (ADMIN ONLY + EDIT) */
+    /* PRESCRIPTIONS (ADMIN ONLY + EDIT + DELETE WITH REASON) */
     function resetRxForm() {
       document.getElementById("rxEditId").value = "";
       document.getElementById("rxFormTitle").textContent = "Add Eye Prescription (Rx — Admin Only)";
@@ -1005,6 +1153,19 @@
       document.getElementById("rxFrame").value = r.frameDetails || "";
       document.getElementById("rxDoctor").value = r.doctor || "Dr. G.N. Patil";
       switchTab("rx");
+    }
+
+    function deleteRx(id) {
+      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      const r = state.prescriptions.find(x => x.id === id);
+      if (!r) return;
+      const reason = prompt(`Reason for deleting prescription for ${r.customerName}:`);
+      if (reason === null) return;
+      state.prescriptions = state.prescriptions.filter(x => x.id !== id);
+      saveLocal();
+      pushToCloud("Prescriptions", { id, deletedAt: new Date().toISOString() }, "delete");
+      logAudit("Prescription Deleted", r.customerName, reason);
+      renderAll();
     }
 
     function saveRx() {
@@ -1045,12 +1206,19 @@
       msg.classList.remove("hidden");
     }
 
-    /* BILLING (FRAME & LENS TABS, AUTO CALC, NO DUPLICATES, SEQ BILL NO, EDIT, PENDING PAY, ADMIN DELETE) */
+    /* BILLING (FRAME & LENS TABS, 2 TRACKING TABS, MANDATORY DELETE REASON) */
     function setBillingItemTab(tab) {
       document.getElementById("tabFrameOpt").classList.toggle("active", tab === "frame");
       document.getElementById("tabLensOpt").classList.toggle("active", tab === "lens");
       document.getElementById("billingFrameTab").classList.toggle("hidden", tab !== "frame");
       document.getElementById("billingLensTab").classList.toggle("hidden", tab !== "lens");
+    }
+
+    function setBillingTrackTab(tab) {
+      document.getElementById("tabBillInitial").classList.toggle("active", tab === "initial");
+      document.getElementById("tabBillBalance").classList.toggle("active", tab === "balance");
+      document.getElementById("billingInitialPane").classList.toggle("hidden", tab !== "initial");
+      document.getElementById("billingBalancePane").classList.toggle("hidden", tab !== "balance");
     }
 
     function calcBillTotals() {
@@ -1108,7 +1276,7 @@
       document.getElementById("bLensCharge").value = b.lensCharge ?? 0;
       document.getElementById("bDisc").value = b.discount ?? 0;
       document.getElementById("bAdvance").value = b.advance ?? 0;
-      document.getElementById("bMode").value = b.paymentMode || "UPI / GPay";
+      document.getElementById("bMode").value = b.paymentMode || "PhonePe QR (App)";
       calcBillTotals();
       switchTab("billing");
     }
@@ -1175,7 +1343,7 @@
       resetBillForm();
       renderAll();
       const msg = document.getElementById("billMsg");
-      msg.textContent = `Bill #${billNo} saved (Total: ₹${row.grandTotal}, Remaining: ₹${row.balanceDue})`;
+      msg.textContent = `Bill #${billNo} saved (Initial Paid: ₹${row.advance}, Balance: ₹${row.balanceDue})`;
       msg.classList.remove("hidden");
       openInvoice(billNo);
     }
@@ -1213,19 +1381,27 @@
         );
         if (!ok) { alert("Admin permission denied. Bill was NOT deleted."); return; }
       }
-      if (!confirm(`Confirm deletion of bill #${billNo}?`)) return;
-      state.bills = state.bills.filter(b => String(b.billNo) !== String(billNo));
+      const b = state.bills.find(x => String(x.billNo) === String(billNo));
+      const reason = prompt(`Mandatory: Enter reason / comment for deleting Bill #${billNo}:`);
+      if (reason === null || !reason.trim()) {
+        alert("Deletion cancelled. A reason is required in comments.");
+        return;
+      }
+      state.bills = state.bills.filter(x => String(x.billNo) !== String(billNo));
       saveLocal();
-      pushToCloud("Bills", { billNo, deletedAt: new Date().toISOString() }, "delete");
+      pushToCloud("Bills", { billNo, deletedAt: new Date().toISOString(), comment: reason.trim() }, "delete");
+      logAudit("Bill Deleted", `Bill #${billNo} (${b ? b.customerName : ''})`, reason.trim());
       renderAll();
     }
 
     function clearAllBillingDetails() {
       if (!isAdmin()) { alert("Administrative permission required."); return; }
-      if (!confirm("Delete ALL billing details and reset Total Sales & Balance Due to ₹0?")) return;
+      const reason = prompt("Mandatory: Enter reason for clearing ALL billing details:");
+      if (reason === null || !reason.trim()) return;
       state.bills = [];
       saveLocal();
-      pushToCloud("Bills", { clearedAt: new Date().toISOString() }, "clear");
+      pushToCloud("Bills", { clearedAt: new Date().toISOString(), comment: reason.trim() }, "clear");
+      logAudit("All Bills Cleared", "All Billing Data", reason.trim());
       renderAll();
     }
 
@@ -1253,7 +1429,7 @@
           <div>Frame: ${b.frameName || "-"} — ₹${b.frameCharge ?? 0}</div>
           <div>Lens: ${b.lensName || "-"} — ₹${b.lensCharge ?? 0}</div>
           <div>Discount: ₹${b.discount || 0} | CGST: ₹${cgst} | SGST: ₹${cgst}</div>
-          <div><strong>Total Amount: ₹${b.grandTotal}</strong> | <strong>Advance Paid: ₹${b.advance}</strong></div>
+          <div><strong>Total Amount: ₹${b.grandTotal}</strong> | <strong>Initial Paid: ₹${b.advance}</strong></div>
           <div><strong>Remaining: ${balText}</strong> | Mode: ${b.paymentMode}</div>
         </div>
       `;
@@ -1264,7 +1440,7 @@
     function shareWhatsApp() {
       const b = state.activeBill;
       if (!b) return;
-      const text = `GURAM OPTICS - Bill #${b.billNo}%0ACustomer: ${b.customerName}%0A${b.itemsJson}%0ATotal: ₹${b.grandTotal}%0AAdvance: ₹${b.advance}%0ARemaining: ${Number(b.balanceDue) === 0 ? "No Balance" : "₹" + b.balanceDue}`;
+      const text = `GURAM OPTICS - Bill #${b.billNo}%0ACustomer: ${b.customerName}%0A${b.itemsJson}%0ATotal: ₹${b.grandTotal}%0AInitial Paid: ₹${b.advance}%0ARemaining: ${Number(b.balanceDue) === 0 ? "No Balance" : "₹" + b.balanceDue}`;
       window.open(`https://wa.me/91${String(b.phone).replace(/\D/g, "")}?text=${text}`, "_blank");
     }
 
@@ -1292,6 +1468,7 @@
       state.bills[idx] = b;
       saveLocal();
       pushToCloud("Refunds", { billNo, customerName: b.customerName, amount: amt, reason, dateTime: new Date().toLocaleString("en-IN") });
+      logAudit("Refund Issued", `Bill #${billNo}`, reason);
       closeRefundModal();
       renderAll();
     }
@@ -1397,6 +1574,43 @@
         </tr>
       `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No employee sales yet.</td></tr>`;
 
+      const billRowHtml = (b, mode) => {
+        const rem = Number(b.balanceDue || 0);
+        const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
+        if (mode === "initial") {
+          return `
+          <tr>
+            <td><strong>${b.billNo}</strong></td>
+            <td>${b.customerName}</td>
+            <td>₹${b.advance}</td>
+            <td>₹${b.grandTotal}</td>
+            <td>${b.paymentMode || "-"}</td>
+            <td>
+              <div class="action-group">
+                <button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button>
+                <button class="btn btn-outline btn-sm" onclick="editBill('${b.billNo}')">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="requestDeleteBill('${b.billNo}')">Delete</button>
+              </div>
+            </td>
+          </tr>`;
+        }
+        return `
+        <tr>
+          <td><strong>${b.billNo}</strong></td>
+          <td>${b.customerName}</td>
+          <td>₹${b.grandTotal}</td>
+          <td>₹${b.advance}</td>
+          <td><span class="badge ${rem > 0 ? 'badge-partial' : 'badge-paid'}">${rem === 0 ? 'No Balance' : '₹' + rem}</span></td>
+          <td>
+            <div class="action-group">
+              ${rem > 0 ? `<button class="btn btn-success btn-sm" onclick="payPendingAmount('${b.billNo}')">Pay Pending</button>` : ""}
+              <button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button>
+              <button class="btn btn-danger btn-sm" onclick="requestDeleteBill('${b.billNo}')">Delete</button>
+            </div>
+          </td>
+        </tr>`;
+      };
+
       document.getElementById("recentBillsBody").innerHTML = state.bills.map(b => {
         const rem = Number(b.balanceDue || 0);
         const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
@@ -1417,7 +1631,10 @@
             </div>
           </td>
         </tr>`;
-      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No bills yet. Total Sales & Balance Due are ₹0.</td></tr>`;
+      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No bills yet.</td></tr>`;
+
+      document.getElementById("billInitialBody").innerHTML = state.bills.map(b => billRowHtml(b, "initial")).join("") || `<tr><td colspan="6" style="color:var(--muted);">No saved bills yet.</td></tr>`;
+      document.getElementById("billBalanceBody").innerHTML = state.bills.filter(b => Number(b.balanceDue || 0) > 0).map(b => billRowHtml(b, "balance")).join("") || `<tr><td colspan="6" style="color:var(--muted);">No pending balance bills.</td></tr>`;
 
       const custMap = {};
       state.bills.forEach(b => {
@@ -1428,6 +1645,28 @@
       document.getElementById("customerBody").innerHTML = Object.values(custMap).map(c => `
         <tr><td><strong>${c.name}</strong></td><td>${c.phone}</td><td>${c.address}</td><td>${c.count}</td></tr>
       `).join("") || `<tr><td colspan="4" style="color:var(--muted);">No customer records.</td></tr>`;
+
+      document.getElementById("auditBody").innerHTML = state.auditLogs.map(log => `
+        <tr><td><strong>${log.type}</strong></td><td>${log.refName}</td><td>${log.reason}</td><td>${log.deletedBy}</td><td>${log.dateTime}</td></tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No deletion/audit comments recorded.</td></tr>`;
+
+      // Monthly Attendance Summary (Jan 1 to month end)
+      const monthFilterEl = document.getElementById("attMonthFilter");
+      const selMonth = monthFilterEl ? monthFilterEl.value : "all";
+      const sumMap = {};
+      state.attendance.forEach(a => {
+        const dKey = a.dateKey || (a.createdAt ? String(a.createdAt).slice(0, 10) : "");
+        const m = dKey ? dKey.slice(5, 7) : "";
+        if (selMonth !== "all" && m !== selMonth) return;
+        const name = a.userName || "Staff";
+        if (!sumMap[name]) sumMap[name] = { presentDays: new Set(), leaveDays: new Set() };
+        if (a.type === "Leave") sumMap[name].leaveDays.add(dKey || a.id);
+        else if (a.type === "Login (Punch In)") sumMap[name].presentDays.add(dKey || a.id);
+      });
+      const periodLabel = selMonth === "all" ? "Jan 1 - Dec 31" : `Month ${selMonth}`;
+      document.getElementById("attSummaryBody").innerHTML = Object.entries(sumMap).map(([name, s]) => `
+        <tr><td><strong>${name}</strong></td><td>${s.presentDays.size}</td><td>${s.leaveDays.size}</td><td>${periodLabel}</td></tr>
+      `).join("") || `<tr><td colspan="4" style="color:var(--muted);">No attendance/leave records for selected period.</td></tr>`;
 
       document.getElementById("attBody").innerHTML = state.attendance.map(a => {
         const hasVideo = Boolean(clipStore[a.id] || a.videoDataUrl);
@@ -1442,8 +1681,11 @@
               ? `<button class="btn btn-primary btn-sm" onclick="viewAttendanceClip('${a.id}')">▶ Play Video</button>`
               : `<span style="font-size:11px; color:var(--muted);">${a.videoStatus || "No Video"}</span>`}
           </td>
+          <td>
+            ${isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${a.id}')">Delete</button>` : "-"}
+          </td>
         </tr>`;
-      }).join("") || `<tr><td colspan="5" style="color:var(--muted);">No login/logout attendance logs yet.</td></tr>`;
+      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No login/logout/leave logs yet.</td></tr>`;
 
       document.getElementById("rxBody").innerHTML = state.prescriptions.map(r => `
         <tr>
@@ -1452,7 +1694,12 @@
           <td>${r.odSph || "-"} / ${r.odCyl || "-"} (${r.odAxis || "-"})</td>
           <td>${r.osSph || "-"} / ${r.osCyl || "-"} (${r.osAxis || "-"})</td>
           <td>${r.lensType || "-"}</td>
-          <td><button class="btn btn-outline btn-sm" onclick="editRx('${r.id}')">Edit</button></td>
+          <td>
+            <div class="action-group">
+              <button class="btn btn-outline btn-sm" onclick="editRx('${r.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteRx('${r.id}')">Delete</button>
+            </div>
+          </td>
         </tr>
       `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No prescriptions saved yet.</td></tr>`;
 

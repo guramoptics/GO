@@ -1,5 +1,5 @@
-const CACHE_NAME = 'guram-app-v7';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'guram-app-v8';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './phonepe-qr.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

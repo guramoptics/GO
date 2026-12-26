@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <circle cx="50" cy="50" r="46" fill="#0B2D59" stroke="#B8892D" stroke-width="5"/>
-  <text x="50" y="61" text-anchor="middle" fill="#E2CFA6" font-size="34" font-weight="800" font-family="Georgia, serif">GO</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0B2D59"/>
+  <circle cx="256" cy="256" r="200" fill="#FBF8F1" stroke="#B8892D" stroke-width="18"/>
+  <circle cx="256" cy="256" r="172" fill="#0B2D59" stroke="#E2CFA6" stroke-width="6"/>
+  <text x="256" y="290" text-anchor="middle" fill="#E2CFA6" font-size="140" font-weight="800" font-family="Georgia, serif">GO</text>
+  <path d="M140 340 C200 385, 312 385, 372 340" stroke="#B8892D" stroke-width="14" stroke-linecap="round" fill="none"/>
 </svg>
