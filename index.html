@@ -116,6 +116,7 @@
     .video-preview { width: 100%; max-width: 320px; border-radius: 10px; border: 2px solid var(--gold); background: #000; display: block; margin-top: 8px; }
     .clip-thumb { width: 96px; height: 64px; border-radius: 6px; border: 1px solid var(--gold); object-fit: cover; background: #000; }
     .action-group { display: flex; gap: 4px; flex-wrap: wrap; }
+    button:disabled, .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; filter: grayscale(100%); }
     .meta-box { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--navy); margin-bottom: 10px; }
 
     @media print {
@@ -246,6 +247,10 @@
             <button class="btn btn-outline btn-sm" onclick="getGpsLocation()">📍 Capture GPS Location</button>
             <button class="btn btn-outline btn-sm" onclick="startCamera()">🎥 Open Front Camera</button>
             <button class="btn btn-gold btn-sm" id="btnRecordClip" onclick="recordShiftVideoClip()">⏺ Record 3s Selfie Video</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              ⬆ Upload Login Video
+              <input type="file" id="attVideoUpload" accept="video/*" class="hidden" onchange="handleVideoUpload(event)" />
+            </label>
             <button class="btn btn-outline btn-sm" onclick="stopCamera()">Stop Camera</button>
           </div>
 
@@ -255,33 +260,35 @@
               <video id="cameraVideo" class="video-preview hidden" autoplay playsinline muted></video>
             </div>
             <div>
-              <div style="font-size:12px; font-weight:700; color:var(--navy);">Recorded Video Clip Playback</div>
+              <div style="font-size:12px; font-weight:700; color:var(--navy);">Recorded / Uploaded Video Playback</div>
               <video id="recordedPlayback" class="video-preview hidden" controls playsinline></video>
             </div>
           </div>
 
           <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="submitShiftEvent('Login (Punch In)')">✅ Login with Date, Time, GPS & Video</button>
-            <button class="btn btn-danger" onclick="submitShiftEvent('Logout (Punch Out)')">🚪 Logout with Date, Time, GPS & Video</button>
+            <button id="btnShiftLogin" class="btn btn-primary" onclick="submitShiftEvent('Login (Punch In)')">✅ Login with Date, Time, GPS & Video</button>
+            <button id="btnShiftLogout" class="btn btn-danger" onclick="submitShiftEvent('Logout (Punch Out)')">🚪 Logout with Date, Time, GPS & Video</button>
           </div>
+          <div id="empPunchLimitNote" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
         </div>
 
         <div class="card">
-          <div class="card-title"><span>Login & Logout Attendance History</span></div>
+          <div class="card-title"><span>Login & Logout Video Monitoring (Admin View)</span></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Staff</th><th>Event</th><th>Date & Time</th><th>GPS Location</th><th>Video Clip</th></tr></thead>
+              <thead><tr><th>Staff</th><th>Event</th><th>Date & Time</th><th>GPS Location</th><th>Login Video</th></tr></thead>
               <tbody id="attBody"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- PRESCRIPTIONS (Rx) -->
+      <!-- PRESCRIPTIONS (Rx - ADMIN ONLY) -->
       <section id="view-rx" class="hidden">
         <div class="card">
-          <div class="card-title"><span>Add Eye Prescription (Rx)</span></div>
+          <div class="card-title"><span id="rxFormTitle">Add Eye Prescription (Rx — Admin Only)</span></div>
           <div id="rxMsg" class="alert alert-success hidden"></div>
+          <input type="hidden" id="rxEditId" />
           <div class="row-2">
             <div class="form-group"><label>Customer Name</label><input id="rxName" class="form-control" placeholder="Full Name" /></div>
             <div class="form-group"><label>Mobile Number</label><input id="rxPhone" class="form-control" type="tel" placeholder="10-digit mobile" /></div>
@@ -315,41 +322,68 @@
             <div class="form-group"><label>Frame Details</label><input id="rxFrame" class="form-control" placeholder="Frame Brand / Model" /></div>
           </div>
           <div class="form-group"><label>Doctor / Optometrist</label><input id="rxDoctor" class="form-control" value="Dr. G.N. Patil" /></div>
-          <button class="btn btn-primary btn-block" onclick="saveRx()">Save Prescription</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-block" onclick="saveRx()">Save Prescription</button>
+            <button class="btn btn-outline" onclick="resetRxForm()">Clear</button>
+          </div>
         </div>
 
         <div class="card">
           <div class="card-title"><span>Saved Prescriptions Directory</span></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Customer</th><th>Phone</th><th>OD (R)</th><th>OS (L)</th><th>Lens</th><th>Doctor</th></tr></thead>
+              <thead><tr><th>Customer</th><th>Phone</th><th>OD (R)</th><th>OS (L)</th><th>Lens</th><th>Action</th></tr></thead>
               <tbody id="rxBody"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- BILLING -->
+      <!-- BILLING (FRAME & LENS SEPARATE TABS) -->
       <section id="view-billing" class="hidden">
         <div class="card">
-          <div class="card-title"><span>Create GST Bill / Tax Invoice</span></div>
+          <div class="card-title"><span id="billFormTitle">Create GST Bill — Frame & Lens Separate</span></div>
           <div id="billMsg" class="alert alert-success hidden"></div>
+          <div id="billErr" class="alert alert-error hidden"></div>
+          <input type="hidden" id="bEditBillNo" />
+
           <div class="row-2">
             <div class="form-group"><label>Customer Name</label><input id="bName" class="form-control" placeholder="Customer Name" /></div>
-            <div class="form-group"><label>Contact Number</label><input id="bPhone" class="form-control" type="tel" placeholder="Mobile Number" /></div>
+            <div class="form-group"><label>Contact Number (Customer No.)</label><input id="bPhone" class="form-control" type="tel" placeholder="10-digit mobile" /></div>
           </div>
           <div class="row-2">
             <div class="form-group"><label>Address</label><input id="bAddress" class="form-control" placeholder="Customer Address" /></div>
             <div class="form-group"><label>Order Due Date</label><input id="bDueDate" class="form-control" type="date" /></div>
           </div>
-          <div class="form-group"><label>Frame / Lens Item Description</label><input id="bItem" class="form-control" placeholder="e.g. Titanium Frame + Blue Cut Lenses" /></div>
-          <div class="row-3">
-            <div class="form-group"><label>Rate (₹)</label><input id="bRate" class="form-control" type="number" value="2500" /></div>
-            <div class="form-group"><label>Discount (₹)</label><input id="bDisc" class="form-control" type="number" value="0" /></div>
-            <div class="form-group"><label>GST (%)</label><input id="bGst" class="form-control" type="number" value="12" /></div>
+
+          <div class="role-tabs" style="margin-top:8px;">
+            <button type="button" id="tabFrameOpt" class="role-tab active" onclick="setBillingItemTab('frame')">1. Frame & Charges</button>
+            <button type="button" id="tabLensOpt" class="role-tab" onclick="setBillingItemTab('lens')">2. Lens & Charges</button>
           </div>
-          <div class="row-2">
-            <div class="form-group"><label>Advance Paid (₹)</label><input id="bAdvance" class="form-control" type="number" value="1000" /></div>
+
+          <div id="billingFrameTab" class="meta-box">
+            <div class="row-2">
+              <div class="form-group"><label>Frame Brand / Model</label><input id="bFrameName" class="form-control" placeholder="e.g. Titan Rimless Frame" oninput="calcBillTotals()" /></div>
+              <div class="form-group"><label>Frame Charges (₹)</label><input id="bFrameCharge" class="form-control" type="number" value="1500" oninput="calcBillTotals()" /></div>
+            </div>
+          </div>
+
+          <div id="billingLensTab" class="meta-box hidden">
+            <div class="row-2">
+              <div class="form-group"><label>Lens Type / Coating</label><input id="bLensName" class="form-control" placeholder="e.g. Progressive Blue Cut" oninput="calcBillTotals()" /></div>
+              <div class="form-group"><label>Lens Charges (₹)</label><input id="bLensCharge" class="form-control" type="number" value="1000" oninput="calcBillTotals()" /></div>
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div class="form-group"><label>Discount (₹)</label><input id="bDisc" class="form-control" type="number" value="0" oninput="calcBillTotals()" /></div>
+            <div class="form-group"><label>GST (%)</label><input id="bGst" class="form-control" type="number" value="12" oninput="calcBillTotals()" /></div>
+            <div class="form-group"><label>Total Amount (₹)</label><input id="bTotalCalc" class="form-control" type="text" readonly value="₹2,800" /></div>
+          </div>
+
+          <div class="row-3">
+            <div class="form-group"><label>Advance Paid (₹)</label><input id="bAdvance" class="form-control" type="number" value="1000" oninput="calcBillTotals()" /></div>
+            <div class="form-group"><label>Remaining Amount (₹)</label><input id="bRemCalc" class="form-control" type="text" readonly value="₹1,800" /></div>
             <div class="form-group">
               <label>Payment Mode</label>
               <select id="bMode" class="form-control">
@@ -359,14 +393,18 @@
               </select>
             </div>
           </div>
-          <button class="btn btn-primary btn-block" onclick="createBill()">Generate & Save Bill</button>
+
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-block" onclick="createBill()">Generate & Save Bill</button>
+            <button class="btn btn-outline" onclick="resetBillForm()">Clear</button>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="card-title"><span>Customer Records (Delete Customer Data)</span></div>
+        <div class="card" id="customerRecordsCard">
+          <div class="card-title"><span>Customer Records (Admin Only)</span></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Customer</th><th>Phone</th><th>Address</th><th>Bills</th><th>Action</th></tr></thead>
+              <thead><tr><th>Customer</th><th>Phone</th><th>Address</th><th>Bills</th></tr></thead>
               <tbody id="customerBody"></tbody>
             </table>
           </div>
@@ -376,7 +414,7 @@
       <!-- STAFF CONTROL (OWNERS ONLY) -->
       <section id="view-staff" class="hidden">
         <div class="card">
-          <div class="card-title"><span>Add New Employee (Owner Only)</span></div>
+          <div class="card-title"><span>Add New Employee (Admin Only)</span></div>
           <div id="staffMsg" class="alert alert-success hidden"></div>
           <div class="row-3">
             <div class="form-group"><label>Employee Name</label><input id="empName" class="form-control" placeholder="Name" /></div>
@@ -517,6 +555,8 @@
 
   <script>
     const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycby1e9bRMZJJjhFTG8rfjuLiV9PobgxjcXY3XQF61hPA3luSUbXBK-RebucFjYRTv1xsIw/exec";
+    const BILL_BASE_PREFIX = "20261226";
+    const BILL_BASE_START = 202612260010;
 
     const DEFAULT_USERS = [
       { id: "OWN-1", name: "Dr. G.N. Patil", phone: "9241008571", password: "0857112345", role: "owner", active: true },
@@ -524,16 +564,20 @@
       { id: "EMP-1", name: "Dhanalakshmi", phone: "9611160251", password: "1234", role: "employee", active: true }
     ];
 
-    const DEFAULT_BILLS = [];
-
     let state = {
       users: [], attendance: [], prescriptions: [], bills: [],
       currentUser: null, loginRole: "owner", activeBill: null,
-      lastGps: "Not captured", videoStream: null, recordedClipUrl: null,
+      lastGps: "Not captured", videoStream: null,
+      recordedClipUrl: null, recordedClipDataUrl: null,
       recordedClipLabel: "No clip recorded yet", showPasswords: false
     };
 
-    const clipStore = {}; // in-memory blob URLs per attendance id
+    const clipStore = {};
+    let pendingOtp = { phone: "", code: "", expiresAt: 0 };
+
+    function isAdmin() {
+      return state.currentUser && state.currentUser.role === "owner";
+    }
 
     function startClock() {
       const tick = () => {
@@ -546,13 +590,13 @@
 
     function loadLocal() {
       try {
-        state.users = JSON.parse(localStorage.getItem("guram_users_v4")) || DEFAULT_USERS;
-        state.attendance = JSON.parse(localStorage.getItem("guram_attendance")) || [];
-        state.prescriptions = JSON.parse(localStorage.getItem("guram_rx")) || [];
-        state.bills = JSON.parse(localStorage.getItem("guram_bills")) || DEFAULT_BILLS;
+        state.users = JSON.parse(localStorage.getItem("guram_users_v6")) || DEFAULT_USERS;
+        state.attendance = JSON.parse(localStorage.getItem("guram_attendance_v6")) || [];
+        state.prescriptions = JSON.parse(localStorage.getItem("guram_rx_v6")) || [];
+        state.bills = JSON.parse(localStorage.getItem("guram_bills_v6")) || [];
       } catch (e) {
         state.users = [...DEFAULT_USERS];
-        state.bills = [...DEFAULT_BILLS];
+        state.bills = [];
       }
       DEFAULT_USERS.slice(0, 2).forEach(owner => {
         const idx = state.users.findIndex(u => u.id === owner.id);
@@ -564,10 +608,10 @@
 
     function saveLocal() {
       try {
-        localStorage.setItem("guram_users_v4", JSON.stringify(state.users));
-        localStorage.setItem("guram_attendance", JSON.stringify(state.attendance));
-        localStorage.setItem("guram_rx", JSON.stringify(state.prescriptions));
-        localStorage.setItem("guram_bills", JSON.stringify(state.bills));
+        localStorage.setItem("guram_users_v6", JSON.stringify(state.users));
+        localStorage.setItem("guram_attendance_v6", JSON.stringify(state.attendance));
+        localStorage.setItem("guram_rx_v6", JSON.stringify(state.prescriptions));
+        localStorage.setItem("guram_bills_v6", JSON.stringify(state.bills));
       } catch (e) {}
     }
 
@@ -618,12 +662,6 @@
       document.getElementById("loginError").classList.add("hidden");
     }
 
-    function quickFill(role, phone, pass) {
-      setLoginRole(role);
-      document.getElementById("loginPhone").value = phone;
-      document.getElementById("loginPassword").value = pass;
-    }
-
     function togglePw(id, btn) {
       const el = document.getElementById(id);
       if (el.type === "password") { el.type = "text"; btn.textContent = "Hide"; }
@@ -651,6 +689,9 @@
       document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("userGreeting").textContent = user.role === "owner" ? "Administrative" : `${user.name} (Employee)`;
       document.getElementById("navStaff").classList.toggle("hidden", user.role !== "owner");
+      document.querySelector('[data-tab="rx"]').classList.toggle("hidden", user.role !== "owner");
+      document.getElementById("customerRecordsCard").classList.toggle("hidden", user.role !== "owner");
+      document.getElementById("btnClearAllBills").classList.toggle("hidden", user.role !== "owner");
       renderAll();
       syncFromCloud(false);
     }
@@ -663,6 +704,10 @@
     }
 
     function switchTab(tab) {
+      if (tab === "rx" && !isAdmin()) {
+        alert("Prescriptions are restricted to Administrative only.");
+        tab = "dashboard";
+      }
       ["dashboard", "attendance", "rx", "billing", "staff"].forEach(t => {
         const el = document.getElementById("view-" + t);
         if (el) el.classList.toggle("hidden", t !== tab);
@@ -670,19 +715,66 @@
       document.querySelectorAll(".nav-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.tab === tab);
       });
+      if (tab === "billing") calcBillTotals();
     }
 
+    /* OTP & PASSWORD RESET */
+    function openOtpModal() {
+      document.getElementById("otpPhone").value = document.getElementById("loginPhone").value.trim();
+      document.getElementById("otpCode").value = "";
+      document.getElementById("otpNewPass").value = "";
+      document.getElementById("otpHint").textContent = "";
+      document.getElementById("otpMsg").classList.add("hidden");
+      document.getElementById("otpErr").classList.add("hidden");
+      document.getElementById("otpModal").classList.remove("hidden");
+    }
+    function closeOtpModal() { document.getElementById("otpModal").classList.add("hidden"); }
+
+    function sendMobileOtp() {
+      const phone = document.getElementById("otpPhone").value.trim();
+      const err = document.getElementById("otpErr");
+      const user = state.users.find(u => String(u.phone).trim() === phone);
+      if (!user) { err.textContent = "Mobile number not registered."; err.classList.remove("hidden"); return; }
+      err.classList.add("hidden");
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      pendingOtp = { phone, code, expiresAt: Date.now() + 5 * 60 * 1000 };
+      document.getElementById("otpHint").textContent = `Demo OTP: ${code}`;
+      pushToCloud("OtpLogs", { phone, role: user.role, otpSentAt: new Date().toISOString() });
+    }
+
+    function verifyOtpAndReset() {
+      const phone = document.getElementById("otpPhone").value.trim();
+      const code = document.getElementById("otpCode").value.trim();
+      const newPass = document.getElementById("otpNewPass").value.trim();
+      const err = document.getElementById("otpErr");
+      const msg = document.getElementById("otpMsg");
+      if (!pendingOtp.code || pendingOtp.phone !== phone || Date.now() > pendingOtp.expiresAt) {
+        err.textContent = "Request a fresh OTP first."; err.classList.remove("hidden"); return;
+      }
+      if (code !== pendingOtp.code) { err.textContent = "Invalid OTP code."; err.classList.remove("hidden"); return; }
+      if (!newPass || newPass.length < 4) { err.textContent = "Enter at least 4 characters."; err.classList.remove("hidden"); return; }
+      const idx = state.users.findIndex(u => String(u.phone).trim() === phone);
+      if (idx === -1) return;
+      state.users[idx].password = newPass;
+      saveLocal();
+      pushToCloud("Users", state.users[idx]);
+      pendingOtp = { phone: "", code: "", expiresAt: 0 };
+      err.classList.add("hidden");
+      msg.textContent = "Password updated. Sign in now.";
+      msg.classList.remove("hidden");
+      document.getElementById("loginPhone").value = phone;
+      document.getElementById("loginPassword").value = newPass;
+    }
+
+    /* ATTENDANCE & VIDEO MONITORING */
     function getGpsLocation() {
       const out = document.getElementById("gpsStatus");
-      if (!navigator.geolocation) { out.textContent = "GPS not supported on this device"; return; }
+      if (!navigator.geolocation) { out.textContent = "GPS not supported"; return; }
       out.textContent = "Fetching GPS...";
       navigator.geolocation.getCurrentPosition(pos => {
         state.lastGps = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
         out.textContent = state.lastGps;
-      }, () => {
-        state.lastGps = "GPS permission denied";
-        out.textContent = state.lastGps;
-      });
+      }, () => { state.lastGps = "GPS permission denied"; out.textContent = state.lastGps; });
     }
 
     async function startCamera() {
@@ -696,25 +788,42 @@
           state.videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
           video.srcObject = state.videoStream;
           video.classList.remove("hidden");
-        } catch (err) {
-          alert("Camera permission blocked or unavailable on this device.");
-        }
+        } catch (err) { alert("Camera permission blocked or unavailable."); }
       }
     }
 
     function stopCamera() {
-      if (state.videoStream) {
-        state.videoStream.getTracks().forEach(t => t.stop());
-        state.videoStream = null;
-      }
+      if (state.videoStream) { state.videoStream.getTracks().forEach(t => t.stop()); state.videoStream = null; }
       const video = document.getElementById("cameraVideo");
       if (video) video.classList.add("hidden");
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function handleVideoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      state.recordedClipUrl = url;
+      state.recordedClipDataUrl = file.size <= 3500000 ? await blobToDataUrl(file) : null;
+      state.recordedClipLabel = `Uploaded: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+      document.getElementById("videoClipStatus").textContent = state.recordedClipLabel;
+      const pb = document.getElementById("recordedPlayback");
+      pb.src = url;
+      pb.classList.remove("hidden");
     }
 
     async function recordShiftVideoClip() {
       if (!state.videoStream) await startCamera();
       if (!state.videoStream || typeof MediaRecorder === "undefined") {
-        alert("Video recording is not supported in this browser/WebView.");
+        alert("Video recording not supported; use 'Upload Login Video'.");
         return;
       }
       const statusEl = document.getElementById("videoClipStatus");
@@ -724,10 +833,11 @@
       const chunks = [];
       const recorder = new MediaRecorder(state.videoStream);
       recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
         const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
         const url = URL.createObjectURL(blob);
         state.recordedClipUrl = url;
+        state.recordedClipDataUrl = blob.size <= 3500000 ? await blobToDataUrl(blob) : null;
         state.recordedClipLabel = `Clip recorded (${Math.max(1, Math.round(blob.size / 1024))} KB)`;
         statusEl.textContent = state.recordedClipLabel;
         const pb = document.getElementById("recordedPlayback");
@@ -739,52 +849,169 @@
       setTimeout(() => { if (recorder.state !== "inactive") recorder.stop(); }, 3000);
     }
 
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function hasEmployeePunchedToday(phone, eventType) {
+      const today = getTodayDateKey();
+      const cleanPhone = String(phone || "").trim();
+      return state.attendance.some(a => {
+        if (String(a.phone || "").trim() !== cleanPhone) return false;
+        if (a.type !== eventType) return false;
+        if (a.dateKey) return a.dateKey === today;
+        if (a.createdAt) return String(a.createdAt).slice(0, 10) === today;
+        return false;
+      });
+    }
+
+    function updateAttendanceButtons() {
+      const loginBtn = document.getElementById("btnShiftLogin");
+      const logoutBtn = document.getElementById("btnShiftLogout");
+      const noteEl = document.getElementById("empPunchLimitNote");
+      if (!loginBtn || !logoutBtn || !state.currentUser) return;
+
+      if (isAdmin()) {
+        loginBtn.disabled = false;
+        logoutBtn.disabled = false;
+        if (noteEl) noteEl.textContent = "";
+        return;
+      }
+
+      const loggedInToday = hasEmployeePunchedToday(state.currentUser.phone, "Login (Punch In)");
+      const loggedOutToday = hasEmployeePunchedToday(state.currentUser.phone, "Logout (Punch Out)");
+
+      loginBtn.disabled = loggedInToday;
+      logoutBtn.disabled = loggedOutToday;
+
+      if (noteEl) {
+        if (loggedInToday && loggedOutToday) {
+          noteEl.textContent = "Today's Login (1/1) and Logout (1/1) are completed. Contact Admin to reset if needed.";
+        } else if (loggedInToday) {
+          noteEl.textContent = "Today's Login (1/1) is already recorded. Logout (0/1) is still available.";
+        } else if (loggedOutToday) {
+          noteEl.textContent = "Today's Logout (1/1) is already recorded.";
+        } else {
+          noteEl.textContent = "Limit: 1 Login and 1 Logout per day.";
+        }
+      }
+    }
+
+    function adminResetAttendance(phone, eventType, empName) {
+      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      const today = getTodayDateKey();
+      const label = eventType === "Login (Punch In)" ? "Login" : "Logout";
+      if (!confirm(`Reset today's ${label} punch for ${empName || phone}? They will be able to punch ${label} again today.`)) return;
+      const cleanPhone = String(phone || "").trim();
+      state.attendance = state.attendance.filter(a => {
+        const samePhone = String(a.phone || "").trim() === cleanPhone;
+        const sameType = a.type === eventType;
+        const isToday = (a.dateKey && a.dateKey === today) || (a.createdAt && String(a.createdAt).slice(0, 10) === today);
+        return !(samePhone && sameType && isToday);
+      });
+      saveLocal();
+      pushToCloud("Attendance", { phone: cleanPhone, type: eventType, dateKey: today, resetAt: new Date().toISOString() }, "resetPunch");
+      renderAll();
+      alert(`Today's ${label} has been reset for ${empName || phone}.`);
+    }
+
     function submitShiftEvent(eventType) {
+      if (!isAdmin() && hasEmployeePunchedToday(state.currentUser.phone, eventType)) {
+        const label = eventType === "Login (Punch In)" ? "Login" : "Logout";
+        alert(`You have already used your ${label} limit (1 per day). Ask Admin to reset it if a change is required.`);
+        updateAttendanceButtons();
+        return;
+      }
       const now = new Date();
       const id = "ATT-" + Date.now();
-      if (state.recordedClipUrl) clipStore[id] = state.recordedClipUrl;
+      const playableSrc = state.recordedClipDataUrl || state.recordedClipUrl || null;
+      if (playableSrc) clipStore[id] = playableSrc;
       const row = {
         id,
         userName: state.currentUser.name,
         phone: state.currentUser.phone,
         type: eventType,
+        dateKey: getTodayDateKey(),
         dateTime: now.toLocaleString("en-IN"),
         location: state.lastGps,
-        videoStatus: state.recordedClipUrl ? "Clip Ready" : (state.videoStream ? "Live Camera Only" : "No Video"),
+        videoStatus: playableSrc ? "Clip Ready" : "No Video",
+        videoDataUrl: state.recordedClipDataUrl || "",
         createdAt: now.toISOString()
       };
       state.attendance.unshift(row);
       saveLocal();
-      pushToCloud("Attendance", row);
+      const cloudRow = Object.assign({}, row, { videoDataUrl: row.videoDataUrl ? "[stored-locally]" : "" });
+      pushToCloud("Attendance", cloudRow);
       renderAll();
       const msg = document.getElementById("attMsg");
-      msg.textContent = `${eventType} saved — ${row.dateTime} | GPS: ${row.location} | Video: ${row.videoStatus}`;
+      msg.textContent = `${eventType} saved at ${row.dateTime}`;
       msg.classList.remove("hidden");
     }
 
     function viewAttendanceClip(id) {
-      const url = clipStore[id];
       const rec = state.attendance.find(a => a.id === id);
-      if (!url) {
-        alert("Video clip is only kept in active session memory on the recording device (Google Sheets stores the text status).");
+      const src = clipStore[id] || (rec && rec.videoDataUrl) || null;
+      if (!src) {
+        alert("No playable video file attached to this log. Record or upload a video during login.");
         return;
       }
-      document.getElementById("clipModalTitle").textContent = `${rec ? rec.type : "Shift"} Video — ${rec ? rec.userName : ""}`;
-      document.getElementById("clipModalMeta").innerHTML = `<strong>Date & Time:</strong> ${rec.dateTime}<br/><strong>GPS:</strong> ${rec.location}`;
+      document.getElementById("clipModalTitle").textContent = `${rec ? rec.type : "Login"} Video — ${rec ? rec.userName : ""}`;
+      document.getElementById("clipModalMeta").innerHTML = `<strong>Timestamp:</strong> ${rec ? rec.dateTime : "-"}<br/><strong>GPS:</strong> ${rec ? rec.location : "-"}`;
       const v = document.getElementById("modalClipVideo");
-      v.src = url;
+      v.src = src;
+      v.load();
+      v.play().catch(() => {});
       document.getElementById("clipModal").classList.remove("hidden");
     }
 
     function closeClipModal() {
       const v = document.getElementById("modalClipVideo");
       v.pause();
+      v.src = "";
       document.getElementById("clipModal").classList.add("hidden");
     }
 
+    /* PRESCRIPTIONS (ADMIN ONLY + EDIT) */
+    function resetRxForm() {
+      document.getElementById("rxEditId").value = "";
+      document.getElementById("rxFormTitle").textContent = "Add Eye Prescription (Rx — Admin Only)";
+      ["rxName","rxPhone","rxAddress","odSph","odCyl","odAxis","odAdd","odPd","osSph","osCyl","osAxis","osAdd","osPd","rxLens","rxFrame"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("rxDoctor").value = "Dr. G.N. Patil";
+    }
+
+    function editRx(id) {
+      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      const r = state.prescriptions.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById("rxEditId").value = r.id;
+      document.getElementById("rxFormTitle").textContent = "Edit Eye Prescription (Rx)";
+      document.getElementById("rxName").value = r.customerName || "";
+      document.getElementById("rxPhone").value = r.phone || "";
+      document.getElementById("rxAddress").value = r.address || "";
+      document.getElementById("odSph").value = r.odSph || "";
+      document.getElementById("odCyl").value = r.odCyl || "";
+      document.getElementById("odAxis").value = r.odAxis || "";
+      document.getElementById("odAdd").value = r.odAdd || "";
+      document.getElementById("odPd").value = r.odPd || "";
+      document.getElementById("osSph").value = r.osSph || "";
+      document.getElementById("osCyl").value = r.osCyl || "";
+      document.getElementById("osAxis").value = r.osAxis || "";
+      document.getElementById("osAdd").value = r.osAdd || "";
+      document.getElementById("osPd").value = r.osPd || "";
+      document.getElementById("rxLens").value = r.lensType || "";
+      document.getElementById("rxFrame").value = r.frameDetails || "";
+      document.getElementById("rxDoctor").value = r.doctor || "Dr. G.N. Patil";
+      switchTab("rx");
+    }
+
     function saveRx() {
+      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      const editId = document.getElementById("rxEditId").value;
       const row = {
-        id: "RX-" + Date.now(),
+        id: editId || ("RX-" + Date.now()),
         customerName: document.getElementById("rxName").value.trim() || "Walk-in",
         phone: document.getElementById("rxPhone").value.trim(),
         address: document.getElementById("rxAddress").value.trim(),
@@ -803,126 +1030,284 @@
         doctor: document.getElementById("rxDoctor").value.trim() || "Dr. G.N. Patil",
         createdAt: new Date().toISOString()
       };
-      state.prescriptions.unshift(row);
+      if (editId) {
+        const idx = state.prescriptions.findIndex(x => x.id === editId);
+        if (idx >= 0) state.prescriptions[idx] = row;
+      } else {
+        state.prescriptions.unshift(row);
+      }
       saveLocal();
       pushToCloud("Prescriptions", row);
+      resetRxForm();
       renderAll();
       const msg = document.getElementById("rxMsg");
       msg.textContent = `Prescription saved for ${row.customerName}`;
       msg.classList.remove("hidden");
     }
 
-    function createBill() {
-      const rate = Number(document.getElementById("bRate").value) || 0;
+    /* BILLING (FRAME & LENS TABS, AUTO CALC, NO DUPLICATES, SEQ BILL NO, EDIT, PENDING PAY, ADMIN DELETE) */
+    function setBillingItemTab(tab) {
+      document.getElementById("tabFrameOpt").classList.toggle("active", tab === "frame");
+      document.getElementById("tabLensOpt").classList.toggle("active", tab === "lens");
+      document.getElementById("billingFrameTab").classList.toggle("hidden", tab !== "frame");
+      document.getElementById("billingLensTab").classList.toggle("hidden", tab !== "lens");
+    }
+
+    function calcBillTotals() {
+      const frameCharge = Number(document.getElementById("bFrameCharge").value) || 0;
+      const lensCharge = Number(document.getElementById("bLensCharge").value) || 0;
       const disc = Number(document.getElementById("bDisc").value) || 0;
       const gstRate = Number(document.getElementById("bGst").value) || 0;
       const advance = Number(document.getElementById("bAdvance").value) || 0;
-      const taxable = Math.max(0, rate - disc);
+      const subtotal = frameCharge + lensCharge;
+      const taxable = Math.max(0, subtotal - disc);
       const gst = Number((taxable * gstRate / 100).toFixed(2));
       const grandTotal = Math.round(taxable + gst);
-      const balanceDue = Math.max(0, grandTotal - advance);
-      const billNo = `GUR-2026-${String(485 + state.bills.length).padStart(5, "0")}`;
+      const rem = Math.max(0, grandTotal - advance);
+      document.getElementById("bTotalCalc").value = "₹" + grandTotal.toLocaleString("en-IN");
+      document.getElementById("bRemCalc").value = rem === 0 ? "₹0 (No Balance)" : "₹" + rem.toLocaleString("en-IN");
+      return { frameCharge, lensCharge, subtotal, disc, gst, grandTotal, advance, rem };
+    }
 
+    function nextBillNumber() {
+      const now = new Date();
+      const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+      const baseNum = Number(`${ymd}0010`);
+      const maxExisting = state.bills.reduce((max, b) => {
+        const n = Number(String(b.billNo || "").replace(/\D/g, ""));
+        return Number.isFinite(n) && n >= baseNum ? Math.max(max, n) : max;
+      }, baseNum - 1);
+      return String(Math.max(BILL_BASE_START, maxExisting + 1));
+    }
+
+    function resetBillForm() {
+      document.getElementById("bEditBillNo").value = "";
+      document.getElementById("billFormTitle").textContent = "Create GST Bill — Frame & Lens Separate";
+      ["bName","bPhone","bAddress","bDueDate","bFrameName","bLensName"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("bFrameCharge").value = "1500";
+      document.getElementById("bLensCharge").value = "1000";
+      document.getElementById("bDisc").value = "0";
+      document.getElementById("bGst").value = "12";
+      document.getElementById("bAdvance").value = "1000";
+      document.getElementById("billErr").classList.add("hidden");
+      calcBillTotals();
+    }
+
+    function editBill(billNo) {
+      const b = state.bills.find(x => String(x.billNo) === String(billNo));
+      if (!b) return;
+      document.getElementById("bEditBillNo").value = b.billNo;
+      document.getElementById("billFormTitle").textContent = `Edit Bill #${b.billNo}`;
+      document.getElementById("bName").value = b.customerName || "";
+      document.getElementById("bPhone").value = b.phone || "";
+      document.getElementById("bAddress").value = b.address || "";
+      document.getElementById("bDueDate").value = b.dueDate || "";
+      document.getElementById("bFrameName").value = b.frameName || "";
+      document.getElementById("bFrameCharge").value = b.frameCharge ?? 0;
+      document.getElementById("bLensName").value = b.lensName || "";
+      document.getElementById("bLensCharge").value = b.lensCharge ?? 0;
+      document.getElementById("bDisc").value = b.discount ?? 0;
+      document.getElementById("bAdvance").value = b.advance ?? 0;
+      document.getElementById("bMode").value = b.paymentMode || "UPI / GPay";
+      calcBillTotals();
+      switchTab("billing");
+    }
+
+    function createBill() {
+      const t = calcBillTotals();
+      const editNo = document.getElementById("bEditBillNo").value;
+      const customerName = document.getElementById("bName").value.trim() || "Walk-in Customer";
+      const phone = document.getElementById("bPhone").value.trim();
+      const frameName = document.getElementById("bFrameName").value.trim() || "Frame";
+      const lensName = document.getElementById("bLensName").value.trim() || "Lens";
+      const errEl = document.getElementById("billErr");
+      errEl.classList.add("hidden");
+
+      if (!editNo) {
+        const dup = state.bills.find(b =>
+          String(b.phone || "") === phone &&
+          String(b.frameName || "") === frameName &&
+          String(b.lensName || "") === lensName &&
+          Number(b.grandTotal || 0) === t.grandTotal
+        );
+        if (dup) {
+          errEl.textContent = `Duplicate bill blocked: Bill #${dup.billNo} already exists for this purchase.`;
+          errEl.classList.remove("hidden");
+          return;
+        }
+      }
+
+      const billNo = editNo || nextBillNumber();
+      const existing = editNo ? state.bills.find(b => String(b.billNo) === String(editNo)) : null;
       const row = {
         billNo,
-        dateTime: new Date().toLocaleString("en-IN"),
+        dateTime: existing ? existing.dateTime : new Date().toLocaleString("en-IN"),
         dueDate: document.getElementById("bDueDate").value || "Within 2 days",
-        customerName: document.getElementById("bName").value.trim() || "Walk-in Customer",
-        phone: document.getElementById("bPhone").value.trim(),
+        customerName,
+        phone,
         address: document.getElementById("bAddress").value.trim() || "Bengaluru",
-        billedBy: state.currentUser ? state.currentUser.name : "Staff",
-        itemsJson: document.getElementById("bItem").value.trim() || "Optical Frame & Lenses",
-        subtotal: rate,
-        discount: disc,
-        gst,
-        grandTotal,
-        advance,
-        balanceDue,
+        billedBy: existing ? existing.billedBy : (state.currentUser ? state.currentUser.name : "Staff"),
+        frameName,
+        frameCharge: t.frameCharge,
+        lensName,
+        lensCharge: t.lensCharge,
+        itemsJson: `Frame: ${frameName} (₹${t.frameCharge}) + Lens: ${lensName} (₹${t.lensCharge})`,
+        subtotal: t.subtotal,
+        discount: t.disc,
+        gst: t.gst,
+        grandTotal: t.grandTotal,
+        advance: t.advance,
+        balanceDue: t.rem,
+        refunded: existing ? Number(existing.refunded || 0) : 0,
         paymentMode: document.getElementById("bMode").value,
-        status: balanceDue === 0 ? "Paid" : "Partially Paid"
+        status: t.rem === 0 ? "No Balance" : "Partially Paid"
       };
-      state.bills.unshift(row);
+
+      if (editNo) {
+        const idx = state.bills.findIndex(b => String(b.billNo) === String(editNo));
+        if (idx >= 0) state.bills[idx] = row;
+      } else {
+        state.bills.unshift(row);
+      }
+
       saveLocal();
       pushToCloud("Bills", row);
+      resetBillForm();
       renderAll();
       const msg = document.getElementById("billMsg");
-      msg.textContent = `Bill ${billNo} generated (₹${grandTotal})`;
+      msg.textContent = `Bill #${billNo} saved (Total: ₹${row.grandTotal}, Remaining: ₹${row.balanceDue})`;
       msg.classList.remove("hidden");
-      openInvoice(row.billNo);
+      openInvoice(billNo);
+    }
+
+    function payPendingAmount(billNo) {
+      const idx = state.bills.findIndex(b => String(b.billNo) === String(billNo));
+      if (idx === -1) return;
+      const b = state.bills[idx];
+      const rem = Number(b.balanceDue || 0);
+      if (rem <= 0) { alert("No Balance remaining on this bill."); return; }
+      const input = prompt(`Pending Balance: ₹${rem}. Enter amount paid now:`, String(rem));
+      if (input === null) return;
+      const paidNow = Number(input);
+      if (!Number.isFinite(paidNow) || paidNow <= 0 || paidNow > rem) {
+        alert("Enter a valid amount up to the pending balance.");
+        return;
+      }
+      b.advance = Number(b.advance || 0) + paidNow;
+      b.balanceDue = Math.max(0, rem - paidNow);
+      b.status = b.balanceDue === 0 ? "No Balance" : "Partially Paid";
+      state.bills[idx] = b;
+      saveLocal();
+      pushToCloud("Bills", b);
+      renderAll();
+    }
+
+    function requestDeleteBill(billNo) {
+      if (!isAdmin()) {
+        const adminPhone = prompt("Employee delete requires Admin approval. Enter Admin Mobile:");
+        const adminPw = prompt("Enter Admin Password:");
+        const ok = state.users.some(u =>
+          u.role === "owner" &&
+          String(u.phone).trim() === String(adminPhone || "").trim() &&
+          String(u.password).trim() === String(adminPw || "").trim()
+        );
+        if (!ok) { alert("Admin permission denied. Bill was NOT deleted."); return; }
+      }
+      if (!confirm(`Confirm deletion of bill #${billNo}?`)) return;
+      state.bills = state.bills.filter(b => String(b.billNo) !== String(billNo));
+      saveLocal();
+      pushToCloud("Bills", { billNo, deletedAt: new Date().toISOString() }, "delete");
+      renderAll();
+    }
+
+    function clearAllBillingDetails() {
+      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      if (!confirm("Delete ALL billing details and reset Total Sales & Balance Due to ₹0?")) return;
+      state.bills = [];
+      saveLocal();
+      pushToCloud("Bills", { clearedAt: new Date().toISOString() }, "clear");
+      renderAll();
     }
 
     function openInvoice(billNo) {
-      const b = state.bills.find(x => x.billNo === billNo);
+      const b = state.bills.find(x => String(x.billNo) === String(billNo));
       if (!b) return;
       state.activeBill = b;
       const cgst = (Number(b.gst) / 2).toFixed(2);
+      const balText = Number(b.balanceDue || 0) === 0 ? "No Balance (₹0)" : `₹${b.balanceDue}`;
       document.getElementById("invoiceContent").innerHTML = `
         <div class="inv-head">
           <div>
             <div class="inv-title">GURAM OPTICS</div>
             <div style="font-size:11px; color:var(--gold); font-weight:700;">See Better Live Brighter</div>
-            <div style="font-size:11px; color:#334155; margin-top:4px;">No 34/165, Chikkegowdanapalya, BSK 6th Stage,<br/>4th Block, Near RV College of Architecture,<br/>Bengaluru - 560062 | Ph: 9241008571 / 9886030311</div>
+            <div style="font-size:11px; color:#334155; margin-top:4px;">No 34/165, Chikkegowdanapalya, BSK 6th Stage, Bengaluru - 560062</div>
           </div>
           <div class="inv-meta">
-            <strong style="color:var(--navy);">TAX INVOICE / CASH BILL</strong><br/>
-            Invoice No: <strong>${b.billNo}</strong><br/>
-            Date: ${b.dateTime}<br/>
-            Due Date: ${b.dueDate}<br/>
-            Billed By: ${b.billedBy}
+            <strong>Invoice No: ${b.billNo}</strong><br/>Date: ${b.dateTime}<br/>Billed By: ${b.billedBy}
           </div>
         </div>
         <div class="inv-section">
-          <div class="inv-sec-head">Customer Details</div>
-          <strong>${b.customerName}</strong> | Ph: ${b.phone || "-"}<br/>
-          Address: ${b.address || "-"}
+          <strong>${b.customerName}</strong> | Ph: ${b.phone || "-"}<br/>Address: ${b.address || "-"}
         </div>
         <div class="inv-section">
-          <div class="inv-sec-head">Itemized Billing</div>
-          <p><strong>${b.itemsJson}</strong></p>
-          <div style="margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:4px;">
-            <div>Subtotal: ₹${b.subtotal}</div>
-            <div>Discount: ₹${b.discount}</div>
-            <div>CGST: ₹${cgst}</div>
-            <div>SGST: ₹${cgst}</div>
-            <div><strong>Grand Total: ₹${b.grandTotal}</strong></div>
-            <div><strong>Advance Paid: ₹${b.advance}</strong></div>
-            <div>Payment Mode: ${b.paymentMode}</div>
-            <div><strong style="color:${b.balanceDue > 0 ? '#B45309' : '#0F766E'};">Balance Due: ₹${b.balanceDue}</strong></div>
-          </div>
-        </div>
-        <div style="font-size:11px; color:#475569; margin-top:8px;">
-          <strong>Terms & Conditions:</strong> 50% advance required on custom lenses. Goods once fitted cannot be returned.
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-top:26px; font-size:11px;">
-          <span>Authorized Signatory</span>
-          <span>Customer Signature</span>
+          <div>Frame: ${b.frameName || "-"} — ₹${b.frameCharge ?? 0}</div>
+          <div>Lens: ${b.lensName || "-"} — ₹${b.lensCharge ?? 0}</div>
+          <div>Discount: ₹${b.discount || 0} | CGST: ₹${cgst} | SGST: ₹${cgst}</div>
+          <div><strong>Total Amount: ₹${b.grandTotal}</strong> | <strong>Advance Paid: ₹${b.advance}</strong></div>
+          <div><strong>Remaining: ${balText}</strong> | Mode: ${b.paymentMode}</div>
         </div>
       `;
       document.getElementById("invoiceModal").classList.remove("hidden");
     }
-
     function closeInvoice() { document.getElementById("invoiceModal").classList.add("hidden"); }
 
     function shareWhatsApp() {
       const b = state.activeBill;
       if (!b) return;
-      const text = `GURAM OPTICS - Bill ${b.billNo}%0ACustomer: ${b.customerName}%0AItem: ${b.itemsJson}%0AGrand Total: ₹${b.grandTotal}%0AAdvance Paid: ₹${b.advance}%0ABalance Due: ₹${b.balanceDue}%0AThank you for visiting Guram Optics!`;
+      const text = `GURAM OPTICS - Bill #${b.billNo}%0ACustomer: ${b.customerName}%0A${b.itemsJson}%0ATotal: ₹${b.grandTotal}%0AAdvance: ₹${b.advance}%0ARemaining: ${Number(b.balanceDue) === 0 ? "No Balance" : "₹" + b.balanceDue}`;
       window.open(`https://wa.me/91${String(b.phone).replace(/\D/g, "")}?text=${text}`, "_blank");
     }
 
-    /* STAFF MANAGEMENT */
+    /* REFUND */
+    function openRefundModal(billNo) {
+      const b = state.bills.find(x => String(x.billNo) === String(billNo));
+      if (!b) return;
+      document.getElementById("refundBillNo").value = billNo;
+      document.getElementById("refundInfo").innerHTML = `<strong>Bill:</strong> #${billNo} | <strong>Customer:</strong> ${b.customerName}`;
+      document.getElementById("refundAmount").value = b.advance || "";
+      document.getElementById("refundReason").value = "";
+      document.getElementById("refundModal").classList.remove("hidden");
+    }
+    function closeRefundModal() { document.getElementById("refundModal").classList.add("hidden"); }
+    function submitRefund() {
+      const billNo = document.getElementById("refundBillNo").value;
+      const amt = Number(document.getElementById("refundAmount").value) || 0;
+      const reason = document.getElementById("refundReason").value.trim() || "Refund issued";
+      const idx = state.bills.findIndex(b => String(b.billNo) === String(billNo));
+      if (idx === -1 || amt <= 0) return;
+      const b = state.bills[idx];
+      b.refunded = Number(b.refunded || 0) + amt;
+      b.grandTotal = Math.max(0, Number(b.grandTotal || 0) - amt);
+      b.status = "Refunded";
+      state.bills[idx] = b;
+      saveLocal();
+      pushToCloud("Refunds", { billNo, customerName: b.customerName, amount: amt, reason, dateTime: new Date().toLocaleString("en-IN") });
+      closeRefundModal();
+      renderAll();
+    }
+
+    /* STAFF CONTROL */
     function toggleStaffPasswords() {
       state.showPasswords = !state.showPasswords;
       document.getElementById("togglePwDirBtn").textContent = state.showPasswords ? "Hide Passwords" : "Show Passwords";
       renderAll();
     }
-
     function addEmployee() {
+      if (!isAdmin()) { alert("Administrative permission required."); return; }
       const name = document.getElementById("empName").value.trim();
       const phone = document.getElementById("empPhone").value.trim();
       const password = document.getElementById("empPass").value.trim();
-      if (!name || !phone || !password) { alert("Please fill name, mobile, and password."); return; }
-      if (state.users.some(u => String(u.phone).trim() === phone)) { alert("An account with this mobile number already exists."); return; }
+      if (!name || !phone || !password) { alert("Fill name, mobile, and password."); return; }
       const row = { id: "EMP-" + Date.now(), name, phone, password, role: "employee", active: true };
       state.users.push(row);
       saveLocal();
@@ -930,12 +1315,8 @@
       document.getElementById("empName").value = "";
       document.getElementById("empPhone").value = "";
       document.getElementById("empPass").value = "";
-      const msg = document.getElementById("staffMsg");
-      msg.textContent = `Added employee: ${name} (${phone})`;
-      msg.classList.remove("hidden");
       renderAll();
     }
-
     function openEditEmp(id) {
       const u = state.users.find(x => x.id === id);
       if (!u) return;
@@ -946,28 +1327,33 @@
       document.getElementById("editEmpActive").value = String(u.active !== false);
       document.getElementById("editEmpModal").classList.remove("hidden");
     }
-
     function closeEditEmp() { document.getElementById("editEmpModal").classList.add("hidden"); }
-
     function saveEditEmp() {
       const id = document.getElementById("editEmpId").value;
-      const name = document.getElementById("editEmpName").value.trim();
-      const phone = document.getElementById("editEmpPhone").value.trim();
-      const password = document.getElementById("editEmpPass").value.trim();
-      const active = document.getElementById("editEmpActive").value === "true";
-      if (!name || !phone || !password) { alert("Name, mobile, and password cannot be empty."); return; }
       const idx = state.users.findIndex(u => u.id === id);
       if (idx === -1) return;
-      state.users[idx] = { ...state.users[idx], name, phone, password, active };
+      state.users[idx] = Object.assign({}, state.users[idx], {
+        name: document.getElementById("editEmpName").value.trim(),
+        phone: document.getElementById("editEmpPhone").value.trim(),
+        password: document.getElementById("editEmpPass").value.trim(),
+        active: document.getElementById("editEmpActive").value === "true"
+      });
       saveLocal();
       pushToCloud("Users", state.users[idx]);
       closeEditEmp();
-      const msg = document.getElementById("staffMsg");
-      msg.textContent = `Updated details for ${name}`;
-      msg.classList.remove("hidden");
       renderAll();
     }
-
+    function adminResetEmpPassword(id) {
+      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      const nextPw = prompt(`New password for ${u.name}:`, u.password);
+      if (!nextPw || !nextPw.trim()) return;
+      u.password = nextPw.trim();
+      saveLocal();
+      pushToCloud("Users", u);
+      renderAll();
+    }
     function toggleEmpStatus(id) {
       const idx = state.users.findIndex(u => u.id === id);
       if (idx === -1) return;
@@ -975,153 +1361,12 @@
       saveLocal();
       renderAll();
     }
-
     function removeEmployee(id) {
+      if (!isAdmin()) { alert("Administrative permission required."); return; }
       const u = state.users.find(x => x.id === id);
       if (!u || !confirm(`Remove employee "${u.name}"?`)) return;
       state.users = state.users.filter(x => x.id !== id);
       saveLocal();
-      renderAll();
-    }
-
-
-    let pendingOtp = { phone: "", code: "", expiresAt: 0 };
-
-    function isAdmin() {
-      return state.currentUser && state.currentUser.role === "owner";
-    }
-
-    function openOtpModal() {
-      document.getElementById("otpPhone").value = document.getElementById("loginPhone").value.trim();
-      document.getElementById("otpCode").value = "";
-      document.getElementById("otpNewPass").value = "";
-      document.getElementById("otpHint").textContent = "";
-      document.getElementById("otpMsg").classList.add("hidden");
-      document.getElementById("otpErr").classList.add("hidden");
-      document.getElementById("otpModal").classList.remove("hidden");
-    }
-    function closeOtpModal() { document.getElementById("otpModal").classList.add("hidden"); }
-
-    function sendMobileOtp() {
-      const phone = document.getElementById("otpPhone").value.trim();
-      const err = document.getElementById("otpErr");
-      const user = state.users.find(u => String(u.phone).trim() === phone);
-      if (!user) {
-        err.textContent = "Mobile number not registered.";
-        err.classList.remove("hidden");
-        return;
-      }
-      err.classList.add("hidden");
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      pendingOtp = { phone, code, expiresAt: Date.now() + 5 * 60 * 1000 };
-      document.getElementById("otpHint").textContent = `Demo OTP: ${code}`;
-      pushToCloud("OtpLogs", { phone, role: user.role, otpSentAt: new Date().toISOString() });
-    }
-
-    function verifyOtpAndReset() {
-      const phone = document.getElementById("otpPhone").value.trim();
-      const code = document.getElementById("otpCode").value.trim();
-      const newPass = document.getElementById("otpNewPass").value.trim();
-      const err = document.getElementById("otpErr");
-      const msg = document.getElementById("otpMsg");
-      if (!pendingOtp.code || pendingOtp.phone !== phone || Date.now() > pendingOtp.expiresAt) {
-        err.textContent = "Request a fresh OTP first.";
-        err.classList.remove("hidden");
-        return;
-      }
-      if (code !== pendingOtp.code) {
-        err.textContent = "Invalid OTP code.";
-        err.classList.remove("hidden");
-        return;
-      }
-      if (!newPass || newPass.length < 4) {
-        err.textContent = "Enter a new password (at least 4 characters).";
-        err.classList.remove("hidden");
-        return;
-      }
-      const idx = state.users.findIndex(u => String(u.phone).trim() === phone);
-      if (idx === -1) return;
-      state.users[idx].password = newPass;
-      saveLocal();
-      pushToCloud("Users", state.users[idx]);
-      pendingOtp = { phone: "", code: "", expiresAt: 0 };
-      err.classList.add("hidden");
-      msg.textContent = "Password updated successfully. You can now sign in.";
-      msg.classList.remove("hidden");
-      document.getElementById("loginPhone").value = phone;
-      document.getElementById("loginPassword").value = newPass;
-    }
-
-    function adminResetEmpPassword(id) {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
-      const u = state.users.find(x => x.id === id);
-      if (!u) return;
-      const nextPw = prompt(`Enter new password for ${u.name} (${u.phone}):`, u.password);
-      if (!nextPw || !nextPw.trim()) return;
-      u.password = nextPw.trim();
-      saveLocal();
-      pushToCloud("Users", u);
-      const msg = document.getElementById("staffMsg");
-      msg.textContent = `Password reset for ${u.name}`;
-      msg.classList.remove("hidden");
-      renderAll();
-    }
-
-    function deleteBill(billNo) {
-      if (!confirm(`Delete bill ${billNo}?`)) return;
-      state.bills = state.bills.filter(b => b.billNo !== billNo);
-      saveLocal();
-      pushToCloud("Bills", { billNo, deletedAt: new Date().toISOString() }, "delete");
-      renderAll();
-    }
-
-    function clearAllBillingDetails() {
-      if (!confirm("Delete ALL billing details and reset Total Sales & Balance Due to ₹0?")) return;
-      state.bills = [];
-      saveLocal();
-      pushToCloud("Bills", { clearedAt: new Date().toISOString() }, "clear");
-      renderAll();
-    }
-
-    function deleteCustomerData(phone, name) {
-      if (!confirm(`Delete customer data and bills for ${name || phone}?`)) return;
-      state.bills = state.bills.filter(b => String(b.phone || "") !== String(phone || ""));
-      state.prescriptions = state.prescriptions.filter(r => String(r.phone || "") !== String(phone || ""));
-      saveLocal();
-      pushToCloud("Customers", { phone, name, deletedAt: new Date().toISOString() }, "delete");
-      renderAll();
-    }
-
-    function openRefundModal(billNo) {
-      const b = state.bills.find(x => x.billNo === billNo);
-      if (!b) return;
-      const refunded = Number(b.refunded || 0);
-      const maxRefund = Math.max(0, Number(b.advance || 0) - refunded);
-      document.getElementById("refundBillNo").value = billNo;
-      document.getElementById("refundInfo").innerHTML = `<strong>Bill:</strong> ${billNo} | <strong>Customer:</strong> ${b.customerName}<br/><strong>Advance Paid:</strong> ₹${b.advance || 0} | <strong>Already Refunded:</strong> ₹${refunded}`;
-      document.getElementById("refundAmount").value = maxRefund || "";
-      document.getElementById("refundReason").value = "";
-      document.getElementById("refundModal").classList.remove("hidden");
-    }
-
-    function closeRefundModal() { document.getElementById("refundModal").classList.add("hidden"); }
-
-    function submitRefund() {
-      const billNo = document.getElementById("refundBillNo").value;
-      const amt = Number(document.getElementById("refundAmount").value) || 0;
-      const reason = document.getElementById("refundReason").value.trim() || "Refund issued";
-      const idx = state.bills.findIndex(b => b.billNo === billNo);
-      if (idx === -1 || amt <= 0) { alert("Enter a valid refund amount."); return; }
-      const b = state.bills[idx];
-      b.refunded = Number(b.refunded || 0) + amt;
-      b.refundReason = reason;
-      b.grandTotal = Math.max(0, Number(b.grandTotal || 0) - amt);
-      b.balanceDue = Math.max(0, Number(b.balanceDue || 0));
-      b.status = "Refunded";
-      state.bills[idx] = b;
-      saveLocal();
-      pushToCloud("Refunds", { billNo, customerName: b.customerName, amount: amt, reason, dateTime: new Date().toLocaleString("en-IN") });
-      closeRefundModal();
       renderAll();
     }
 
@@ -1145,31 +1390,34 @@
       });
       document.getElementById("perfBody").innerHTML = Object.entries(perfMap).map(([staff, p]) => `
         <tr>
-          <td><strong>${staff}</strong></td>
-          <td>${p.count}</td>
-          <td>₹${p.gross.toLocaleString("en-IN")}</td>
-          <td>₹${p.refunds.toLocaleString("en-IN")}</td>
+          <td><strong>${staff}</strong></td><td>${p.count}</td>
+          <td>₹${p.gross.toLocaleString("en-IN")}</td><td>₹${p.refunds.toLocaleString("en-IN")}</td>
           <td><strong>₹${Math.max(0, p.gross - p.refunds).toLocaleString("en-IN")}</strong></td>
           <td>₹${p.due.toLocaleString("en-IN")}</td>
         </tr>
       `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No employee sales yet.</td></tr>`;
 
-      document.getElementById("recentBillsBody").innerHTML = state.bills.map(b => `
+      document.getElementById("recentBillsBody").innerHTML = state.bills.map(b => {
+        const rem = Number(b.balanceDue || 0);
+        const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
+        return `
         <tr>
           <td><strong>${b.billNo}</strong></td>
           <td>${b.customerName}</td>
           <td>${b.billedBy || "-"}</td>
-          <td>₹${b.grandTotal}</td>
-          <td><span class="badge ${b.balanceDue > 0 ? 'badge-partial' : 'badge-paid'}">${b.status}</span></td>
+          <td>₹${b.grandTotal} <span style="font-size:11px; color:var(--muted);">(Rem: ₹${rem})</span></td>
+          <td><span class="badge ${rem > 0 ? 'badge-partial' : 'badge-paid'}">${statusLabel}</span></td>
           <td>
             <div class="action-group">
               <button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button>
+              <button class="btn btn-outline btn-sm" onclick="editBill('${b.billNo}')">Edit</button>
+              ${rem > 0 ? `<button class="btn btn-success btn-sm" onclick="payPendingAmount('${b.billNo}')">Pay Pending</button>` : ""}
               <button class="btn btn-gold btn-sm" onclick="openRefundModal('${b.billNo}')">Refund</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteBill('${b.billNo}')">Delete</button>
+              <button class="btn btn-danger btn-sm" onclick="requestDeleteBill('${b.billNo}')">Delete</button>
             </div>
           </td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No bills yet. Total Sales & Balance Due are ₹0.</td></tr>`;
+        </tr>`;
+      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No bills yet. Total Sales & Balance Due are ₹0.</td></tr>`;
 
       const custMap = {};
       state.bills.forEach(b => {
@@ -1178,28 +1426,24 @@
         custMap[key].count += 1;
       });
       document.getElementById("customerBody").innerHTML = Object.values(custMap).map(c => `
-        <tr>
-          <td><strong>${c.name}</strong></td>
-          <td>${c.phone}</td>
-          <td>${c.address}</td>
-          <td>${c.count}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="deleteCustomerData('${c.phone}', '${c.name.replace(/'/g, "")}')">Delete Data</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No customer records.</td></tr>`;
+        <tr><td><strong>${c.name}</strong></td><td>${c.phone}</td><td>${c.address}</td><td>${c.count}</td></tr>
+      `).join("") || `<tr><td colspan="4" style="color:var(--muted);">No customer records.</td></tr>`;
 
-      document.getElementById("attBody").innerHTML = state.attendance.map(a => `
+      document.getElementById("attBody").innerHTML = state.attendance.map(a => {
+        const hasVideo = Boolean(clipStore[a.id] || a.videoDataUrl);
+        return `
         <tr>
           <td><strong>${a.userName}</strong></td>
           <td>${a.type}</td>
           <td>${a.dateTime}</td>
           <td>${a.location}</td>
           <td>
-            ${clipStore[a.id]
-              ? `<button class="btn btn-primary btn-sm" onclick="viewAttendanceClip('${a.id}')">▶ Play Clip</button>`
+            ${hasVideo
+              ? `<button class="btn btn-primary btn-sm" onclick="viewAttendanceClip('${a.id}')">▶ Play Video</button>`
               : `<span style="font-size:11px; color:var(--muted);">${a.videoStatus || "No Video"}</span>`}
           </td>
-        </tr>
-      `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No login/logout attendance logs yet.</td></tr>`;
+        </tr>`;
+      }).join("") || `<tr><td colspan="5" style="color:var(--muted);">No login/logout attendance logs yet.</td></tr>`;
 
       document.getElementById("rxBody").innerHTML = state.prescriptions.map(r => `
         <tr>
@@ -1208,7 +1452,7 @@
           <td>${r.odSph || "-"} / ${r.odCyl || "-"} (${r.odAxis || "-"})</td>
           <td>${r.osSph || "-"} / ${r.osCyl || "-"} (${r.osAxis || "-"})</td>
           <td>${r.lensType || "-"}</td>
-          <td>${r.doctor || "-"}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="editRx('${r.id}')">Edit</button></td>
         </tr>
       `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No prescriptions saved yet.</td></tr>`;
 
@@ -1228,6 +1472,8 @@
               : `<div class="action-group">
                    <button class="btn btn-outline btn-sm" onclick="openEditEmp('${u.id}')">Edit</button>
                    <button class="btn btn-gold btn-sm" onclick="adminResetEmpPassword('${u.id}')">Reset PW</button>
+                   <button class="btn btn-outline btn-sm" onclick="adminResetAttendance('${u.phone}', 'Login (Punch In)', '${u.name}')">Reset Login</button>
+                   <button class="btn btn-outline btn-sm" onclick="adminResetAttendance('${u.phone}', 'Logout (Punch Out)', '${u.name}')">Reset Logout</button>
                    <button class="btn ${isActive ? 'btn-outline' : 'btn-success'} btn-sm" onclick="toggleEmpStatus('${u.id}')">${isActive ? 'Disable' : 'Enable'}</button>
                    <button class="btn btn-danger btn-sm" onclick="removeEmployee('${u.id}')">Remove</button>
                  </div>`
@@ -1235,10 +1481,12 @@
           </td>
         </tr>`;
       }).join("");
+      updateAttendanceButtons();
     }
 
     loadLocal();
     startClock();
+    calcBillTotals();
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});

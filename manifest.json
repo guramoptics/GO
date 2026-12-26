@@ -1,9 +1,11 @@
 {
   "name": "Guram Business App",
   "short_name": "Guram App",
-  "start_url": "./",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0B2D59",
+  "orientation": "portrait",
+  "background_color": "#FBF8F1",
   "theme_color": "#0B2D59",
   "icons": [
     {
