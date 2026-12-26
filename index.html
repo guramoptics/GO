@@ -3,2489 +3,662 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Guram Business App — Guram Optics</title>
-  <meta name="theme-color" content="#0B2D59" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Guram Business" />
+  <title>GURAM OPTICS - Billing &amp; Financial Management</title>
+  <meta name="theme-color" content="#0b2545" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg" />
-
+  <link rel="apple-touch-icon" href="174455.png" />
   <style>
     :root {
-      --navy: #0B2D59;
-      --navy-dark: #071E3D;
-      --gold: #B8892D;
-      --gold-light: #E2CFA6;
-      --cream: #FBF8F1;
-      --cream-dark: #F3EBDC;
-      --white: #FFFFFF;
-      --text: #1E293B;
-      --muted: #64748B;
-      --border: #E2D9C8;
-      --success: #0F766E;
-      --danger: #B91C1C;
+      --navy: #0b2545;
+      --gold: #c99a2e;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --success: #15803d;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--cream); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid var(--gold);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid var(--gold); object-fit: cover; background: #fff;
+    }
+    .brand h1 { font-size: 1.15rem; letter-spacing: 0.5px; }
+    .brand span { font-size: 0.75rem; color: #e2e8f0; display: block; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, input, button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    button { cursor: pointer; font-weight: 600; transition: opacity 0.15s; }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--navy); }
+    .tabs {
+      display: flex; gap: 4px; background: #e2e8f0; padding: 8px 20px 0;
+      border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent; border: none; border-radius: 6px 6px 0 0;
+      padding: 10px 18px; color: var(--text); font-weight: 600;
+    }
+    .tab-btn.active { background: var(--card); color: var(--navy); border: 1px solid var(--border); border-bottom: 1px solid var(--card); margin-bottom: -1px; }
+    main { max-width: 1100px; margin: 20px auto; padding: 0 16px 40px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px; margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
     .hidden { display: none !important; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 14px; border-radius: 10px; border: none; font-weight: 600;
-      font-size: 14px; cursor: pointer; transition: 0.15s;
+
+    /* BILLING SHEET */
+    .bill-sheet {
+      background: #fff; border: 1px solid #94a3b8;
+      padding: 20px; margin: 0 auto; max-width: 820px;
     }
-    .btn-primary { background: var(--navy); color: var(--white); }
-    .btn-primary:hover { background: var(--navy-dark); }
-    .btn-gold { background: var(--gold); color: var(--white); }
-    .btn-outline { background: var(--white); color: var(--navy); border: 1px solid var(--border); }
-    .btn-danger { background: #FEE2E2; color: var(--danger); }
-    .btn-success { background: #CCFBF1; color: var(--success); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .btn-block { width: 100%; }
+    .bill-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--navy);
+    }
+    .bill-header-left { display: flex; align-items: center; gap: 12px; }
+    .bill-header-left img {
+      width: 68px; height: 68px; border-radius: 50%;
+      border: 2px solid var(--gold); object-fit: cover;
+    }
+    .bill-header-left h2 { color: var(--navy); font-size: 1.45rem; }
+    .bill-header-left p { font-size: 0.8rem; color: var(--muted); }
+    .bill-title-badge {
+      text-align: right; font-size: 0.85rem; color: var(--navy); font-weight: 700;
+    }
+    table.bill-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+    table.bill-table th, table.bill-table td {
+      border: 1px solid #334155;
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: middle;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    table.bill-table th {
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 700;
+    }
+    table.bill-table input {
+      width: 100%; border: none; background: transparent;
+      padding: 2px 4px; font-size: 0.85rem;
+    }
+    table.bill-table input:focus { outline: 1px solid var(--gold); background: #fffbeb; }
+    .num { text-align: right !important; }
+    .center { text-align: center !important; }
 
-    /* Auth Screen */
-    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(160deg, var(--cream) 0%, var(--cream-dark) 100%); }
-    .auth-card { width: 100%; max-width: 420px; background: var(--white); border: 1px solid var(--gold-light); border-radius: 18px; padding: 26px 22px; box-shadow: 0 12px 30px rgba(11,45,89,0.08); }
-    .brand-logo { display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; text-align: center; }
-    .brand-logo h1 { font-size: 20px; color: var(--navy); letter-spacing: 0.5px; margin-top: 8px; }
-    .brand-logo p { font-size: 12px; color: var(--gold); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
-    .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--cream-dark); padding: 4px; border-radius: 10px; margin-bottom: 16px; }
-    .role-tab { padding: 8px; border: none; border-radius: 8px; background: transparent; font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer; }
-    .role-tab.active { background: var(--navy); color: var(--white); }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
-    .form-control { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--white); color: var(--text); }
-    .form-control:focus { outline: none; border-color: var(--gold); }
-    .pw-wrap { position: relative; }
-    .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 12px; color: var(--navy); font-weight: 600; }
-    .alert { padding: 9px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
-    .alert-error { background: #FEE2E2; color: var(--danger); }
-    .alert-success { background: #CCFBF1; color: var(--success); }
-    .demo-box { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
-    .demo-box p { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; }
-    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .demo-btn { text-align: left; padding: 7px 9px; border: 1px solid var(--border); background: var(--cream); border-radius: 8px; cursor: pointer; font-size: 11px; color: var(--navy); }
+    /* SEPARATE BORDERLESS RED TERMS & CONDITIONS */
+    .terms-section {
+      margin-top: 16px;
+      padding: 4px 2px;
+      border: none;
+      color: #dc2626;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .terms-section h4 {
+      color: #dc2626;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .terms-section ol { padding-left: 18px; }
 
-    /* Top Header */
-    .topbar { background: var(--navy); color: var(--white); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; border-bottom: 2px solid var(--gold); }
-    .topbar-left { display: flex; align-items: center; gap: 10px; }
-    .topbar-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
-    .topbar-sub { font-size: 11px; color: var(--gold-light); }
-    .topbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .sync-badge { font-size: 11px; padding: 5px 8px; border-radius: 20px; background: rgba(255,255,255,0.12); color: var(--gold-light); border: 1px solid rgba(226,207,166,0.35); cursor: pointer; }
-
-    /* Container & Cards */
-    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
-    .card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(11,45,89,0.03); }
-    .card-title { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-    .kpi { background: var(--white); border: 1px solid var(--gold-light); border-radius: 12px; padding: 12px; border-left: 4px solid var(--gold); }
-    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-    .kpi-val { font-size: 18px; font-weight: 800; color: var(--navy); margin-top: 4px; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    @media (max-width: 520px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+    /* FINANCIAL MANAGEMENT */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-left: 4px solid var(--navy); border-radius: 8px; padding: 14px 16px;
+    }
+    .kpi.spent { border-left-color: var(--danger); }
+    .kpi.bal { border-left-color: var(--success); }
+    .kpi label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .kpi .val { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px; align-items: end;
+    }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
+    .field input, .field select { width: 100%; }
+    .report-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    table.fin-table {
+      width: 100%; border-collapse: collapse; font-size: 0.88rem;
+    }
+    table.fin-table th, table.fin-table td {
+      border: 1px solid var(--border); padding: 8px 10px; text-align: left;
+    }
+    table.fin-table th { background: var(--navy); color: #fff; }
+    table.fin-table tr:nth-child(even) td { background: #f8fafc; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th { background: var(--cream-dark); color: var(--navy); font-weight: 700; font-size: 12px; white-space: nowrap; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-    .badge-paid { background: #CCFBF1; color: var(--success); }
-    .badge-partial { background: #FEF3C7; color: #B45309; }
-    .badge-owner { background: #E0E7FF; color: var(--navy); }
-    .badge-emp { background: var(--cream-dark); color: var(--text); }
-    .badge-inactive { background: #FEE2E2; color: var(--danger); }
 
-    /* Bottom Navigation */
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--white); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 30; }
-    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
-    .nav-btn.active { color: var(--navy); background: var(--cream-dark); }
-
-    /* Modal / Invoice Print */
-    .modal-bg { position: fixed; inset: 0; background: rgba(7,30,61,0.6); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
-    .modal-card { background: var(--white); width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; border-radius: 14px; padding: 20px; }
-    .modal-card-sm { max-width: 460px; }
-    .inv-box { border: 1px solid var(--navy); padding: 16px; border-radius: 6px; background: #FFF; }
-    .inv-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--gold); padding-bottom: 10px; margin-bottom: 12px; gap: 10px; }
-    .inv-title { font-size: 18px; font-weight: 800; color: var(--navy); }
-    .inv-meta { font-size: 12px; text-align: right; line-height: 1.5; }
-    .inv-section { border: 1px solid #CBD5E1; border-radius: 6px; padding: 10px; margin-bottom: 10px; font-size: 12px; }
-    .inv-sec-head { font-weight: 700; color: var(--navy); margin-bottom: 6px; text-transform: uppercase; font-size: 11px; }
-    .video-preview { width: 100%; max-width: 320px; border-radius: 10px; border: 2px solid var(--gold); background: #000; display: block; margin-top: 8px; }
-    .clip-thumb { width: 96px; height: 64px; border-radius: 6px; border: 1px solid var(--gold); object-fit: cover; background: #000; }
-    .action-group { display: flex; gap: 4px; flex-wrap: wrap; }
-    button:disabled, .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; filter: grayscale(100%); }
-    .meta-box { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--navy); margin-bottom: 10px; }
-
-    .inv-table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 12px; }
-    .inv-table th, .inv-table td { border: 1px solid #0B2D59; padding: 6px 8px; text-align: left; }
-    .inv-table th { background: #F3EBDC; color: #0B2D59; font-weight: 700; }
-    .inv-grid-2 { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #0B2D59; margin-bottom: 10px; font-size: 12px; }
-    .inv-grid-cell { padding: 7px 9px; border: 0.5px solid #CBD5E1; }
-
+    /* PRINT / PDF */
     @media print {
-      @page { size: A4 portrait; margin: 10mm; }
-      body { background: #FFF !important; padding: 0 !important; }
-      body * { visibility: hidden; }
-      #invoiceModal, #invoiceModal * { visibility: visible; }
-      #invoiceModal { position: static !important; inset: auto !important; background: #FFF !important; padding: 0 !important; }
-      .no-print { display: none !important; }
-      .modal-card { position: static !important; max-width: 100% !important; width: 100% !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
-      .inv-box { border: 1.5px solid #0B2D59 !important; padding: 10px !important; border-radius: 0 !important; }
-      .inv-table th { background: #F3EBDC !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .inv-head { border-bottom: 2px solid #B8892D !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    }
-
-    body.thermal-print #invoiceModal .modal-card { max-width: 80mm !important; font-size: 10px !important; }
-    body.thermal-print .inv-table th, body.thermal-print .inv-table td { padding: 3px 4px !important; font-size: 9px !important; }
-    @media print {
-      .hide-on-print { display: none !important; }
-      body.thermal-print @page { size: 80mm auto; margin: 2mm; }
-      body.thermal-print #invoiceModal .inv-box { border: 1px dashed #000 !important; padding: 4px !important; }
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff; }
+      header, .tabs, .no-print, #tab-finance { display: none !important; }
+      main { margin: 0; padding: 0; max-width: 100%; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .bill-sheet { border: none; padding: 0; max-width: 100%; }
+      table.bill-table input { border: none !important; outline: none !important; padding: 0; }
+      .terms-section, .terms-section * {
+        color: #dc2626 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        border: none !important;
+      }
     }
   </style>
 </head>
 <body>
-
-  <!-- AUTH SCREEN -->
-  <div id="authScreen" class="auth-wrap">
-    <div class="auth-card">
-      <div class="brand-logo">
-        <svg width="68" height="68" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="50" cy="50" r="46" fill="#FBF8F1" stroke="#B8892D" stroke-width="4"/>
-          <circle cx="50" cy="50" r="40" fill="#0B2D59" stroke="#E2CFA6" stroke-width="1.5"/>
-          <text x="50" y="54" text-anchor="middle" fill="#E2CFA6" font-size="30" font-weight="800" font-family="Georgia, serif">GO</text>
-          <path d="M26 66 C38 74, 62 74, 74 66" stroke="#B8892D" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-        <h1>GURAM BUSINESS APP</h1>
-        <p>Guram Optics • Bengaluru</p>
-      </div>
-
-      <div class="role-tabs">
-        <button id="tabOwnerLogin" class="role-tab active" onclick="setLoginRole('owner')">Administrative</button>
-        <button id="tabEmpLogin" class="role-tab" onclick="setLoginRole('employee')">Employee</button>
-      </div>
-
-      <div id="loginError" class="alert alert-error hidden"></div>
-
-      <div class="form-group">
-        <label>Mobile Number (Username)</label>
-        <input type="tel" id="loginPhone" class="form-control" placeholder="e.g. 9241008571" />
-      </div>
-
-      <div class="form-group">
-        <label>Password / PIN</label>
-        <div class="pw-wrap">
-          <input type="password" id="loginPassword" class="form-control" placeholder="Enter password" />
-          <button type="button" class="pw-toggle" onclick="togglePw('loginPassword', this)">Show</button>
-        </div>
-      </div>
-
-      <button class="btn btn-primary btn-block" onclick="handleLogin()">Sign In</button>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="openOtpModal()">Forgot / Reset Password (Mobile OTP)</button>
+  <header class="no-print">
+    <div class="brand">
+      <img src="174455.png" alt="GURAM OPTICS Logo" onerror="this.style.display='none'" />
+      <div>
+        <h1>GURAM OPTICS</h1>
+        <span>Billing &amp; Admin Financial Management PWA</span>
       </div>
     </div>
-  </div>
+    <div class="controls">
+      <label for="roleSelect" style="font-size:0.82rem;">Role:</label>
+      <select id="roleSelect" onchange="switchRole(this.value)">
+        <option value="admin">Admin</option>
+        <option value="employee">Employee</option>
+      </select>
+    </div>
+  </header>
 
-  <!-- MAIN APP -->
-  <div id="appShell" class="hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <svg width="34" height="34" viewBox="0 0 100 100" fill="none">
-          <circle cx="50" cy="50" r="46" fill="#0B2D59" stroke="#B8892D" stroke-width="5"/>
-          <text x="50" y="59" text-anchor="middle" fill="#E2CFA6" font-size="34" font-weight="800" font-family="Georgia, serif">GO</text>
-        </svg>
-        <div>
-          <div class="topbar-title">GURAM BUSINESS APP</div>
-          <div class="topbar-sub" id="userGreeting">Guram Optics</div>
+  <nav class="tabs no-print">
+    <button class="tab-btn active" id="btn-tab-billing" onclick="switchTab('billing')">Billing &amp; Print</button>
+    <button class="tab-btn" id="btn-tab-finance" onclick="switchTab('finance')">Financial Management (Admin Only)</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: BILLING PAGE -->
+    <section id="tab-billing" class="card">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h3 style="color:var(--navy);">Customer Bill &amp; Prescription</h3>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-outline" onclick="addItemRow()">+ Add Item</button>
+          <button class="btn-gold" onclick="window.print()">Print / Save as PDF</button>
         </div>
       </div>
-      <div class="topbar-right">
-        <button id="syncBadge" class="sync-badge" onclick="syncFromCloud(true)">Sync Now</button>
-        <button class="btn btn-gold btn-sm" onclick="logout()">Log Out</button>
-      </div>
-    </header>
 
-    <main class="container">
-      <!-- DASHBOARD (DAILY VIEW ONLY + ADMIN ANALYTICS) -->
-      <section id="view-dashboard">
-        <div class="card" style="padding:12px 16px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-            <strong style="color:var(--navy); font-size:14px;">Daily Business View</strong>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <label for="dashDate" style="font-size:12px; font-weight:600; color:var(--navy);">Select Date:</label>
-              <input type="date" id="dashDate" class="form-control" style="width:auto; padding:6px 10px; font-size:13px;" onchange="renderAll()" />
+      <div class="bill-sheet" id="billPrintArea">
+        <div class="bill-header">
+          <div class="bill-header-left">
+            <img src="174455.png" alt="GURAM OPTICS Logo" onerror="this.style.display='none'" />
+            <div>
+              <h2>GURAM OPTICS</h2>
+              <p>Complete Eye Care &amp; Optical Showroom</p>
             </div>
+          </div>
+          <div class="bill-title-badge">
+            <div>OPTICAL ORDER &amp; BILL</div>
+            <div style="font-weight:400; color:#475569; margin-top:2px;">Bill No: <input id="billNo" value="GO-1001" style="width:90px; border:none; border-bottom:1px solid #cbd5e1; text-align:right; font-weight:700;" /></div>
           </div>
         </div>
 
-        <div id="noBusinessBanner" class="alert alert-error hidden" style="text-align:center; font-weight:700; font-size:15px;">
-          No Business
+        <!-- Customer & Dates Table (fixed layout, contained dates) -->
+        <table class="bill-table">
+          <colgroup>
+            <col style="width:18%;" />
+            <col style="width:32%;" />
+            <col style="width:18%;" />
+            <col style="width:32%;" />
+          </colgroup>
+          <tr>
+            <th>Customer Name</th>
+            <td><input type="text" id="custName" placeholder="Enter customer name" /></td>
+            <th>Order Date</th>
+            <td><input type="date" id="orderDate" /></td>
+          </tr>
+          <tr>
+            <th>Phone</th>
+            <td><input type="tel" id="custPhone" placeholder="Enter phone number" /></td>
+            <th>Delivery Date</th>
+            <td><input type="date" id="deliveryDate" /></td>
+          </tr>
+        </table>
+
+        <!-- Prescription Table -->
+        <table class="bill-table">
+          <colgroup>
+            <col style="width:12%;" />
+            <col style="width:22%;" />
+            <col style="width:22%;" />
+            <col style="width:22%;" />
+            <col style="width:22%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="center">Eye</th>
+              <th class="center">SPH</th>
+              <th class="center">CYL</th>
+              <th class="center">AXIS</th>
+              <th class="center">ADD / VA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th class="center">RE (OD)</th>
+              <td><input type="text" class="center" placeholder="0.00" /></td>
+              <td><input type="text" class="center" placeholder="0.00" /></td>
+              <td><input type="text" class="center" placeholder="180" /></td>
+              <td><input type="text" class="center" placeholder="6/6" /></td>
+            </tr>
+            <tr>
+              <th class="center">LE (OS)</th>
+              <td><input type="text" class="center" placeholder="0.00" /></td>
+              <td><input type="text" class="center" placeholder="0.00" /></td>
+              <td><input type="text" class="center" placeholder="180" /></td>
+              <td><input type="text" class="center" placeholder="6/6" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Itemized Billing Table -->
+        <table class="bill-table" id="itemsTable">
+          <colgroup>
+            <col style="width:8%;" />
+            <col style="width:52%;" />
+            <col style="width:12%;" />
+            <col style="width:14%;" />
+            <col style="width:14%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="center">#</th>
+              <th>Description (Frame / Lens / Accessories)</th>
+              <th class="center">Qty</th>
+              <th class="num">Rate (&#8377;)</th>
+              <th class="num">Amount (&#8377;)</th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody">
+            <tr>
+              <td class="center">1</td>
+              <td><input type="text" value="Optical Frame + Anti-Glare Lens" /></td>
+              <td><input type="number" class="center item-qty" value="1" min="1" oninput="calcBill()" /></td>
+              <td><input type="number" class="num item-rate" value="2500" min="0" oninput="calcBill()" /></td>
+              <td class="num item-amt">2500.00</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colspan="4" class="num">Total Amount (&#8377;)</th>
+              <th class="num" id="billTotal">2500.00</th>
+            </tr>
+            <tr>
+              <th colspan="4" class="num">Advance Paid (&#8377;)</th>
+              <td class="num"><input type="number" id="billAdvance" value="1000" min="0" class="num" oninput="calcBill()" /></td>
+            </tr>
+            <tr>
+              <th colspan="4" class="num">Balance Due (&#8377;)</th>
+              <th class="num" id="billBalance">1500.00</th>
+            </tr>
+          </tfoot>
+        </table>
+
+        <!-- SEPARATE PLAIN TERMS AND CONDITIONS (NO TABLE BORDERS, RED TEXT) -->
+        <div class="terms-section">
+          <h4>Terms and Conditions</h4>
+          <ol>
+            <li>Goods once sold will not be taken back or exchanged.</li>
+            <li>50% advance payment is required at the time of booking the order.</li>
+            <li>Please bring this bill at the time of delivery.</li>
+            <li>Delivery date is subject to lens availability and laboratory processing.</li>
+            <li>No responsibility is accepted for old frames used for refitting new lenses.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ADMIN-ONLY FINANCIAL MANAGEMENT -->
+    <section id="tab-finance" class="card hidden">
+      <div id="accessDenied" class="hidden" style="text-align:center; padding:40px 20px; color:var(--danger);">
+        <h3>Access Restricted</h3>
+        <p>The Financial Management module is accessible only to Admin users.</p>
+      </div>
+
+      <div id="financeContent">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+          <h3 style="color:var(--navy);">Financial Management Dashboard</h3>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <label style="font-size:0.85rem; font-weight:600;">Opening Fund (&#8377;):</label>
+            <input type="number" id="openingAmount" value="100000" min="0" style="width:140px;" onchange="saveOpeningAmount()" />
+          </div>
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi"><div class="kpi-label">Day Sales</div><div class="kpi-val" id="kpiSales">₹0</div></div>
-          <div class="kpi"><div class="kpi-label">Cash Total</div><div class="kpi-val" id="kpiCash">₹0</div></div>
-          <div class="kpi"><div class="kpi-label">Online Total</div><div class="kpi-val" id="kpiOnline">₹0</div></div>
-          <div class="kpi"><div class="kpi-label">Balance Due (Day)</div><div class="kpi-val" id="kpiDue">₹0</div></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>Employee Sales Performance (Selected Day)</span>
+          <div class="kpi">
+            <label>Total Amount (Opening Fund)</label>
+            <div class="val" id="kpiTotal">&#8377;1,00,000</div>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Staff</th><th>Bills Count</th><th>Gross Sales</th><th>Refunds</th><th>Net Sales</th><th>Balance Due</th></tr></thead>
-              <tbody id="perfBody"></tbody>
-            </table>
+          <div class="kpi spent">
+            <label>Total Spent Amount</label>
+            <div class="val" id="kpiSpent" style="color:var(--danger);">&#8377;0</div>
+          </div>
+          <div class="kpi bal">
+            <label>Available Balance</label>
+            <div class="val" id="kpiBalance" style="color:var(--success);">&#8377;1,00,000</div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-title">
-            <span>Bills & Invoices (Selected Day)</span>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-outline btn-sm" onclick="switchTab('rx')">+ New Rx</button>
-              <button class="btn btn-primary btn-sm" onclick="switchTab('billing')">+ New Bill</button>
-              <button class="btn btn-danger btn-sm hidden" id="btnBulkDeleteBills" onclick="bulkDeleteBills()">Delete Selected Bills</button>
-              <button class="btn btn-danger btn-sm" id="btnClearAllBills" onclick="clearAllBillingDetails()">Clear All Billing</button>
+        <form onsubmit="saveExpense(event)" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:20px;">
+          <input type="hidden" id="editId" value="" />
+          <div class="form-grid">
+            <div class="field">
+              <label>Date</label>
+              <input type="date" id="expDate" required />
             </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th class="admin-bulk-col hidden"><input type="checkbox" id="selAllBills" onchange="toggleSelectAllBills(this)" /></th><th>Bill No</th><th>Customer</th><th>Billed By</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody id="recentBillsBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- ADMIN-ONLY ANALYTICS SECTION -->
-        <div class="card hidden" id="adminAnalyticsCard">
-          <div class="card-title">
-            <span>Admin Analytics — Sales & Revenue</span>
-            <div style="display:flex; gap:6px;">
-              <button type="button" id="anTabDaily" class="btn btn-primary btn-sm" onclick="setAnalyticsPeriod('daily')">Daily</button>
-              <button type="button" id="anTabWeekly" class="btn btn-outline btn-sm" onclick="setAnalyticsPeriod('weekly')">Weekly</button>
-              <button type="button" id="anTabMonthly" class="btn btn-outline btn-sm" onclick="setAnalyticsPeriod('monthly')">Monthly</button>
+            <div class="field">
+              <label>Particulars (Description)</label>
+              <input type="text" id="expParticulars" placeholder="e.g., Shop Maintenance" required />
             </div>
-          </div>
-          <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
-            <div class="kpi"><div class="kpi-label" id="anSalesLabel">Total Number of Sales (Daily)</div><div class="kpi-val" id="anSalesCount">0</div></div>
-            <div class="kpi"><div class="kpi-label" id="anRevLabel">Total Business Revenue (Daily)</div><div class="kpi-val" id="anRevenue">₹0</div></div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Period</th><th>Number of Sales</th><th>Cash Total</th><th>Online Total</th><th>Total Revenue</th></tr></thead>
-              <tbody id="adminAnalyticsBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ATTENDANCE (LOGIN, LOGOUT, LEAVE & MONTHLY SUMMARY JAN 1 TO MONTH END) -->
-      <section id="view-attendance" class="hidden">
-        <div class="card">
-          <div class="card-title"><span>Shift Login, Logout & Leave Tracking (GPS & Video)</span></div>
-          <div id="attMsg" class="alert alert-success hidden"></div>
-
-          <div class="meta-box" id="liveShiftMeta">
-            <div><strong>Live Date & Time:</strong> <span id="liveClock">--</span></div>
-            <div><strong>GPS Location:</strong> <span id="gpsStatus">Not captured yet</span></div>
-            <div><strong>Video Clip Status:</strong> <span id="videoClipStatus">No clip recorded yet</span></div>
-          </div>
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-            <button class="btn btn-outline btn-sm" onclick="getGpsLocation()">📍 Capture GPS Location</button>
-            <button class="btn btn-outline btn-sm" onclick="startCamera()">🎥 Open Front Camera</button>
-            <button class="btn btn-gold btn-sm" id="btnRecordClip" onclick="recordShiftVideoClip()">⏺ Record 3s Selfie Video</button>
-            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-              ⬆ Upload Login Video
-              <input type="file" id="attVideoUpload" accept="video/*" class="hidden" onchange="handleVideoUpload(event)" />
-            </label>
-            <button class="btn btn-outline btn-sm" onclick="stopCamera()">Stop Camera</button>
-          </div>
-
-          <div class="row-2" style="align-items:start;">
-            <div>
-              <div style="font-size:12px; font-weight:700; color:var(--navy);">Live Camera Preview</div>
-              <video id="cameraVideo" class="video-preview hidden" autoplay playsinline muted></video>
+            <div class="field">
+              <label>Spent Amount (&#8377;)</label>
+              <input type="number" id="expAmount" min="1" step="0.01" placeholder="e.g., 2000" required />
             </div>
-            <div>
-              <div style="font-size:12px; font-weight:700; color:var(--navy);">Recorded / Uploaded Video Playback</div>
-              <video id="recordedPlayback" class="video-preview hidden" controls playsinline></video>
-            </div>
-          </div>
-
-          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
-            <button id="btnShiftLogin" class="btn btn-primary" onclick="submitShiftEvent('Login (Punch In)')">✅ Login (1/Day)</button>
-            <button id="btnShiftLogout" class="btn btn-danger" onclick="submitShiftEvent('Logout (Punch Out)')">🚪 Logout (1/Day)</button>
-            <select id="leaveTypeSelect" class="form-control" style="width:auto; padding:8px 10px; font-size:13px;">
-              <option value="Leave">Leave</option>
-              <option value="Loss of Pay (LOP)">Loss of Pay (LOP)</option>
-            </select>
-            <input id="leaveReasonInput" class="form-control" style="width:auto; min-width:160px; padding:8px 10px; font-size:13px;" placeholder="Leave reason (optional)" />
-            <button id="btnMarkLeave" class="btn btn-gold" onclick="markEmployeeLeave()">🗓 Mark Leave</button>
-          </div>
-          <div id="empPunchLimitNote" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>Monthly Attendance & Leave Summary (From 1st Jan)</span>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <select id="attMonthFilter" class="form-control" style="padding:5px 8px; font-size:12px; width:auto;" onchange="renderAll()">
-                <option value="all">Full Year (Jan 1 - Dec 31)</option>
-                <option value="01">January</option>
-                <option value="02">February</option>
-                <option value="03">March</option>
-                <option value="04">April</option>
-                <option value="05">May</option>
-                <option value="06">June</option>
-                <option value="07">July</option>
-                <option value="08">August</option>
-                <option value="09">September</option>
-                <option value="10">October</option>
-                <option value="11">November</option>
-                <option value="12">December</option>
-              </select>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Employee Name</th><th>Days Present</th><th>Leaves Taken</th><th>Period</th></tr></thead>
-              <tbody id="attSummaryBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card hidden" id="adminLeaveDetailsCard">
-          <div class="card-title"><span>Admin Leave Tracking — Exact Dates & Reasons</span></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Employee Name</th><th>Leave Date</th><th>Leave Type</th><th>Reason</th><th>Action</th></tr></thead>
-              <tbody id="adminLeaveDetailsBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><span>Login, Logout & Leave Logs (Admin Can Play Video & Delete)</span></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Staff</th><th>Event</th><th>Date & Time</th><th>GPS / Reason</th><th>Video</th><th>Action</th></tr></thead>
-              <tbody id="attBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- PRESCRIPTIONS (Rx - ADMIN FULL RIGHTS + DELETE WITH REASON) -->
-      <section id="view-rx" class="hidden">
-        <div class="card">
-          <div class="card-title"><span id="rxFormTitle">Add Eye Prescription (Rx)</span></div>
-          <div id="rxMsg" class="alert alert-success hidden"></div>
-          <input type="hidden" id="rxEditId" />
-          <div class="row-2">
-            <div class="form-group"><label>Customer Name</label><input id="rxName" class="form-control" placeholder="Full Name" /></div>
-            <div class="form-group"><label>Mobile Number</label><input id="rxPhone" class="form-control" type="tel" placeholder="10-digit mobile" /></div>
-          </div>
-          <div class="form-group"><label>Address</label><input id="rxAddress" class="form-control" placeholder="Customer Address" /></div>
-
-          <p style="font-size:12px; font-weight:700; color:var(--navy); margin:8px 0 6px;">Right Eye (O.D.)</p>
-          <div class="row-3">
-            <div class="form-group"><label>SPH</label><input id="odSph" class="form-control" placeholder="-1.50" /></div>
-            <div class="form-group"><label>CYL</label><input id="odCyl" class="form-control" placeholder="-0.50" /></div>
-            <div class="form-group"><label>AXIS</label><input id="odAxis" class="form-control" placeholder="90°" /></div>
-          </div>
-          <div class="row-2">
-            <div class="form-group"><label>ADD</label><input id="odAdd" class="form-control" placeholder="+2.00" /></div>
-            <div class="form-group"><label>P.D. (mm)</label><input id="odPd" class="form-control" placeholder="32.0" /></div>
-          </div>
-
-          <p style="font-size:12px; font-weight:700; color:var(--navy); margin:8px 0 6px;">Left Eye (O.S.)</p>
-          <div class="row-3">
-            <div class="form-group"><label>SPH</label><input id="osSph" class="form-control" placeholder="-1.25" /></div>
-            <div class="form-group"><label>CYL</label><input id="osCyl" class="form-control" placeholder="-0.75" /></div>
-            <div class="form-group"><label>AXIS</label><input id="osAxis" class="form-control" placeholder="85°" /></div>
-          </div>
-          <div class="row-2">
-            <div class="form-group"><label>ADD</label><input id="osAdd" class="form-control" placeholder="+2.00" /></div>
-            <div class="form-group"><label>P.D. (mm)</label><input id="osPd" class="form-control" placeholder="31.5" /></div>
-          </div>
-
-          <div class="row-2">
-            <div class="form-group"><label>Lens Type</label><input id="rxLens" class="form-control" placeholder="Progressive Blue Cut" /></div>
-            <div class="form-group"><label>Frame Details</label><input id="rxFrame" class="form-control" placeholder="Frame Brand / Model" /></div>
-          </div>
-          <div class="form-group"><label>Doctor / Optometrist</label><input id="rxDoctor" class="form-control" value="Dr. G.N. Patil" /></div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary btn-block" onclick="saveRx()">Save Prescription</button>
-            <button class="btn btn-outline" onclick="resetRxForm()">Clear</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><span>Saved Prescriptions Directory</span><button class="btn btn-danger btn-sm hidden" id="btnBulkDeleteRx" onclick="bulkDeleteRx()">Delete Selected Rx</button></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th class="admin-bulk-col hidden"><input type="checkbox" id="selAllRx" onchange="toggleSelectAllRx(this)" /></th><th>Customer</th><th>Phone</th><th>OD (R)</th><th>OS (L)</th><th>Lens</th><th>Action</th></tr></thead>
-              <tbody id="rxBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- BILLING (FRAME & LENS TABS + OPTIONAL PHONEPE QR + 2 TRACKING TABS) -->
-      <section id="view-billing" class="hidden">
-        <div class="card">
-          <div class="card-title">
-            <span id="billFormTitle">Create GST Bill — Frame & Lens Separate</span>
-            <button type="button" class="btn btn-gold btn-sm" onclick="openQrModal()">📱 Show PhonePe QR (Optional)</button>
-          </div>
-          <div id="billMsg" class="alert alert-success hidden"></div>
-          <div id="billErr" class="alert alert-error hidden"></div>
-          <input type="hidden" id="bEditBillNo" />
-          <input type="hidden" id="bLinkedRxId" />
-
-          <div class="row-2">
-            <div class="form-group"><label>Customer Name</label><input id="bName" class="form-control" placeholder="Customer Name" /></div>
-            <div class="form-group"><label>Contact Number (Customer No.)</label><input id="bPhone" class="form-control" type="tel" maxlength="10" placeholder="10-digit mobile" oninput="onBillingPhoneLookup()" /></div>
-          </div>
-          <div id="custHistoryPanel" class="meta-box hidden" style="border-left:4px solid var(--gold); background:#FFFCF5;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="color:var(--navy);">Customer History Found</strong>
-              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('custHistoryPanel').classList.add('hidden')">Hide</button>
-            </div>
-            <div id="custHistorySummary" style="margin-bottom:8px;"></div>
-            <div id="custHistoryBills" style="margin-bottom:8px;"></div>
-            <div id="custHistoryRx"></div>
-          </div>
-
-          <div class="row-3">
-            <div class="form-group"><label>Address</label><input id="bAddress" class="form-control" placeholder="Customer Address" /></div>
-            <div class="form-group"><label>Order Date (Billing Date) *</label><input id="bOrderDate" class="form-control" type="date" /></div>
-            <div class="form-group"><label>Expected Delivery Date (Due Date) *</label><input id="bDueDate" class="form-control" type="date" /></div>
-          </div>
-
-          <div id="bRxLinkBadge" class="meta-box hidden" style="margin-bottom:8px; padding:6px 10px;"></div>
-
-          <div class="role-tabs" style="margin-top:8px;">
-            <button type="button" id="tabFrameOpt" class="role-tab active" onclick="setBillingItemTab('frame')">1. Frame & Charges</button>
-            <button type="button" id="tabLensOpt" class="role-tab" onclick="setBillingItemTab('lens')">2. Lens & Charges</button>
-          </div>
-
-          <div id="billingFrameTab" class="meta-box">
-            <div class="row-2">
-              <div class="form-group"><label>Frame Brand / Model</label><input id="bFrameName" class="form-control" placeholder="e.g. Titan Rimless Frame" oninput="calcBillTotals()" /></div>
-              <div class="form-group"><label>Frame Charges (₹)</label><input id="bFrameCharge" class="form-control" type="number" value="1500" oninput="calcBillTotals()" /></div>
-            </div>
-          </div>
-
-          <div id="billingLensTab" class="meta-box hidden">
-            <div class="row-2">
-              <div class="form-group"><label>Lens Type / Coating</label><input id="bLensName" class="form-control" placeholder="e.g. Progressive Blue Cut" oninput="calcBillTotals()" /></div>
-              <div class="form-group"><label>Lens Charges (₹)</label><input id="bLensCharge" class="form-control" type="number" value="1000" oninput="calcBillTotals()" /></div>
-            </div>
-          </div>
-
-          <div class="row-3">
-            <div class="form-group"><label>Discount (₹)</label><input id="bDisc" class="form-control" type="number" value="0" oninput="calcBillTotals()" /></div>
-            <div class="form-group"><label>GST (%)</label><input id="bGst" class="form-control" type="number" value="12" oninput="calcBillTotals()" /></div>
-            <div class="form-group"><label>Total Amount (₹)</label><input id="bTotalCalc" class="form-control" type="text" readonly value="₹2,800" /></div>
-          </div>
-
-          <div class="row-2">
-            <div class="form-group"><label>Advance Amount Paid (₹)</label><input id="bAdvance" class="form-control" type="number" value="1000" oninput="calcBillTotals()" /></div>
-            <div class="form-group"><label>Remaining Balance Paid (₹)</label><input id="bRemPaid" class="form-control" type="number" value="0" oninput="calcBillTotals()" /></div>
-          </div>
-          <div class="row-2">
-            <div class="form-group"><label>Balance Amount (₹)</label><input id="bRemCalc" class="form-control" type="text" readonly value="₹1,800" /></div>
-            <div class="form-group">
+            <div class="field">
               <label>Payment Mode</label>
-              <select id="bMode" class="form-control">
-                <option>PhonePe QR (App)</option>
-                <option>PhonePe QR (Wall / Skipped)</option>
-                <option>UPI / GPay</option>
-                <option>Cash</option>
-                <option>Card</option>
+              <select id="expMode" required>
+                <option value="Cash">Cash</option>
+                <option value="Online">Online</option>
               </select>
             </div>
-          </div>
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="btnGenerateBill" class="btn btn-primary" style="flex:1;" onclick="createBill()">Generate & Save Bill</button>
-            <button class="btn btn-outline" onclick="openQrModal()">Skip / Show QR</button>
-            <button class="btn btn-outline" onclick="resetBillForm()">Clear</button>
-          </div>
-        </div>
-
-        <!-- BILLING TRACKING TABS (INITIAL AMOUNT PAID & BALANCE AMOUNT) -->
-        <div class="card">
-          <div class="card-title">
-            <span>Saved Bills — Payment Tracking</span>
-          </div>
-          <div class="role-tabs">
-            <button type="button" id="tabBillInitial" class="role-tab active" onclick="setBillingTrackTab('initial')">Initial Amount Paid</button>
-            <button type="button" id="tabBillBalance" class="role-tab" onclick="setBillingTrackTab('balance')">Balance Amount Pending</button>
-          </div>
-
-          <div id="billingInitialPane" class="table-wrap">
-            <table>
-              <thead><tr><th>Bill No</th><th>Customer</th><th>Initial Paid</th><th>Total</th><th>Mode</th><th>Actions</th></tr></thead>
-              <tbody id="billInitialBody"></tbody>
-            </table>
-          </div>
-
-          <div id="billingBalancePane" class="table-wrap hidden">
-            <table>
-              <thead><tr><th>Bill No</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance Due</th><th>Actions</th></tr></thead>
-              <tbody id="billBalanceBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card" id="customerRecordsCard">
-          <div class="card-title"><span>Customer Records & Deleted History (Admin Only)</span></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Customer</th><th>Phone</th><th>Address</th><th>Bills</th></tr></thead>
-              <tbody id="customerBody"></tbody>
-            </table>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- STAFF CONTROL (OWNERS ONLY) -->
-      <section id="view-staff" class="hidden">
-        <div class="card">
-          <div class="card-title"><span>Add New Employee (Admin Only)</span></div>
-          <div id="staffMsg" class="alert alert-success hidden"></div>
-          <div class="row-3">
-            <div class="form-group"><label>Employee Name</label><input id="empName" class="form-control" placeholder="Name" /></div>
-            <div class="form-group"><label>Mobile Number</label><input id="empPhone" class="form-control" type="tel" placeholder="10-digit" /></div>
-            <div class="form-group"><label>Password / PIN</label><input id="empPass" class="form-control" placeholder="e.g. 4321" /></div>
-          </div>
-          <button class="btn btn-primary" onclick="addEmployee()">+ Add Employee</button>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>Users & Staff Directory</span>
-            <button class="btn btn-outline btn-sm" onclick="toggleStaffPasswords()" id="togglePwDirBtn">Show Passwords</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Name</th><th>Mobile</th><th>Role</th><th>Password</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody id="staffBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- APP ACTIVITY LOG (ADMIN ONLY - CENTRALISED) -->
-      <section id="view-activity" class="hidden">
-        <div class="card">
-          <div class="card-title">
-            <span>APP ACTIVITY LOG — Centralised Audit &amp; Employee Tracking</span>
-            <span style="font-size:11px; color:var(--muted);">Admin Only • Tamper-Resistant</span>
-          </div>
-          <div class="row-3" style="margin-bottom:10px;">
-            <div class="form-group"><label>Search (Customer / Ref / Action)</label><input id="actSearch" class="form-control" placeholder="Search logs..." oninput="renderActivityLog()" /></div>
-            <div class="form-group"><label>Filter by Date</label><input id="actDate" class="form-control" type="date" onchange="renderActivityLog()" /></div>
-            <div class="form-group"><label>Filter by Action Type</label>
-              <select id="actType" class="form-control" onchange="renderActivityLog()">
-                <option value="">All Actions</option>
-                <option value="Create">Create</option>
-                <option value="Edit">Edit</option>
-                <option value="Update">Update</option>
-                <option value="Delete">Delete</option>
-                <option value="Login">Login</option>
-                <option value="Logout">Logout</option>
-              </select>
+            <div class="field" style="display:flex; gap:6px;">
+              <button type="submit" class="btn-primary" id="submitExpBtn" style="flex:1;">Add Expense</button>
+              <button type="button" class="btn-outline hidden" id="cancelEditBtn" onclick="cancelEdit()">Cancel</button>
             </div>
           </div>
-          <div class="row-2" style="margin-bottom:10px;">
-            <div class="form-group"><label>Filter by Employee / Tech Username</label>
-              <select id="actUser" class="form-control" onchange="renderActivityLog()">
-                <option value="">All Employees / Users</option>
-              </select>
-            </div>
-            <div class="form-group" style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="clearActivityFilters()">Reset Filters</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date &amp; Time</th>
-                  <th>Employee / Tech</th>
-                  <th>Module</th>
-                  <th>Action Type</th>
-                  <th>Activity / Ref</th>
-                  <th>Prev → Updated</th>
-                </tr>
-              </thead>
-              <tbody id="activityLogBody"></tbody>
-            </table>
-          </div>
+        </form>
+
+        <div class="report-tabs">
+          <button class="btn-primary" id="rep-total" onclick="setReportView('total')">Total Expenses</button>
+          <button class="btn-outline" id="rep-daily" onclick="setReportView('daily')">Daily Expenses</button>
+          <button class="btn-outline" id="rep-weekly" onclick="setReportView('weekly')">Weekly Expenses</button>
+          <button class="btn-outline" id="rep-monthly" onclick="setReportView('monthly')">Monthly Expenses</button>
         </div>
-      </section>
-    </main>
 
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊</span>Dashboard</button>
-      <button class="nav-btn" data-tab="attendance" onclick="switchTab('attendance')"><span>📍</span>Attendance</button>
-      <button class="nav-btn" data-tab="rx" onclick="switchTab('rx')"><span>👓</span>Prescriptions</button>
-      <button class="nav-btn" data-tab="billing" onclick="switchTab('billing')"><span>🧾</span>Billing</button>
-      <button class="nav-btn hidden" id="navActivity" data-tab="activity" onclick="switchTab('activity')"><span>📋</span>Activity Log</button>
-      <button class="nav-btn hidden" id="navStaff" data-tab="staff" onclick="switchTab('staff')"><span>👥</span>Staff</button>
-    </nav>
-  </div>
-
-  <!-- EDIT EMPLOYEE MODAL -->
-  <div id="editEmpModal" class="modal-bg hidden">
-    <div class="modal-card modal-card-sm">
-      <div class="card-title">
-        <span>Edit Employee Details</span>
-        <button class="btn btn-outline btn-sm" onclick="closeEditEmp()">Close</button>
-      </div>
-      <input type="hidden" id="editEmpId" />
-      <div class="form-group"><label>Employee Name</label><input id="editEmpName" class="form-control" /></div>
-      <div class="form-group"><label>Mobile Number (Login ID)</label><input id="editEmpPhone" class="form-control" type="tel" /></div>
-      <div class="form-group"><label>Password / PIN</label><input id="editEmpPass" class="form-control" /></div>
-      <div class="form-group">
-        <label>Account Status</label>
-        <select id="editEmpActive" class="form-control">
-          <option value="true">Active (Can Login)</option>
-          <option value="false">Inactive (Blocked)</option>
-        </select>
-      </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
-        <button class="btn btn-outline" onclick="closeEditEmp()">Cancel</button>
-        <button class="btn btn-primary" onclick="saveEditEmp()">Save Changes</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- VIDEO CLIP PREVIEW MODAL -->
-  <div id="clipModal" class="modal-bg hidden">
-    <div class="modal-card modal-card-sm">
-      <div class="card-title">
-        <span id="clipModalTitle">Attendance Video Clip</span>
-        <button class="btn btn-outline btn-sm" onclick="closeClipModal()">Close</button>
-      </div>
-      <div id="clipModalMeta" class="meta-box"></div>
-      <video id="modalClipVideo" class="video-preview" style="max-width:100%;" controls autoplay playsinline></video>
-    </div>
-  </div>
-
-  <!-- MOBILE OTP RESET PASSWORD MODAL -->
-  <div id="otpModal" class="modal-bg hidden">
-    <div class="modal-card modal-card-sm">
-      <div class="card-title">
-        <span>Reset Password via Mobile OTP</span>
-        <button class="btn btn-outline btn-sm" onclick="closeOtpModal()">Close</button>
-      </div>
-      <div id="otpMsg" class="alert alert-success hidden"></div>
-      <div id="otpErr" class="alert alert-error hidden"></div>
-      <div class="form-group">
-        <label>Registered Mobile Number (Admin or Employee)</label>
-        <input id="otpPhone" class="form-control" type="tel" placeholder="Enter 10-digit mobile" />
-      </div>
-      <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="sendMobileOtp()">Send OTP</button>
-        <span id="otpHint" style="font-size:12px; color:var(--navy); align-self:center;"></span>
-      </div>
-      <div class="form-group">
-        <label>Enter 6-Digit OTP</label>
-        <input id="otpCode" class="form-control" type="tel" maxlength="6" placeholder="6-digit OTP" />
-      </div>
-      <div class="form-group">
-        <label>New Password / PIN</label>
-        <input id="otpNewPass" class="form-control" type="password" placeholder="Enter new password" />
-      </div>
-      <button type="button" class="btn btn-primary btn-block" onclick="verifyOtpAndReset()">Verify OTP & Reset Password</button>
-    </div>
-  </div>
-
-  <!-- REFUND ISSUE MODAL -->
-  <div id="refundModal" class="modal-bg hidden">
-    <div class="modal-card modal-card-sm">
-      <div class="card-title">
-        <span>Issue Refund</span>
-        <button class="btn btn-outline btn-sm" onclick="closeRefundModal()">Close</button>
-      </div>
-      <input type="hidden" id="refundBillNo" />
-      <div id="refundInfo" class="meta-box"></div>
-      <div class="form-group">
-        <label>Refund Amount (₹)</label>
-        <input id="refundAmount" class="form-control" type="number" min="1" />
-      </div>
-      <div class="form-group">
-        <label>Refund Reason</label>
-        <input id="refundReason" class="form-control" placeholder="e.g. Frame exchange / cancelled order" />
-      </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button class="btn btn-outline" onclick="closeRefundModal()">Cancel</button>
-        <button class="btn btn-gold" onclick="submitRefund()">Confirm Refund</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- INVOICE MODAL -->
-  <div id="invoiceModal" class="modal-bg hidden">
-    <div class="modal-card">
-      <div class="no-print" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px; background:var(--cream); padding:10px; border-radius:8px; border:1px solid var(--border);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <strong style="color:var(--navy);">Invoice &amp; Print Options</strong>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="editActiveBillFromInvoice()">Edit Bill</button>
-            <button class="btn btn-gold btn-sm" onclick="printSelectedDocs()">Print / Save PDF</button>
-            <button class="btn btn-primary btn-sm" onclick="shareWhatsApp()">Share WhatsApp</button>
-            <button class="btn btn-outline btn-sm" onclick="closeInvoice()">Close</button>
-          </div>
-        </div>
-        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-size:12px; color:var(--navy);">
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkPrintBill" checked onchange="syncPrintCheckboxes('bill')" /> Print Customer Bill</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkPrintRx" onchange="syncPrintCheckboxes('rx')" /> Print Eye Prescription</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkPrintBoth" onchange="syncPrintCheckboxes('both')" /> Print Both Bill &amp; Prescription</label>
-          <select id="printPaperMode" class="form-control" style="width:auto; padding:4px 8px; font-size:12px;">
-            <option value="a4">A4 Standard</option>
-            <option value="thermal">Thermal (80mm Compact)</option>
-          </select>
+        <div class="table-wrap">
+          <table class="fin-table" id="finTable">
+            <thead id="finHead"></thead>
+            <tbody id="finBody"></tbody>
+          </table>
         </div>
       </div>
-      <div id="invoiceContent" class="inv-box"></div>
-    </div>
-  </div>
-
-  <!-- PHONEPE QR MODAL (OPTIONAL) -->
-  <div id="qrModal" class="modal-bg hidden">
-    <div class="modal-card modal-card-sm" style="text-align:center;">
-      <div class="card-title">
-        <span>PhonePe Payment QR (Optional)</span>
-        <button class="btn btn-outline btn-sm" onclick="closeQrModal()">Close</button>
-      </div>
-      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-        Scan below to pay <strong>Vinu Visions — A Unit of Guram Optics</strong>, or skip if the customer pays using the wall QR code.
-      </div>
-      <img src="phonepe-qr.png" alt="PhonePe QR Code" style="width:100%; max-width:300px; border-radius:12px; border:2px solid var(--gold); margin:0 auto 12px; display:block;" />
-      <div style="display:flex; gap:8px; justify-content:center;">
-        <button class="btn btn-primary" onclick="selectQrMode('PhonePe QR (App)')">Customer Paid via App QR</button>
-        <button class="btn btn-outline" onclick="selectQrMode('PhonePe QR (Wall / Skipped)')">Skip (Wall QR)</button>
-      </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
-    const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycby1e9bRMZJJjhFTG8rfjuLiV9PobgxjcXY3XQF61hPA3luSUbXBK-RebucFjYRTv1xsIw/exec";
-    const BILL_BASE_START = 202612260010;
+    const STORAGE_KEY_EXP = 'guram_optics_expenses_v1';
+    const STORAGE_KEY_FUND = 'guram_optics_opening_fund_v1';
+    let currentRole = 'admin';
+    let reportView = 'total';
 
-    const DEFAULT_USERS = [
-      { id: "OWN-1", name: "Dr. G.N. Patil", phone: "9241008571", password: "0857112345", role: "owner", active: true },
-      { id: "OWN-2", name: "Suresh", phone: "9886030311", password: "3031112345", role: "owner", active: true },
-      { id: "EMP-1", name: "Dhanalakshmi", phone: "9611160251", password: "1234", role: "employee", active: true }
-    ];
+    // Default sample data matching user specification
+    function loadExpenses() {
+      const raw = localStorage.getItem(STORAGE_KEY_EXP);
+      if (raw) return JSON.parse(raw);
+      const sample = [
+        { id: 1, date: '2027-01-01', particulars: 'Shop Maintenance', amount: 2000, mode: 'Cash' },
+        { id: 2, date: '2027-01-02', particulars: 'Electricity Bill', amount: 1500, mode: 'Online' },
+        { id: 3, date: '2027-01-03', particulars: 'Staff Expenses', amount: 3000, mode: 'Cash' }
+      ];
+      localStorage.setItem(STORAGE_KEY_EXP, JSON.stringify(sample));
+      return sample;
+    }
 
-    let state = {
-      users: [], attendance: [], prescriptions: [], bills: [], auditLogs: [],
-      currentUser: null, loginRole: "owner", activeBill: null,
-      lastGps: "Not captured", videoStream: null,
-      recordedClipUrl: null, recordedClipDataUrl: null,
-      recordedClipLabel: "No clip recorded yet", showPasswords: false, analyticsPeriod: "daily"
-    };
+    function loadOpeningFund() {
+      const raw = localStorage.getItem(STORAGE_KEY_FUND);
+      return raw !== null ? parseFloat(raw) || 0 : 100000;
+    }
 
-    const clipStore = {};
-    let pendingOtp = { phone: "", code: "", expiresAt: 0 };
+    function fmtINR(n) {
+      return '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
 
+    function fmtDateDMY(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}-${m}-${y}`;
+    }
 
-    const TERMS_AND_CONDITIONS = [
-      "1. Goods once sold cannot be returned or refunded.",
-      "2. No exchange on spectacles, frames or lenses once delivered, except for eligible manufacturing defects under warranty.",
-      "3. Please check your spectacles and prescription at the time of delivery.",
-      "4. Warranty covers manufacturing defects only, subject to manufacturer policy.",
-      "5. Physical damage, scratches, breakage, accidental damage and mishandling are not covered.",
-      "6. Damage due to heat, chemicals or improper cleaning is not covered.",
-      "7. Normal wear and tear is not covered under warranty.",
-      "8. Repairs or replacements are subject to inspection and manufacturer approval.",
-      "9. Any service, inspection, repair, transportation or other charges imposed by the manufacturer will be payable by the customer, wherever applicable. Such charges will be communicated before proceeding.",
-      "10. Prescription changes or customer-requested alterations after order confirmation are chargeable.",
-      "11. Custom-made lenses and special orders cannot be cancelled once processing begins.",
-      "12. Original bill must be produced for warranty claims."
-    ];
-
-    function populateBillingRxDropdown(phoneFilter = "") {
-      const sel = document.getElementById("bRxSelect");
-      if (!sel) return;
-      const cleanPhone = String(phoneFilter || "").replace(/\D/g, "");
-      const currentVal = document.getElementById("bLinkedRxId")?.value || sel.value || "";
-      const list = cleanPhone.length === 10
-        ? state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") === cleanPhone)
-        : state.prescriptions;
-      const others = cleanPhone.length === 10
-        ? state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") !== cleanPhone)
-        : [];
-      let opts = '<option value="">-- Select Customer Prescription (Auto-linked if matched) --</option>';
-      if (list.length > 0) {
-        opts += list.map(r => `<option value="${r.id}">[Matched] ${r.customerName} (${r.phone || "-"}) — OD: ${r.odSph||"-"} / OS: ${r.osSph||"-"} — ${r.lensType||"Standard"}</option>`).join("");
+    function switchRole(role) {
+      currentRole = role;
+      const finTabBtn = document.getElementById('btn-tab-finance');
+      if (role === 'employee') {
+        finTabBtn.classList.add('hidden');
+        switchTab('billing');
+      } else {
+        finTabBtn.classList.remove('hidden');
       }
-      if (others.length > 0) {
-        opts += others.map(r => `<option value="${r.id}">${r.customerName} (${r.phone || "-"}) — OD: ${r.odSph||"-"} / OS: ${r.osSph||"-"}</option>`).join("");
-      }
-      sel.innerHTML = opts;
-      if (currentVal && sel.querySelector(`option[value="${currentVal}"]`)) {
-        sel.value = currentVal;
-      } else if (cleanPhone.length === 10 && list.length > 0) {
-        sel.value = list[0].id;
-        const hid = document.getElementById("bLinkedRxId");
-        if (hid) hid.value = list[0].id;
-      }
-    }
-
-    function onBillingPhoneLookup() {
-      const raw = document.getElementById("bPhone").value.trim();
-      const phone = raw.replace(/\D/g, "");
-      populateBillingRxDropdown(phone);
-      const panel = document.getElementById("custHistoryPanel");
-      if (!panel) return;
-      if (phone.length < 10) {
-        panel.classList.add("hidden");
-        return;
-      }
-      const prevBills = state.bills.filter(b => String(b.phone || "").replace(/\D/g, "") === phone);
-      const prevRx = state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") === phone);
-
-      if (prevBills.length === 0 && prevRx.length === 0) {
-        panel.classList.add("hidden");
-        return;
-      }
-
-      // Auto-fill customer details if blank
-      const latestBill = prevBills[0];
-      const latestRx = prevRx[0];
-      const nameEl = document.getElementById("bName");
-      const addrEl = document.getElementById("bAddress");
-      if (nameEl && !nameEl.value.trim()) {
-        nameEl.value = (latestBill && latestBill.customerName) || (latestRx && latestRx.customerName) || "";
-      }
-      if (addrEl && !addrEl.value.trim()) {
-        addrEl.value = (latestBill && latestBill.address) || (latestRx && latestRx.address) || "";
-      }
-
-      document.getElementById("custHistorySummary").innerHTML =
-        `<div><strong>Name:</strong> ${(latestBill?.customerName || latestRx?.customerName || "-")} | <strong>Phone:</strong> ${phone} | <strong>Address:</strong> ${(latestBill?.address || latestRx?.address || "-")}</div>`;
-
-      document.getElementById("custHistoryBills").innerHTML =
-        `<div style="font-size:11px; font-weight:700; color:var(--navy); margin-bottom:3px;">Previous Bills (${prevBills.length}):</div>` +
-        (prevBills.length > 0
-          ? prevBills.map(b => `<div style="font-size:12px; margin-bottom:2px;">• <a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;">Bill #${b.billNo}</a> — ${b.orderDate || b.dateKey || b.dateTime} — Total: ₹${b.grandTotal} (Bal: ₹${b.balanceDue || 0})</div>`).join("")
-          : `<div style="font-size:12px; color:var(--muted);">No previous bills.</div>`);
-
-      document.getElementById("custHistoryRx").innerHTML =
-        `<div style="font-size:11px; font-weight:700; color:var(--navy); margin-bottom:3px;">Prescriptions (${prevRx.length}):</div>` +
-        (prevRx.length > 0
-          ? prevRx.map(r => `<div style="font-size:12px; margin-bottom:2px;">• <strong>OD:</strong> ${r.odSph||"-"} / ${r.odCyl||"-"} (${r.odAxis||"-"}) | <strong>OS:</strong> ${r.osSph||"-"} / ${r.osCyl||"-"} (${r.osAxis||"-"}) — ${r.lensType||"Standard"}</div>`).join("")
-          : `<div style="font-size:12px; color:var(--muted);">No prescriptions found.</div>`);
-
-      panel.classList.remove("hidden");
-    }
-
-    function editActiveBillFromInvoice() {
-      if (!state.activeBill) return;
-      const billNo = state.activeBill.billNo;
-      closeInvoice();
-      editBill(billNo);
-    }
-
-    function isAdmin() {
-      return state.currentUser && state.currentUser.role === "owner";
-    }
-
-    function startClock() {
-      const tick = () => {
-        const el = document.getElementById("liveClock");
-        if (el) el.textContent = new Date().toLocaleString("en-IN");
-      };
-      tick();
-      setInterval(tick, 1000);
-    }
-
-    function loadLocal() {
-      try {
-        state.users = JSON.parse(localStorage.getItem("guram_users_v9")) || DEFAULT_USERS;
-        state.attendance = JSON.parse(localStorage.getItem("guram_attendance_v9")) || [];
-        state.prescriptions = JSON.parse(localStorage.getItem("guram_rx_v9")) || [];
-        state.bills = JSON.parse(localStorage.getItem("guram_bills_v9")) || [];
-        state.auditLogs = JSON.parse(localStorage.getItem("guram_audit_v9")) || [];
-      } catch (e) {
-        state.users = [...DEFAULT_USERS];
-        state.bills = [];
-        state.auditLogs = [];
-      }
-      DEFAULT_USERS.slice(0, 2).forEach(owner => {
-        const idx = state.users.findIndex(u => u.id === owner.id);
-        if (idx >= 0) state.users[idx] = { ...owner };
-        else state.users.unshift({ ...owner });
-      });
-      saveLocal();
-    }
-
-    function saveLocal() {
-      try {
-        localStorage.setItem("guram_users_v9", JSON.stringify(state.users));
-        localStorage.setItem("guram_attendance_v9", JSON.stringify(state.attendance));
-        localStorage.setItem("guram_rx_v9", JSON.stringify(state.prescriptions));
-        localStorage.setItem("guram_bills_v9", JSON.stringify(state.bills));
-        localStorage.setItem("guram_audit_v9", JSON.stringify(state.auditLogs));
-      } catch (e) {}
-    }
-
-    function logAudit(type, refName, reason) {
-      const entry = {
-        type,
-        refName,
-        reason: reason || "No reason provided",
-        deletedBy: state.currentUser ? state.currentUser.name : "Admin",
-        dateTime: new Date().toLocaleString("en-IN")
-      };
-      state.auditLogs.unshift(entry);
-      saveLocal();
-      pushToCloud("AuditLogs", entry);
-    }
-
-    async function syncFromCloud(showAlert = false) {
-      const badge = document.getElementById("syncBadge");
-      badge.textContent = "Syncing...";
-      try {
-        const res = await fetch(CLOUD_SYNC_URL);
-        const data = await res.json();
-        if (data && Array.isArray(data.users) && data.users.length > 0) {
-          state.users = data.users.map(u => ({
-            ...u,
-            phone: String(u.phone).trim(),
-            password: String(u.password).trim(),
-            active: String(u.active).toLowerCase() !== "false"
-          }));
-        }
-        if (data && Array.isArray(data.attendance)) state.attendance = data.attendance;
-        if (data && Array.isArray(data.prescriptions)) state.prescriptions = data.prescriptions;
-        if (data && Array.isArray(data.bills)) state.bills = data.bills;
-        saveLocal();
-        renderAll();
-        badge.textContent = "☁ Cloud Synced";
-        if (showAlert) alert("Synced successfully with Google Sheets!");
-      } catch (err) {
-        badge.textContent = "Offline (Local)";
-      }
-    }
-
-    async function pushToCloud(sheetName, row, action = "append") {
-      try {
-        await fetch(CLOUD_SYNC_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action, sheetName, row })
-        });
-        document.getElementById("syncBadge").textContent = "☁ Saved";
-      } catch (e) {
-        document.getElementById("syncBadge").textContent = "Saved Locally";
-      }
-    }
-
-    function setLoginRole(role) {
-      state.loginRole = role;
-      document.getElementById("tabOwnerLogin").classList.toggle("active", role === "owner");
-      document.getElementById("tabEmpLogin").classList.toggle("active", role === "employee");
-      document.getElementById("loginError").classList.add("hidden");
-    }
-
-    function togglePw(id, btn) {
-      const el = document.getElementById(id);
-      if (el.type === "password") { el.type = "text"; btn.textContent = "Hide"; }
-      else { el.type = "password"; btn.textContent = "Show"; }
-    }
-
-    function handleLogin() {
-      const phone = document.getElementById("loginPhone").value.trim();
-      const pass = document.getElementById("loginPassword").value.trim();
-      const err = document.getElementById("loginError");
-      const user = state.users.find(u =>
-        String(u.phone).trim() === phone &&
-        String(u.password).trim() === pass &&
-        u.role === state.loginRole &&
-        u.active !== false
-      );
-      if (!user) {
-        err.textContent = "Invalid mobile number, password, role tab, or account deactivated.";
-        err.classList.remove("hidden");
-        return;
-      }
-      err.classList.add("hidden");
-      state.currentUser = user;
-      document.getElementById("authScreen").classList.add("hidden");
-      document.getElementById("appShell").classList.remove("hidden");
-      document.getElementById("userGreeting").textContent = user.role === "owner" ? "Administrative" : `${user.name} (Employee)`;
-      document.getElementById("navStaff").classList.toggle("hidden", user.role !== "owner");
-      const navAct = document.getElementById("navActivity"); if (navAct) navAct.classList.toggle("hidden", user.role !== "owner");
-      const bDelB = document.getElementById("btnBulkDeleteBills"); if (bDelB) bDelB.classList.toggle("hidden", user.role !== "owner");
-      const bDelR = document.getElementById("btnBulkDeleteRx"); if (bDelR) bDelR.classList.toggle("hidden", user.role !== "owner");
-      document.querySelectorAll(".admin-bulk-col").forEach(el => el.classList.toggle("hidden", user.role !== "owner"));
-      
-      document.getElementById("customerRecordsCard").classList.toggle("hidden", user.role !== "owner");
-      document.getElementById("btnClearAllBills").classList.toggle("hidden", user.role !== "owner");
-      const anCard = document.getElementById("adminAnalyticsCard"); if (anCard) anCard.classList.toggle("hidden", user.role !== "owner");
-      const lvCard = document.getElementById("adminLeaveDetailsCard"); if (lvCard) lvCard.classList.toggle("hidden", user.role !== "owner");
-      renderAll();
-      syncFromCloud(false);
-    }
-
-    function logout() {
-      stopCamera();
-      state.currentUser = null;
-      document.getElementById("appShell").classList.add("hidden");
-      document.getElementById("authScreen").classList.remove("hidden");
+      renderFinance();
     }
 
     function switchTab(tab) {
-
-      ["dashboard", "attendance", "rx", "billing", "activity", "staff"].forEach(t => {
-        const el = document.getElementById("view-" + t);
-        if (el) el.classList.toggle("hidden", t !== tab);
-      });
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
-      if (tab === "billing") calcBillTotals();
-      if (tab === "activity") renderActivityLog();
+      const isBill = tab === 'billing';
+      document.getElementById('tab-billing').classList.toggle('hidden', !isBill);
+      document.getElementById('tab-finance').classList.toggle('hidden', isBill);
+      document.getElementById('btn-tab-billing').classList.toggle('active', isBill);
+      document.getElementById('btn-tab-finance').classList.toggle('active', !isBill);
+      if (!isBill) renderFinance();
     }
 
-    /* QR MODAL */
-    function openQrModal() { document.getElementById("qrModal").classList.remove("hidden"); }
-    function closeQrModal() { document.getElementById("qrModal").classList.add("hidden"); }
-    function selectQrMode(mode) {
-      document.getElementById("bMode").value = mode;
-      closeQrModal();
-    }
-
-    /* OTP & PASSWORD RESET */
-    function openOtpModal() {
-      document.getElementById("otpPhone").value = document.getElementById("loginPhone").value.trim();
-      document.getElementById("otpCode").value = "";
-      document.getElementById("otpNewPass").value = "";
-      document.getElementById("otpHint").textContent = "";
-      document.getElementById("otpMsg").classList.add("hidden");
-      document.getElementById("otpErr").classList.add("hidden");
-      document.getElementById("otpModal").classList.remove("hidden");
-    }
-    function closeOtpModal() { document.getElementById("otpModal").classList.add("hidden"); }
-
-    function sendMobileOtp() {
-      const phone = document.getElementById("otpPhone").value.trim();
-      const err = document.getElementById("otpErr");
-      const user = state.users.find(u => String(u.phone).trim() === phone);
-      if (!user) { err.textContent = "Mobile number not registered."; err.classList.remove("hidden"); return; }
-      err.classList.add("hidden");
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      pendingOtp = { phone, code, expiresAt: Date.now() + 5 * 60 * 1000 };
-      document.getElementById("otpHint").textContent = `Demo OTP: ${code}`;
-      pushToCloud("OtpLogs", { phone, role: user.role, otpSentAt: new Date().toISOString() });
-    }
-
-    function verifyOtpAndReset() {
-      const phone = document.getElementById("otpPhone").value.trim();
-      const code = document.getElementById("otpCode").value.trim();
-      const newPass = document.getElementById("otpNewPass").value.trim();
-      const err = document.getElementById("otpErr");
-      const msg = document.getElementById("otpMsg");
-      if (!pendingOtp.code || pendingOtp.phone !== phone || Date.now() > pendingOtp.expiresAt) {
-        err.textContent = "Request a fresh OTP first."; err.classList.remove("hidden"); return;
-      }
-      if (code !== pendingOtp.code) { err.textContent = "Invalid OTP code."; err.classList.remove("hidden"); return; }
-      if (!newPass || newPass.length < 4) { err.textContent = "Enter at least 4 characters."; err.classList.remove("hidden"); return; }
-      const idx = state.users.findIndex(u => String(u.phone).trim() === phone);
-      if (idx === -1) return;
-      state.users[idx].password = newPass;
-      saveLocal();
-      pushToCloud("Users", state.users[idx]);
-      pendingOtp = { phone: "", code: "", expiresAt: 0 };
-      err.classList.add("hidden");
-      msg.textContent = "Password updated. Sign in now.";
-      msg.classList.remove("hidden");
-      document.getElementById("loginPhone").value = phone;
-      document.getElementById("loginPassword").value = newPass;
-    }
-
-    /* ATTENDANCE, LEAVE & VIDEO MONITORING */
-    function getGpsLocation() {
-      const out = document.getElementById("gpsStatus");
-      if (!navigator.geolocation) { out.textContent = "GPS not supported"; return; }
-      out.textContent = "Fetching GPS...";
-      navigator.geolocation.getCurrentPosition(pos => {
-        state.lastGps = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
-        out.textContent = state.lastGps;
-      }, () => { state.lastGps = "GPS permission denied"; out.textContent = state.lastGps; });
-    }
-
-    async function startCamera() {
-      const video = document.getElementById("cameraVideo");
-      try {
-        state.videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
-        video.srcObject = state.videoStream;
-        video.classList.remove("hidden");
-      } catch (e) {
-        try {
-          state.videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-          video.srcObject = state.videoStream;
-          video.classList.remove("hidden");
-        } catch (err) { alert("Camera permission blocked or unavailable."); }
-      }
-    }
-
-    function stopCamera() {
-      if (state.videoStream) { state.videoStream.getTracks().forEach(t => t.stop()); state.videoStream = null; }
-      const video = document.getElementById("cameraVideo");
-      if (video) video.classList.add("hidden");
-    }
-
-    function blobToDataUrl(blob) {
-      return new Promise(resolve => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    async function handleVideoUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      state.recordedClipUrl = url;
-      state.recordedClipDataUrl = file.size <= 3500000 ? await blobToDataUrl(file) : null;
-      state.recordedClipLabel = `Uploaded: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
-      document.getElementById("videoClipStatus").textContent = state.recordedClipLabel;
-      const pb = document.getElementById("recordedPlayback");
-      pb.src = url;
-      pb.classList.remove("hidden");
-    }
-
-    async function recordShiftVideoClip() {
-      if (!state.videoStream) await startCamera();
-      if (!state.videoStream || typeof MediaRecorder === "undefined") {
-        alert("Video recording not supported; use 'Upload Login Video'.");
-        return;
-      }
-      const statusEl = document.getElementById("videoClipStatus");
-      const btn = document.getElementById("btnRecordClip");
-      btn.disabled = true;
-      statusEl.textContent = "Recording 3s selfie clip...";
-      const chunks = [];
-      const recorder = new MediaRecorder(state.videoStream);
-      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = async () => {
-        const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
-        const url = URL.createObjectURL(blob);
-        state.recordedClipUrl = url;
-        state.recordedClipDataUrl = blob.size <= 3500000 ? await blobToDataUrl(blob) : null;
-        state.recordedClipLabel = `Clip recorded (${Math.max(1, Math.round(blob.size / 1024))} KB)`;
-        statusEl.textContent = state.recordedClipLabel;
-        const pb = document.getElementById("recordedPlayback");
-        pb.src = url;
-        pb.classList.remove("hidden");
-        btn.disabled = false;
-      };
-      recorder.start();
-      setTimeout(() => { if (recorder.state !== "inactive") recorder.stop(); }, 3000);
-    }
-
-    function getTodayDateKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-
-    function hasEmployeePunchedToday(phone, eventType) {
-      const today = getTodayDateKey();
-      const cleanPhone = String(phone || "").trim();
-      return state.attendance.some(a => {
-        if (String(a.phone || "").trim() !== cleanPhone) return false;
-        if (a.type !== eventType) return false;
-        if (a.dateKey) return a.dateKey === today;
-        if (a.createdAt) return String(a.createdAt).slice(0, 10) === today;
-        return false;
-      });
-    }
-
-    function updateAttendanceButtons() {
-      const loginBtn = document.getElementById("btnShiftLogin");
-      const logoutBtn = document.getElementById("btnShiftLogout");
-      const noteEl = document.getElementById("empPunchLimitNote");
-      if (!loginBtn || !logoutBtn || !state.currentUser) return;
-
-      if (isAdmin()) {
-        loginBtn.disabled = false;
-        logoutBtn.disabled = false;
-        if (noteEl) noteEl.textContent = "Admin has full access to Login, Logout, Reset, and Delete.";
-        return;
-      }
-
-      const loggedInToday = hasEmployeePunchedToday(state.currentUser.phone, "Login (Punch In)");
-      const loggedOutToday = hasEmployeePunchedToday(state.currentUser.phone, "Logout (Punch Out)");
-      loginBtn.disabled = loggedInToday;
-      logoutBtn.disabled = loggedOutToday;
-
-      if (noteEl) {
-        if (loggedInToday && loggedOutToday) {
-          noteEl.textContent = "Today's Login (1/1) and Logout (1/1) are completed. Contact Admin to reset if needed.";
-        } else if (loggedInToday) {
-          noteEl.textContent = "Today's Login (1/1) is already recorded. Logout (0/1) is still available.";
-        } else if (loggedOutToday) {
-          noteEl.textContent = "Today's Logout (1/1) is already recorded.";
-        } else {
-          noteEl.textContent = "Limit: 1 Login and 1 Logout per day.";
-        }
-      }
-    }
-
-    function markEmployeeLeave() {
-      const leaveTypeEl = document.getElementById("leaveTypeSelect");
-      const reasonEl = document.getElementById("leaveReasonInput");
-      const leaveType = leaveTypeEl ? leaveTypeEl.value : "Leave";
-      const reasonVal = reasonEl ? reasonEl.value.trim() : "";
-      const now = new Date();
-      const row = {
-        id: "LV-" + Date.now(),
-        userName: state.currentUser.name,
-        phone: state.currentUser.phone,
-        type: leaveType,
-        dateKey: getTodayDateKey(),
-        dateTime: now.toLocaleString("en-IN"),
-        location: reasonVal || "No reason provided",
-        videoStatus: "-",
-        videoDataUrl: "",
-        createdAt: now.toISOString()
-      };
-      state.attendance.unshift(row);
-      saveLocal();
-      pushToCloud("Attendance", row);
-      if (reasonEl) reasonEl.value = "";
-      renderAll();
-      const msg = document.getElementById("attMsg");
-      msg.textContent = `${leaveType} marked for ${row.userName} (${row.dateKey})`;
-      msg.classList.remove("hidden");
-    }
-
-    function adminDeleteAttendance(id) {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
-      const rec = state.attendance.find(a => a.id === id);
-      if (!rec) return;
-      const reason = prompt(`Reason for deleting ${rec.type} log of ${rec.userName}:`);
-      if (reason === null) return;
-      state.attendance = state.attendance.filter(a => a.id !== id);
-      saveLocal();
-      pushToCloud("Attendance", { id, deletedAt: new Date().toISOString() }, "delete");
-      logAudit("Attendance Deleted", `${rec.userName} - ${rec.type}`, reason);
-      renderAll();
-    }
-
-    function adminResetAttendance(phone, eventType, empName) {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
-      const today = getTodayDateKey();
-      const label = eventType === "Login (Punch In)" ? "Login" : "Logout";
-      if (!confirm(`Reset today's ${label} punch for ${empName || phone}? They will be able to punch ${label} again today.`)) return;
-      const cleanPhone = String(phone || "").trim();
-      state.attendance = state.attendance.filter(a => {
-        const samePhone = String(a.phone || "").trim() === cleanPhone;
-        const sameType = a.type === eventType;
-        const isToday = (a.dateKey && a.dateKey === today) || (a.createdAt && String(a.createdAt).slice(0, 10) === today);
-        return !(samePhone && sameType && isToday);
-      });
-      saveLocal();
-      pushToCloud("Attendance", { phone: cleanPhone, type: eventType, dateKey: today, resetAt: new Date().toISOString() }, "resetPunch");
-      renderAll();
-      alert(`Today's ${label} has been reset for ${empName || phone}.`);
-    }
-
-    function submitShiftEvent(eventType) {
-      if (!isAdmin() && hasEmployeePunchedToday(state.currentUser.phone, eventType)) {
-        const label = eventType === "Login (Punch In)" ? "Login" : "Logout";
-        alert(`You have already used your ${label} limit (1 per day). Ask Admin to reset it if a change is required.`);
-  
-      // Admin Leave Tracking Details
-      const lvBody = document.getElementById("adminLeaveDetailsBody");
-      if (lvBody) {
-        const leaves = state.attendance.filter(a => a.type === "Leave" || a.type === "Loss of Pay (LOP)");
-        lvBody.innerHTML = leaves.map(a => `
-          <tr>
-            <td><strong>${a.userName}</strong></td>
-            <td>${a.dateKey || a.dateTime}</td>
-            <td><span class="badge ${a.type.includes('LOP') ? 'badge-inactive' : 'badge-partial'}">${a.type}</span></td>
-            <td>${a.location || "-"}</td>
-            <td>${isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${a.id}')">Delete</button>` : "-"}</td>
-          </tr>
-        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No leave records found.</td></tr>`;
-      }
-
-      // Admin-Only Analytics
-      const anBody = document.getElementById("adminAnalyticsBody");
-      if (anBody && isAdmin()) {
-        const period = state.analyticsPeriod || "daily";
-        const pLabel = period === "daily" ? "Daily" : (period === "weekly" ? "Weekly" : "Monthly");
-        document.getElementById("anSalesLabel").textContent = `Total Number of Sales (${pLabel})`;
-        document.getElementById("anRevLabel").textContent = `Total Business Revenue (${pLabel})`;
-        const groupMap = {};
-        state.bills.forEach(b => {
-          const dk = getBillDateKey(b);
-          let key = dk;
-          if (period === "monthly") key = dk.slice(0, 7);
-          else if (period === "weekly") {
-            const dt = new Date(dk + "T00:00:00");
-            if (!isNaN(dt)) {
-              const day = dt.getDay();
-              const diff = dt.getDate() - day + (day === 0 ? -6 : 1);
-              const mon = new Date(dt.setDate(diff));
-              key = "Week of " + `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,"0")}-${String(mon.getDate()).padStart(2,"0")}`;
-            }
-          }
-          if (!groupMap[key]) groupMap[key] = { count: 0, cash: 0, online: 0, total: 0 };
-          const amt = Number(b.grandTotal || 0);
-          groupMap[key].count += 1;
-          groupMap[key].total += amt;
-          if (isOnlineMode(b.paymentMode)) groupMap[key].online += amt;
-          else groupMap[key].cash += amt;
-        });
-        const totalCount = state.bills.length;
-        const totalRev = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-        document.getElementById("anSalesCount").textContent = totalCount;
-        document.getElementById("anRevenue").textContent = "₹" + totalRev.toLocaleString("en-IN");
-        anBody.innerHTML = Object.entries(groupMap).sort((a,b) => b[0].localeCompare(a[0])).map(([k, v]) => `
-          <tr>
-            <td><strong>${k}</strong></td>
-            <td>${v.count}</td>
-            <td>₹${v.cash.toLocaleString("en-IN")}</td>
-            <td>₹${v.online.toLocaleString("en-IN")}</td>
-            <td><strong>₹${v.total.toLocaleString("en-IN")}</strong></td>
-          </tr>
-        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No Business</td></tr>`;
-      }
-
-      populateBillingRxDropdown(document.getElementById("bPhone")?.value || "");
-      updateAttendanceButtons();
-        return;
-      }
-      const now = new Date();
-      const id = "ATT-" + Date.now();
-      const playableSrc = state.recordedClipDataUrl || state.recordedClipUrl || null;
-      if (playableSrc) clipStore[id] = playableSrc;
-      const row = {
-        id,
-        userName: state.currentUser.name,
-        phone: state.currentUser.phone,
-        type: eventType,
-        dateKey: getTodayDateKey(),
-        dateTime: now.toLocaleString("en-IN"),
-        location: state.lastGps,
-        videoStatus: playableSrc ? "Clip Ready" : "No Video",
-        videoDataUrl: state.recordedClipDataUrl || "",
-        createdAt: now.toISOString()
-      };
-      state.attendance.unshift(row);
-      saveLocal();
-      const cloudRow = Object.assign({}, row, { videoDataUrl: row.videoDataUrl ? "[stored-locally]" : "" });
-      pushToCloud("Attendance", cloudRow);
-      renderAll();
-      const msg = document.getElementById("attMsg");
-      msg.textContent = `${eventType} saved at ${row.dateTime}`;
-      msg.classList.remove("hidden");
-    }
-
-    function viewAttendanceClip(id) {
-      const rec = state.attendance.find(a => a.id === id);
-      const src = clipStore[id] || (rec && rec.videoDataUrl) || null;
-      if (!src) {
-        alert("No playable video file attached to this log.");
-        return;
-      }
-      document.getElementById("clipModalTitle").textContent = `${rec ? rec.type : "Login"} Video — ${rec ? rec.userName : ""}`;
-      document.getElementById("clipModalMeta").innerHTML = `<strong>Timestamp:</strong> ${rec ? rec.dateTime : "-"}<br/><strong>GPS:</strong> ${rec ? rec.location : "-"}`;
-      const v = document.getElementById("modalClipVideo");
-      v.src = src;
-      v.load();
-      v.play().catch(() => {});
-      document.getElementById("clipModal").classList.remove("hidden");
-    }
-
-    function closeClipModal() {
-      const v = document.getElementById("modalClipVideo");
-      v.pause();
-      v.src = "";
-      document.getElementById("clipModal").classList.add("hidden");
-    }
-
-    /* PRESCRIPTIONS (ADMIN ONLY + EDIT + DELETE WITH REASON) */
-    function resetRxForm() {
-      document.getElementById("rxEditId").value = "";
-      document.getElementById("rxFormTitle").textContent = "Add Eye Prescription (Rx)";
-      ["rxName","rxPhone","rxAddress","odSph","odCyl","odAxis","odAdd","odPd","osSph","osCyl","osAxis","osAdd","osPd","rxLens","rxFrame"].forEach(id => {
-        document.getElementById(id).value = "";
-      });
-      document.getElementById("rxDoctor").value = "Dr. G.N. Patil";
-    }
-
-    function editRx(id) {
-      const r = state.prescriptions.find(x => x.id === id);
-      if (!r) return;
-      document.getElementById("rxEditId").value = r.id;
-      document.getElementById("rxFormTitle").textContent = "Edit Eye Prescription (Rx)";
-      document.getElementById("rxName").value = r.customerName || "";
-      document.getElementById("rxPhone").value = r.phone || "";
-      document.getElementById("rxAddress").value = r.address || "";
-      document.getElementById("odSph").value = r.odSph || "";
-      document.getElementById("odCyl").value = r.odCyl || "";
-      document.getElementById("odAxis").value = r.odAxis || "";
-      document.getElementById("odAdd").value = r.odAdd || "";
-      document.getElementById("odPd").value = r.odPd || "";
-      document.getElementById("osSph").value = r.osSph || "";
-      document.getElementById("osCyl").value = r.osCyl || "";
-      document.getElementById("osAxis").value = r.osAxis || "";
-      document.getElementById("osAdd").value = r.osAdd || "";
-      document.getElementById("osPd").value = r.osPd || "";
-      document.getElementById("rxLens").value = r.lensType || "";
-      document.getElementById("rxFrame").value = r.frameDetails || "";
-      document.getElementById("rxDoctor").value = r.doctor || "Dr. G.N. Patil";
-      switchTab("rx");
-    }
-
-    function deleteRx(id) {
-      const r = state.prescriptions.find(x => x.id === id);
-      if (!r) return;
-      const reason = prompt(`Reason for deleting prescription for ${r.customerName}:`);
-      if (reason === null) return;
-      state.prescriptions = state.prescriptions.filter(x => x.id !== id);
-      saveLocal();
-      pushToCloud("Prescriptions", { id, deletedAt: new Date().toISOString() }, "delete");
-      logAudit("Prescription Deleted", r.customerName, reason);
-      renderAll();
-    }
-
-    function saveRx() {
-      
-      const editId = document.getElementById("rxEditId").value;
-      const row = {
-        id: editId || ("RX-" + Date.now()),
-        customerName: document.getElementById("rxName").value.trim() || "Walk-in",
-        phone: document.getElementById("rxPhone").value.trim(),
-        address: document.getElementById("rxAddress").value.trim(),
-        odSph: document.getElementById("odSph").value.trim(),
-        odCyl: document.getElementById("odCyl").value.trim(),
-        odAxis: document.getElementById("odAxis").value.trim(),
-        odAdd: document.getElementById("odAdd").value.trim(),
-        odPd: document.getElementById("odPd").value.trim(),
-        osSph: document.getElementById("osSph").value.trim(),
-        osCyl: document.getElementById("osCyl").value.trim(),
-        osAxis: document.getElementById("osAxis").value.trim(),
-        osAdd: document.getElementById("osAdd").value.trim(),
-        osPd: document.getElementById("osPd").value.trim(),
-        lensType: document.getElementById("rxLens").value.trim() || "Standard",
-        frameDetails: document.getElementById("rxFrame").value.trim(),
-        doctor: document.getElementById("rxDoctor").value.trim() || "Dr. G.N. Patil",
-        createdAt: new Date().toISOString()
-      };
-      if (editId) {
-        const idx = state.prescriptions.findIndex(x => x.id === editId);
-        if (idx >= 0) state.prescriptions[idx] = row;
-      } else {
-        state.prescriptions.unshift(row);
-      }
-      saveLocal();
-      pushToCloud("Prescriptions", row);
-      resetRxForm();
-      renderAll();
-      const msg = document.getElementById("rxMsg");
-      msg.textContent = `Prescription saved for ${row.customerName}`;
-      msg.classList.remove("hidden");
-    }
-
-    /* BILLING (FRAME & LENS TABS, 2 TRACKING TABS, MANDATORY DELETE REASON) */
-    function setBillingItemTab(tab) {
-      document.getElementById("tabFrameOpt").classList.toggle("active", tab === "frame");
-      document.getElementById("tabLensOpt").classList.toggle("active", tab === "lens");
-      document.getElementById("billingFrameTab").classList.toggle("hidden", tab !== "frame");
-      document.getElementById("billingLensTab").classList.toggle("hidden", tab !== "lens");
-    }
-
-    function setBillingTrackTab(tab) {
-      document.getElementById("tabBillInitial").classList.toggle("active", tab === "initial");
-      document.getElementById("tabBillBalance").classList.toggle("active", tab === "balance");
-      document.getElementById("billingInitialPane").classList.toggle("hidden", tab !== "initial");
-      document.getElementById("billingBalancePane").classList.toggle("hidden", tab !== "balance");
-    }
-
-    function calcBillTotals() {
-      const frameCharge = Number(document.getElementById("bFrameCharge").value) || 0;
-      const lensCharge = Number(document.getElementById("bLensCharge").value) || 0;
-      const disc = Number(document.getElementById("bDisc").value) || 0;
-      const gstRate = Number(document.getElementById("bGst").value) || 0;
-      const advance = Number(document.getElementById("bAdvance").value) || 0;
-      const remPaid = Number(document.getElementById("bRemPaid")?.value) || 0;
-      const subtotal = frameCharge + lensCharge;
-      const taxable = Math.max(0, subtotal - disc);
-      const gst = Number((taxable * gstRate / 100).toFixed(2));
-      const grandTotal = Math.round(taxable + gst);
-      const totalPaid = advance + remPaid;
-      const rem = Math.max(0, grandTotal - totalPaid);
-      document.getElementById("bTotalCalc").value = "₹" + grandTotal.toLocaleString("en-IN");
-      document.getElementById("bRemCalc").value = rem === 0 ? "No Due / 0 Balance" : "₹" + rem.toLocaleString("en-IN");
-      return { frameCharge, lensCharge, subtotal, disc, gst, grandTotal, advance, remPaid, totalPaid, rem };
-    }
-
-    function nextBillNumber() {
-      const now = new Date();
-      const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
-      const baseNum = Number(`${ymd}0010`);
-      const maxExisting = state.bills.reduce((max, b) => {
-        const n = Number(String(b.billNo || "").replace(/\D/g, ""));
-        return Number.isFinite(n) && n >= baseNum ? Math.max(max, n) : max;
-      }, baseNum - 1);
-      return String(Math.max(BILL_BASE_START, maxExisting + 1));
-    }
-
-    function resetBillForm() {
-      document.getElementById("bEditBillNo").value = "";
-      const _lrx = document.getElementById("bLinkedRxId"); if (_lrx) _lrx.value = "";
-      const _chp = document.getElementById("custHistoryPanel"); if (_chp) _chp.classList.add("hidden");
-      document.getElementById("billFormTitle").textContent = "Create GST Bill — Frame & Lens Separate";
-      ["bName","bPhone","bAddress","bOrderDate","bDueDate","bFrameName","bLensName"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
-      const od = document.getElementById("bOrderDate"); if (od) od.value = getTodayDateKey();
-      const rp = document.getElementById("bRemPaid"); if (rp) rp.value = "0";
-      const gb = document.getElementById("btnGenerateBill"); if (gb) gb.disabled = false;
-      document.getElementById("bFrameCharge").value = "1500";
-      document.getElementById("bLensCharge").value = "1000";
-      document.getElementById("bDisc").value = "0";
-      document.getElementById("bGst").value = "12";
-      document.getElementById("bAdvance").value = "1000";
-      document.getElementById("billErr").classList.add("hidden");
-      const _od = document.getElementById('bOrderDate'); if (_od) _od.value = getTodayDateKey();
-    calcBillTotals();
-    }
-
-    function editBill(billNo) {
-      const b = state.bills.find(x => String(x.billNo) === String(billNo));
-      if (!b) return;
-      document.getElementById("bEditBillNo").value = b.billNo;
-      const _lrx = document.getElementById("bLinkedRxId"); if (_lrx) _lrx.value = b.rxId || "";
-      populateBillingRxDropdown(b.phone || "");
-      document.getElementById("billFormTitle").textContent = `Edit Bill #${b.billNo}`;
-      document.getElementById("bName").value = b.customerName || "";
-      document.getElementById("bPhone").value = b.phone || "";
-      document.getElementById("bAddress").value = b.address || "";
-      const od = document.getElementById("bOrderDate"); if (od) od.value = b.orderDate || b.dateKey || getTodayDateKey();
-      document.getElementById("bDueDate").value = b.dueDate || "";
-      const rp = document.getElementById("bRemPaid"); if (rp) rp.value = b.remPaid ?? 0;
-      document.getElementById("bFrameName").value = b.frameName || "";
-      document.getElementById("bFrameCharge").value = b.frameCharge ?? 0;
-      document.getElementById("bLensName").value = b.lensName || "";
-      document.getElementById("bLensCharge").value = b.lensCharge ?? 0;
-      document.getElementById("bDisc").value = b.discount ?? 0;
-      document.getElementById("bAdvance").value = b.advance ?? 0;
-      document.getElementById("bMode").value = b.paymentMode || "PhonePe QR (App)";
-      const _od = document.getElementById('bOrderDate'); if (_od) _od.value = getTodayDateKey();
-    calcBillTotals();
-      switchTab("billing");
-    }
-
-    function createBill() {
-      const t = calcBillTotals();
-      const editNo = document.getElementById("bEditBillNo").value;
-      const customerName = document.getElementById("bName").value.trim();
-      const phone = document.getElementById("bPhone").value.trim();
-      const orderDate = document.getElementById("bOrderDate")?.value || "";
-      const dueDate = document.getElementById("bDueDate")?.value || "";
-      const frameName = document.getElementById("bFrameName").value.trim() || "Frame";
-      const lensName = document.getElementById("bLensName").value.trim() || "Lens";
-      const errEl = document.getElementById("billErr");
-      errEl.classList.add("hidden");
-
-      const missing = [];
-      if (!customerName) missing.push("Name");
-      if (!phone) missing.push("Contact Number");
-      if (!orderDate) missing.push("Billing Date (Order Date)");
-      if (!dueDate) missing.push("Due Date (Expected Delivery Date)");
-      if (missing.length > 0) {
-        errEl.textContent = `Please fill mandatory fields: ${missing.join(", ")}.`;
-        errEl.classList.remove("hidden");
-        return;
-      }
-      if (!/^\d{10}$/.test(phone)) {
-        errEl.textContent = "Invalid Mobile Number: Please enter a valid 10-digit contact number.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      if (!editNo) {
-        const dup = state.bills.find(b =>
-          String(b.phone || "") === phone &&
-          String(b.orderDate || b.dateKey || "") === orderDate &&
-          String(b.frameName || "") === frameName &&
-          String(b.lensName || "") === lensName &&
-          Number(b.grandTotal || 0) === t.grandTotal
-        );
-        if (dup) {
-          errEl.textContent = `Duplicate bill blocked: Bill #${dup.billNo} was already generated for this purchase.`;
-          errEl.classList.remove("hidden");
-          return;
-        }
-      }
-
-      const genBtn = document.getElementById("btnGenerateBill");
-      if (genBtn) genBtn.disabled = true;
-
-      const billNo = editNo || nextBillNumber();
-      const existing = editNo ? state.bills.find(b => String(b.billNo) === String(editNo)) : null;
-      const row = {
-        billNo,
-        dateKey: orderDate,
-        orderDate: orderDate,
-        dateTime: existing ? existing.dateTime : new Date().toLocaleString("en-IN"),
-        dueDate: dueDate,
-        customerName,
-        phone,
-        address: document.getElementById("bAddress").value.trim() || "Bengaluru",
-        billedBy: existing ? existing.billedBy : (state.currentUser ? state.currentUser.name : "Staff"),
-        frameName,
-        frameCharge: t.frameCharge,
-        lensName,
-        lensCharge: t.lensCharge,
-        itemsJson: `Frame: ${frameName} (₹${t.frameCharge}) + Lens: ${lensName} (₹${t.lensCharge})`,
-        subtotal: t.subtotal,
-        discount: t.disc,
-        gst: t.gst,
-        grandTotal: t.grandTotal,
-        advance: t.advance,
-        remPaid: t.remPaid,
-        totalPaid: t.totalPaid,
-        balanceDue: t.rem,
-        refunded: existing ? Number(existing.refunded || 0) : 0,
-        paymentMode: document.getElementById("bMode").value,
-        rxId: document.getElementById("bLinkedRxId")?.value || document.getElementById("bRxSelect")?.value || (state.prescriptions.find(r => String(r.phone || "").replace(/\D/g, "") === phone.replace(/\D/g, ""))?.id || ""),
-        status: t.rem === 0 ? "No Due / 0 Balance" : "Partially Paid"
-      };
-
-      if (editNo) {
-        const idx = state.bills.findIndex(b => String(b.billNo) === String(editNo));
-        if (idx >= 0) state.bills[idx] = row;
-      } else {
-        state.bills.unshift(row);
-      }
-
-      saveLocal();
-      pushToCloud("Bills", row);
-      resetBillForm();
-      renderAll();
-      const msg = document.getElementById("billMsg");
-      msg.textContent = `Bill #${billNo} saved (Initial Paid: ₹${row.advance}, Balance: ₹${row.balanceDue})`;
-      msg.classList.remove("hidden");
-      openInvoice(billNo);
-    }
-
-    function payPendingAmount(billNo) {
-      const idx = state.bills.findIndex(b => String(b.billNo) === String(billNo));
-      if (idx === -1) return;
-      const b = state.bills[idx];
-      const rem = Number(b.balanceDue || 0);
-      if (rem <= 0) { alert("No Balance remaining on this bill."); return; }
-      const input = prompt(`Pending Balance: ₹${rem}. Enter amount paid now:`, String(rem));
-      if (input === null) return;
-      const paidNow = Number(input);
-      if (!Number.isFinite(paidNow) || paidNow <= 0 || paidNow > rem) {
-        alert("Enter a valid amount up to the pending balance.");
-        return;
-      }
-      b.advance = Number(b.advance || 0) + paidNow;
-      b.balanceDue = Math.max(0, rem - paidNow);
-      b.remPaid = Number(b.remPaid || 0) + paidNow;
-      b.totalPaid = Number(b.advance || 0) + b.remPaid;
-      b.status = b.balanceDue === 0 ? "No Due / 0 Balance" : "Partially Paid";
-      state.bills[idx] = b;
-      saveLocal();
-      pushToCloud("Bills", b);
-      renderAll();
-    }
-
-    function requestDeleteBill(billNo) {
-      if (!isAdmin()) {
-        const adminPhone = prompt("Employee delete requires Admin approval. Enter Admin Mobile:");
-        const adminPw = prompt("Enter Admin Password:");
-        const ok = state.users.some(u =>
-          u.role === "owner" &&
-          String(u.phone).trim() === String(adminPhone || "").trim() &&
-          String(u.password).trim() === String(adminPw || "").trim()
-        );
-        if (!ok) { alert("Admin permission denied. Bill was NOT deleted."); return; }
-      }
-      const b = state.bills.find(x => String(x.billNo) === String(billNo));
-      const reason = prompt(`Mandatory: Enter reason / comment for deleting Bill #${billNo}:`);
-      if (reason === null || !reason.trim()) {
-        alert("Deletion cancelled. A reason is required in comments.");
-        return;
-      }
-      state.bills = state.bills.filter(x => String(x.billNo) !== String(billNo));
-      saveLocal();
-      pushToCloud("Bills", { billNo, deletedAt: new Date().toISOString(), comment: reason.trim() }, "delete");
-      logAudit("Bill Deleted", `Bill #${billNo} (${b ? b.customerName : ''})`, reason.trim());
-      renderAll();
-    }
-
-    function clearAllBillingDetails() {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
-      const reason = prompt("Mandatory: Enter reason for clearing ALL billing details:");
-      if (reason === null || !reason.trim()) return;
-      state.bills = [];
-      saveLocal();
-      pushToCloud("Bills", { clearedAt: new Date().toISOString(), comment: reason.trim() }, "clear");
-      logAudit("All Bills Cleared", "All Billing Data", reason.trim());
-      renderAll();
-    }
-
-    function openInvoice(billNo) {
-      const b = state.bills.find(x => String(x.billNo) === String(billNo));
-      if (!b) return;
-      state.activeBill = b;
-      const cleanPhone = String(b.phone || "").replace(/\D/g, "");
-      const linkedRx = (b.rxId ? state.prescriptions.find(r => r.id === b.rxId) : null) ||
-                       state.prescriptions.find(r => String(r.phone || "").replace(/\D/g, "") === cleanPhone);
-      const gstTotal = Number(b.gst || 0);
-      const cgst = (gstTotal / 2).toFixed(2);
-      const sgst = (gstTotal / 2).toFixed(2);
-      const totalPaid = Number(b.totalPaid ?? (Number(b.advance || 0) + Number(b.remPaid || 0)));
-      const balAmt = Number(b.balanceDue || 0);
-      const balText = balAmt === 0 ? "No Due / ₹0" : `₹${balAmt}`;
-      const billDate = b.orderDate || b.dateKey || b.dateTime;
-      const frameAmt = Number(b.frameCharge ?? 0);
-      const lensAmt = Number(b.lensCharge ?? 0);
-      const discAmt = Number(b.discount ?? 0);
-
-      const rxTableHtml = linkedRx ? `
-        <table class="inv-table">
-          <thead>
-            <tr>
-              <th>Eye</th>
-              <th>SPH</th>
-              <th>CYL</th>
-              <th>AXIS</th>
-              <th>ADD</th>
-              <th>P.D. (mm)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Right (O.D.)</strong></td>
-              <td>${linkedRx.odSph || "-"}</td>
-              <td>${linkedRx.odCyl || "-"}</td>
-              <td>${linkedRx.odAxis || "-"}</td>
-              <td>${linkedRx.odAdd || "-"}</td>
-              <td>${linkedRx.odPd || "-"}</td>
-            </tr>
-            <tr>
-              <td><strong>Left (O.S.)</strong></td>
-              <td>${linkedRx.osSph || "-"}</td>
-              <td>${linkedRx.osCyl || "-"}</td>
-              <td>${linkedRx.osAxis || "-"}</td>
-              <td>${linkedRx.osAdd || "-"}</td>
-              <td>${linkedRx.osPd || "-"}</td>
-            </tr>
-          </tbody>
-        </table>` : "";
-
-      const termsRowsHtml = TERMS_AND_CONDITIONS.map((t, idx) => {
-        const clean = t.replace(/^\d+\.\s*/, "");
-        return `<tr><td style="width:36px; text-align:center;">${idx + 1}</td><td>${clean}</td></tr>`;
-      }).join("");
-
-      document.getElementById("invoiceContent").innerHTML = `<div id="printBillSection">
-        <div class="inv-head">
-          <div>
-            <div class="inv-title">GURAM OPTICS</div>
-            <div style="font-size:11px; color:var(--gold); font-weight:700;">See Better Live Brighter</div>
-            <div style="font-size:11px; color:#334155; margin-top:4px;">No 34/165, Chikkegowdanapalya, BSK 6th Stage, 4th Block, Near RV College of Architecture, Bengaluru - 560062</div>
-          </div>
-          <div class="inv-meta">
-            <strong>Bill No: ${b.billNo}</strong><br/>
-            Bill Date: ${billDate}<br/>
-            Expected Delivery: ${b.dueDate || "-"}<br/>
-            Billed By: ${b.billedBy || "-"}
-          </div>
-        </div>
-
-        <table class="inv-table">
-          <tbody>
-            <tr>
-              <th style="width:18%;">Customer Name</th>
-              <td style="width:32%;">${b.customerName || "-"}</td>
-              <th style="width:18%;">Phone Number</th>
-              <td style="width:32%;">${b.phone || "-"}</td>
-            </tr>
-            <tr>
-              <th>Address</th>
-              <td colspan="3">${b.address || "-"}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div id="printRxSection" class="hide-on-print">${rxTableHtml}</div>
-
-        <table class="inv-table">
-          <thead>
-            <tr>
-              <th style="width:8%;">S.No</th>
-              <th>Item Description</th>
-              <th style="width:18%; text-align:right;">Amount (₹)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>1</td>
-              <td>Frame: ${b.frameName || "-"}</td>
-              <td style="text-align:right;">₹${frameAmt.toLocaleString("en-IN")}</td>
-            </tr>
-            <tr>
-              <td>2</td>
-              <td>Lens: ${b.lensName || "-"}</td>
-              <td style="text-align:right;">₹${lensAmt.toLocaleString("en-IN")}</td>
-            </tr>
-            <tr>
-              <td>3</td>
-              <td>Discount</td>
-              <td style="text-align:right;">-₹${discAmt.toLocaleString("en-IN")}</td>
-            </tr>
-            <tr>
-              <td>4</td>
-              <td>CGST (${(Number(b.gst || 12) / 2)}%)</td>
-              <td style="text-align:right;">₹${cgst}</td>
-            </tr>
-            <tr>
-              <td>5</td>
-              <td>SGST (${(Number(b.gst || 12) / 2)}%)</td>
-              <td style="text-align:right;">₹${sgst}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <table class="inv-table">
-          <tbody>
-            <tr>
-              <th>Total Bill Amount</th>
-              <td style="text-align:right;"><strong>₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</strong></td>
-              <th>Amount Paid</th>
-              <td style="text-align:right;"><strong>₹${totalPaid.toLocaleString("en-IN")}</strong></td>
-            </tr>
-            <tr>
-              <th>Balance Amount</th>
-              <td style="text-align:right;"><strong>${balText}</strong></td>
-              <th>Payment Mode</th>
-              <td style="text-align:right;">${b.paymentMode || "-"}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <table class="inv-table" style="font-size:10px;">
-          <thead>
-            <tr>
-              <th style="width:36px; text-align:center;">#</th>
-              <th>Terms & Conditions</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${termsRowsHtml}
-          </tbody>
-        </table>
-
-        <div style="text-align:center; font-weight:800; color:var(--navy); font-size:12px; margin-top:6px;">
-          THANK YOU FOR CHOOSING GURAM OPTICS!
-        </div></div>
+    // BILLING FUNCTIONS
+    function addItemRow() {
+      const tbody = document.getElementById('itemsBody');
+      const idx = tbody.rows.length + 1;
+      const tr = tbody.insertRow();
+      tr.innerHTML = `
+        <td class="center">${idx}</td>
+        <td><input type="text" placeholder="Frame / Lens / Accessory" /></td>
+        <td><input type="number" class="center item-qty" value="1" min="1" oninput="calcBill()" /></td>
+        <td><input type="number" class="num item-rate" value="0" min="0" oninput="calcBill()" /></td>
+        <td class="num item-amt">0.00</td>
       `;
-      document.getElementById("invoiceModal").classList.remove("hidden");
-    }
-    function closeInvoice() { document.getElementById("invoiceModal").classList.add("hidden"); }
-
-    function shareWhatsApp() {
-      const b = state.activeBill;
-      if (!b) return;
-      const billDate = b.orderDate || b.dateKey || b.dateTime;
-      const totalPaid = Number(b.totalPaid ?? (Number(b.advance || 0) + Number(b.remPaid || 0)));
-      const balAmt = Number(b.balanceDue || 0);
-      const balText = balAmt === 0 ? "No Due / Rs. 0" : `Rs. ${balAmt}`;
-      const lines = [
-        "*GURAM OPTICS*",
-        "See Better Live Brighter",
-        "------------------------",
-        `Bill Number: ${b.billNo}`,
-        `Bill Date: ${billDate}`,
-        `Customer Name: ${b.customerName}`,
-        `Phone Number: ${b.phone || "-"}`,
-        `Customer Address: ${b.address || "-"}`,
-        `Total Bill Amount: Rs. ${b.grandTotal}`,
-        `Amount Paid: Rs. ${totalPaid}`,
-        `Balance Amount: ${balText}`,
-        "------------------------",
-        "*TERMS & CONDITIONS*",
-        ...TERMS_AND_CONDITIONS,
-        "",
-        "*THANK YOU FOR CHOOSING GURAM OPTICS!*"
-      ];
-      const text = encodeURIComponent(lines.join("\n"));
-      const phone = String(b.phone || "").replace(/\D/g, "");
-      window.open(`https://wa.me/91${phone}?text=${text}`, "_blank");
     }
 
-    /* REFUND */
-    function openRefundModal(billNo) {
-      const b = state.bills.find(x => String(x.billNo) === String(billNo));
-      if (!b) return;
-      document.getElementById("refundBillNo").value = billNo;
-      document.getElementById("refundInfo").innerHTML = `<strong>Bill:</strong> #${billNo} | <strong>Customer:</strong> ${b.customerName}`;
-      document.getElementById("refundAmount").value = b.advance || "";
-      document.getElementById("refundReason").value = "";
-      document.getElementById("refundModal").classList.remove("hidden");
-    }
-    function closeRefundModal() { document.getElementById("refundModal").classList.add("hidden"); }
-    function submitRefund() {
-      const billNo = document.getElementById("refundBillNo").value;
-      const amt = Number(document.getElementById("refundAmount").value) || 0;
-      const reason = document.getElementById("refundReason").value.trim() || "Refund issued";
-      const idx = state.bills.findIndex(b => String(b.billNo) === String(billNo));
-      if (idx === -1 || amt <= 0) return;
-      const b = state.bills[idx];
-      b.refunded = Number(b.refunded || 0) + amt;
-      b.grandTotal = Math.max(0, Number(b.grandTotal || 0) - amt);
-      b.status = "Refunded";
-      state.bills[idx] = b;
-      saveLocal();
-      pushToCloud("Refunds", { billNo, customerName: b.customerName, amount: amt, reason, dateTime: new Date().toLocaleString("en-IN") });
-      logAudit("Refund Issued", `Bill #${billNo}`, reason);
-      closeRefundModal();
-      renderAll();
-    }
-
-    /* STAFF CONTROL */
-    function toggleStaffPasswords() {
-      state.showPasswords = !state.showPasswords;
-      document.getElementById("togglePwDirBtn").textContent = state.showPasswords ? "Hide Passwords" : "Show Passwords";
-      renderAll();
-    }
-    function addEmployee() {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
-      const name = document.getElementById("empName").value.trim();
-      const phone = document.getElementById("empPhone").value.trim();
-      const password = document.getElementById("empPass").value.trim();
-      if (!name || !phone || !password) { alert("Fill name, mobile, and password."); return; }
-      const row = { id: "EMP-" + Date.now(), name, phone, password, role: "employee", active: true };
-      state.users.push(row);
-      saveLocal();
-      pushToCloud("Users", row);
-      document.getElementById("empName").value = "";
-      document.getElementById("empPhone").value = "";
-      document.getElementById("empPass").value = "";
-      renderAll();
-    }
-    function openEditEmp(id) {
-      const u = state.users.find(x => x.id === id);
-      if (!u) return;
-      document.getElementById("editEmpId").value = u.id;
-      document.getElementById("editEmpName").value = u.name;
-      document.getElementById("editEmpPhone").value = u.phone;
-      document.getElementById("editEmpPass").value = u.password;
-      document.getElementById("editEmpActive").value = String(u.active !== false);
-      document.getElementById("editEmpModal").classList.remove("hidden");
-    }
-    function closeEditEmp() { document.getElementById("editEmpModal").classList.add("hidden"); }
-    function saveEditEmp() {
-      const id = document.getElementById("editEmpId").value;
-      const idx = state.users.findIndex(u => u.id === id);
-      if (idx === -1) return;
-      state.users[idx] = Object.assign({}, state.users[idx], {
-        name: document.getElementById("editEmpName").value.trim(),
-        phone: document.getElementById("editEmpPhone").value.trim(),
-        password: document.getElementById("editEmpPass").value.trim(),
-        active: document.getElementById("editEmpActive").value === "true"
+    function calcBill() {
+      let total = 0;
+      document.querySelectorAll('#itemsBody tr').forEach(row => {
+        const qty = parseFloat(row.querySelector('.item-qty')?.value) || 0;
+        const rate = parseFloat(row.querySelector('.item-rate')?.value) || 0;
+        const amt = qty * rate;
+        row.querySelector('.item-amt').textContent = amt.toFixed(2);
+        total += amt;
       });
-      saveLocal();
-      pushToCloud("Users", state.users[idx]);
-      closeEditEmp();
-      renderAll();
-    }
-    function adminResetEmpPassword(id) {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
-      const u = state.users.find(x => x.id === id);
-      if (!u) return;
-      const nextPw = prompt(`New password for ${u.name}:`, u.password);
-      if (!nextPw || !nextPw.trim()) return;
-      u.password = nextPw.trim();
-      saveLocal();
-      pushToCloud("Users", u);
-      renderAll();
-    }
-    function toggleEmpStatus(id) {
-      const idx = state.users.findIndex(u => u.id === id);
-      if (idx === -1) return;
-      state.users[idx].active = !(state.users[idx].active !== false);
-      saveLocal();
-      renderAll();
-    }
-    function removeEmployee(id) {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
-      const u = state.users.find(x => x.id === id);
-      if (!u || !confirm(`Remove employee "${u.name}"?`)) return;
-      state.users = state.users.filter(x => x.id !== id);
-      saveLocal();
-      renderAll();
+      const adv = parseFloat(document.getElementById('billAdvance').value) || 0;
+      document.getElementById('billTotal').textContent = total.toFixed(2);
+      document.getElementById('billBalance').textContent = (total - adv).toFixed(2);
     }
 
-    function setAnalyticsPeriod(period) {
-      state.analyticsPeriod = period;
-      ["daily", "weekly", "monthly"].forEach(p => {
-        const el = document.getElementById("anTab" + p.charAt(0).toUpperCase() + p.slice(1));
-        if (el) {
-          el.classList.toggle("btn-primary", p === period);
-          el.classList.toggle("btn-outline", p !== period);
-        }
-      });
-      renderAll();
+    // FINANCIAL MANAGEMENT FUNCTIONS
+    function saveOpeningAmount() {
+      const val = parseFloat(document.getElementById('openingAmount').value) || 0;
+      localStorage.setItem(STORAGE_KEY_FUND, val);
+      renderFinance();
     }
 
-    function getBillDateKey(b) {
-      if (b.orderDate) return b.orderDate;
-      if (b.dateKey) return b.dateKey;
-      if (b.dateTime) {
-        const parts = String(b.dateTime).split(",")[0].split("/");
-        if (parts.length === 3) return `${parts[2].trim()}-${parts[1].padStart(2,"0")}-${parts[0].padStart(2,"0")}`;
-      }
-      return getTodayDateKey();
-    }
+    function saveExpense(e) {
+      e.preventDefault();
+      if (currentRole !== 'admin') return;
+      const date = document.getElementById('expDate').value;
+      const particulars = document.getElementById('expParticulars').value.trim();
+      const amount = parseFloat(document.getElementById('expAmount').value) || 0;
+      const mode = document.getElementById('expMode').value;
+      const editId = document.getElementById('editId').value;
 
-    function isOnlineMode(mode) {
-      const m = String(mode || "").toLowerCase();
-      return !m.includes("cash");
-    }
+      if (!date || !particulars || amount <= 0) return;
 
-    function renderAll() {
-      const dashDateEl = document.getElementById("dashDate");
-      if (dashDateEl && !dashDateEl.value) dashDateEl.value = getTodayDateKey();
-      const selectedDate = dashDateEl ? dashDateEl.value : getTodayDateKey();
-      const dayBills = state.bills.filter(b => getBillDateKey(b) === selectedDate);
-
-      const noBizEl = document.getElementById("noBusinessBanner");
-      if (noBizEl) noBizEl.classList.toggle("hidden", dayBills.length > 0);
-
-      const daySales = dayBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-      const dayCash = dayBills.filter(b => !isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-      const dayOnline = dayBills.filter(b => isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-      const dayDue = dayBills.reduce((s, b) => s + Number(b.balanceDue || 0), 0);
-
-      document.getElementById("kpiSales").textContent = dayBills.length === 0 ? "No Business" : "₹" + daySales.toLocaleString("en-IN");
-      document.getElementById("kpiCash").textContent = "₹" + dayCash.toLocaleString("en-IN");
-      document.getElementById("kpiOnline").textContent = "₹" + dayOnline.toLocaleString("en-IN");
-      document.getElementById("kpiDue").textContent = "₹" + dayDue.toLocaleString("en-IN");
-
-      const perfMap = {};
-      dayBills.forEach(b => {
-        const staff = b.billedBy || "Staff";
-        if (!perfMap[staff]) perfMap[staff] = { count: 0, gross: 0, refunds: 0, due: 0 };
-        const ref = Number(b.refunded || 0);
-        perfMap[staff].count += 1;
-        perfMap[staff].gross += Number(b.grandTotal || 0) + ref;
-        perfMap[staff].refunds += ref;
-        perfMap[staff].due += Number(b.balanceDue || 0);
-      });
-      document.getElementById("perfBody").innerHTML = Object.entries(perfMap).map(([staff, p]) => `
-        <tr>
-          <td><strong>${staff}</strong></td><td>${p.count}</td>
-          <td>₹${p.gross.toLocaleString("en-IN")}</td><td>₹${p.refunds.toLocaleString("en-IN")}</td>
-          <td><strong>₹${Math.max(0, p.gross - p.refunds).toLocaleString("en-IN")}</strong></td>
-          <td>₹${p.due.toLocaleString("en-IN")}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No employee sales yet.</td></tr>`;
-
-      const billRowHtml = (b, mode) => {
-        const rem = Number(b.balanceDue || 0);
-        const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
-        if (mode === "initial") {
-          return `
-          <tr>
-            <td><a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;" title="Click to view / edit bill">${b.billNo}</a></td>
-            <td>${b.customerName}</td>
-            <td>₹${b.advance}</td>
-            <td>₹${b.grandTotal}</td>
-            <td>${b.paymentMode || "-"}</td>
-            <td>
-              <div class="action-group">
-                <button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button>
-                <button class="btn btn-outline btn-sm" onclick="editBill('${b.billNo}')">Edit</button>
-                <button class="btn btn-danger btn-sm" onclick="requestDeleteBill('${b.billNo}')">Delete</button>
-              </div>
-            </td>
-          </tr>`;
-        }
-        return `
-        <tr>
-          <td><a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;" title="Click to view / edit bill">${b.billNo}</a></td>
-          <td>${b.customerName}</td>
-          <td>₹${b.grandTotal}</td>
-          <td>₹${b.advance}</td>
-          <td><span class="badge ${rem > 0 ? 'badge-partial' : 'badge-paid'}">${rem === 0 ? 'No Balance' : '₹' + rem}</span></td>
-          <td>
-            <div class="action-group">
-              ${rem > 0 ? `<button class="btn btn-success btn-sm" onclick="payPendingAmount('${b.billNo}')">Pay Pending</button>` : ""}
-              <button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button>
-              <button class="btn btn-danger btn-sm" onclick="requestDeleteBill('${b.billNo}')">Delete</button>
-            </div>
-          </td>
-        </tr>`;
-      };
-
-      document.getElementById("recentBillsBody").innerHTML = dayBills.map(b => {
-        const rem = Number(b.balanceDue || 0);
-        const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
-        return `
-        <tr>
-          <td class="admin-bulk-col ${isAdmin() ? '' : 'hidden'}"><input type="checkbox" class="chk-bill-row" value="${b.billNo}" /></td>
-          <td><a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;" title="Click to view / edit bill">${b.billNo}</a></td>
-          <td>${b.customerName}</td>
-          <td>${b.billedBy || "-"}</td>
-          <td>₹${b.grandTotal} <span style="font-size:11px; color:var(--muted);">(Rem: ₹${rem})</span></td>
-          <td><span class="badge ${rem > 0 ? 'badge-partial' : 'badge-paid'}">${statusLabel}</span></td>
-          <td>
-            <div class="action-group">
-              <button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button>
-              <button class="btn btn-outline btn-sm" onclick="editBill('${b.billNo}')">Edit</button>
-              ${rem > 0 ? `<button class="btn btn-success btn-sm" onclick="payPendingAmount('${b.billNo}')">Pay Pending</button>` : ""}
-              <button class="btn btn-gold btn-sm" onclick="openRefundModal('${b.billNo}')">Refund</button>
-              <button class="btn btn-danger btn-sm" onclick="requestDeleteBill('${b.billNo}')">Delete</button>
-            </div>
-          </td>
-        </tr>`;
-      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No Business on selected date.</td></tr>`;
-
-      document.getElementById("billInitialBody").innerHTML = state.bills.map(b => billRowHtml(b, "initial")).join("") || `<tr><td colspan="6" style="color:var(--muted);">No saved bills yet.</td></tr>`;
-      document.getElementById("billBalanceBody").innerHTML = state.bills.filter(b => Number(b.balanceDue || 0) > 0).map(b => billRowHtml(b, "balance")).join("") || `<tr><td colspan="6" style="color:var(--muted);">No pending balance bills.</td></tr>`;
-
-      const custMap = {};
-      state.bills.forEach(b => {
-        const key = `${b.customerName || 'Customer'}|${b.phone || ''}`;
-        if (!custMap[key]) custMap[key] = { name: b.customerName || "Customer", phone: b.phone || "-", address: b.address || "-", count: 0 };
-        custMap[key].count += 1;
-      });
-      document.getElementById("customerBody").innerHTML = Object.values(custMap).map(c => `
-        <tr><td><strong>${c.name}</strong></td><td>${c.phone}</td><td>${c.address}</td><td>${c.count}</td></tr>
-      `).join("") || `<tr><td colspan="4" style="color:var(--muted);">No customer records.</td></tr>`;
-
-      if (document.getElementById("auditBody")) document.getElementById("auditBody").innerHTML = state.auditLogs.map(log => `
-        <tr><td><strong>${log.type}</strong></td><td>${log.refName}</td><td>${log.reason}</td><td>${log.deletedBy}</td><td>${log.dateTime}</td></tr>
-      `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No deletion/audit comments recorded.</td></tr>`;
-
-      // Monthly Attendance Summary (Jan 1 to month end)
-      const monthFilterEl = document.getElementById("attMonthFilter");
-      const selMonth = monthFilterEl ? monthFilterEl.value : "all";
-      const sumMap = {};
-      state.attendance.forEach(a => {
-        const dKey = a.dateKey || (a.createdAt ? String(a.createdAt).slice(0, 10) : "");
-        const m = dKey ? dKey.slice(5, 7) : "";
-        if (selMonth !== "all" && m !== selMonth) return;
-        const name = a.userName || "Staff";
-        if (!sumMap[name]) sumMap[name] = { presentDays: new Set(), leaveDays: new Set() };
-        if (a.type === "Leave" || a.type === "Loss of Pay (LOP)") sumMap[name].leaveDays.add(dKey || a.id);
-        else if (a.type === "Login (Punch In)") sumMap[name].presentDays.add(dKey || a.id);
-      });
-      const periodLabel = selMonth === "all" ? "Jan 1 - Dec 31" : `Month ${selMonth}`;
-      document.getElementById("attSummaryBody").innerHTML = Object.entries(sumMap).map(([name, s]) => `
-        <tr><td><strong>${name}</strong></td><td>${s.presentDays.size}</td><td>${s.leaveDays.size}</td><td>${periodLabel}</td></tr>
-      `).join("") || `<tr><td colspan="4" style="color:var(--muted);">No attendance/leave records for selected period.</td></tr>`;
-
-      document.getElementById("attBody").innerHTML = state.attendance.map(a => {
-        const hasVideo = Boolean(clipStore[a.id] || a.videoDataUrl);
-        return `
-        <tr>
-          <td><strong>${a.userName}</strong></td>
-          <td>${a.type}</td>
-          <td>${a.dateTime}</td>
-          <td>${a.location}</td>
-          <td>
-            ${hasVideo
-              ? `<button class="btn btn-primary btn-sm" onclick="viewAttendanceClip('${a.id}')">▶ Play Video</button>`
-              : `<span style="font-size:11px; color:var(--muted);">${a.videoStatus || "No Video"}</span>`}
-          </td>
-          <td>
-            ${isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${a.id}')">Delete</button>` : "-"}
-          </td>
-        </tr>`;
-      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No login/logout/leave logs yet.</td></tr>`;
-
-      document.getElementById("rxBody").innerHTML = state.prescriptions.map(r => `
-        <tr>
-          <td class="admin-bulk-col ${isAdmin() ? '' : 'hidden'}"><input type="checkbox" class="chk-rx-row" value="${r.id}" /></td>
-          <td><strong>${r.customerName}</strong></td>
-          <td>${r.phone || "-"}</td>
-          <td>${r.odSph || "-"} / ${r.odCyl || "-"} (${r.odAxis || "-"})</td>
-          <td>${r.osSph || "-"} / ${r.osCyl || "-"} (${r.osAxis || "-"})</td>
-          <td>${r.lensType || "-"}</td>
-          <td>
-            <div class="action-group">
-              <button class="btn btn-outline btn-sm" onclick="editRx('${r.id}')">Edit</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteRx('${r.id}')">Delete</button>
-            </div>
-          </td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No prescriptions saved yet.</td></tr>`;
-
-      document.getElementById("staffBody").innerHTML = state.users.map(u => {
-        const isActive = u.active !== false;
-        const pwDisplay = state.showPasswords ? u.password : "••••••";
-        return `
-        <tr>
-          <td><strong>${u.name}</strong></td>
-          <td>${u.phone}</td>
-          <td><span class="badge ${u.role === 'owner' ? 'badge-owner' : 'badge-emp'}">${u.role}</span></td>
-          <td>${pwDisplay}</td>
-          <td><span class="badge ${isActive ? 'badge-paid' : 'badge-inactive'}">${isActive ? 'Active' : 'Inactive'}</span></td>
-          <td>
-            ${u.role === 'owner'
-              ? `<button class="btn btn-outline btn-sm" onclick="adminResetEmpPassword('${u.id}')">Reset PW</button>`
-              : `<div class="action-group">
-                   <button class="btn btn-outline btn-sm" onclick="openEditEmp('${u.id}')">Edit</button>
-                   <button class="btn btn-gold btn-sm" onclick="adminResetEmpPassword('${u.id}')">Reset PW</button>
-                   <button class="btn btn-outline btn-sm" onclick="adminResetAttendance('${u.phone}', 'Login (Punch In)', '${u.name}')">Reset Login</button>
-                   <button class="btn btn-outline btn-sm" onclick="adminResetAttendance('${u.phone}', 'Logout (Punch Out)', '${u.name}')">Reset Logout</button>
-                   <button class="btn ${isActive ? 'btn-outline' : 'btn-success'} btn-sm" onclick="toggleEmpStatus('${u.id}')">${isActive ? 'Disable' : 'Enable'}</button>
-                   <button class="btn btn-danger btn-sm" onclick="removeEmployee('${u.id}')">Remove</button>
-                 </div>`
-            }
-          </td>
-        </tr>`;
-      }).join("");
-
-      // Admin Leave Tracking Details
-      const lvBody = document.getElementById("adminLeaveDetailsBody");
-      if (lvBody) {
-        const leaves = state.attendance.filter(a => a.type === "Leave" || a.type === "Loss of Pay (LOP)");
-        lvBody.innerHTML = leaves.map(a => `
-          <tr>
-            <td><strong>${a.userName}</strong></td>
-            <td>${a.dateKey || a.dateTime}</td>
-            <td><span class="badge ${a.type.includes('LOP') ? 'badge-inactive' : 'badge-partial'}">${a.type}</span></td>
-            <td>${a.location || "-"}</td>
-            <td>${isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${a.id}')">Delete</button>` : "-"}</td>
-          </tr>
-        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No leave records found.</td></tr>`;
-      }
-
-      // Admin-Only Analytics
-      const anBody = document.getElementById("adminAnalyticsBody");
-      if (anBody && isAdmin()) {
-        const period = state.analyticsPeriod || "daily";
-        const pLabel = period === "daily" ? "Daily" : (period === "weekly" ? "Weekly" : "Monthly");
-        document.getElementById("anSalesLabel").textContent = `Total Number of Sales (${pLabel})`;
-        document.getElementById("anRevLabel").textContent = `Total Business Revenue (${pLabel})`;
-        const groupMap = {};
-        state.bills.forEach(b => {
-          const dk = getBillDateKey(b);
-          let key = dk;
-          if (period === "monthly") key = dk.slice(0, 7);
-          else if (period === "weekly") {
-            const dt = new Date(dk + "T00:00:00");
-            if (!isNaN(dt)) {
-              const day = dt.getDay();
-              const diff = dt.getDate() - day + (day === 0 ? -6 : 1);
-              const mon = new Date(dt.setDate(diff));
-              key = "Week of " + `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,"0")}-${String(mon.getDate()).padStart(2,"0")}`;
-            }
-          }
-          if (!groupMap[key]) groupMap[key] = { count: 0, cash: 0, online: 0, total: 0 };
-          const amt = Number(b.grandTotal || 0);
-          groupMap[key].count += 1;
-          groupMap[key].total += amt;
-          if (isOnlineMode(b.paymentMode)) groupMap[key].online += amt;
-          else groupMap[key].cash += amt;
-        });
-        const totalCount = state.bills.length;
-        const totalRev = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-        document.getElementById("anSalesCount").textContent = totalCount;
-        document.getElementById("anRevenue").textContent = "₹" + totalRev.toLocaleString("en-IN");
-        anBody.innerHTML = Object.entries(groupMap).sort((a,b) => b[0].localeCompare(a[0])).map(([k, v]) => `
-          <tr>
-            <td><strong>${k}</strong></td>
-            <td>${v.count}</td>
-            <td>₹${v.cash.toLocaleString("en-IN")}</td>
-            <td>₹${v.online.toLocaleString("en-IN")}</td>
-            <td><strong>₹${v.total.toLocaleString("en-IN")}</strong></td>
-          </tr>
-        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No Business</td></tr>`;
-      }
-
-      populateBillingRxDropdown(document.getElementById("bPhone")?.value || "");
-      updateAttendanceButtons();
-    }
-
-
-    function syncPrintCheckboxes(changed) {
-      const cbBill = document.getElementById("chkPrintBill");
-      const cbRx = document.getElementById("chkPrintRx");
-      const cbBoth = document.getElementById("chkPrintBoth");
-      if (!cbBill || !cbRx || !cbBoth) return;
-      if (changed === "both") {
-        cbBill.checked = cbBoth.checked;
-        cbRx.checked = cbBoth.checked;
+      let expenses = loadExpenses();
+      if (editId) {
+        expenses = expenses.map(item =>
+          String(item.id) === String(editId) ? { ...item, date, particulars, amount, mode } : item
+        );
       } else {
-        cbBoth.checked = cbBill.checked && cbRx.checked;
+        const dup = expenses.some(x => x.date === date && x.particulars.toLowerCase() === particulars.toLowerCase() && Number(x.amount) === amount);
+        if (dup && !confirm('A matching expense already exists for this date. Add anyway?')) return;
+        expenses.push({ id: Date.now(), date, particulars, amount, mode });
       }
-      const billSec = document.getElementById("printBillSection");
-      const rxSec = document.getElementById("printRxSection");
-      if (billSec) billSec.classList.toggle("hide-on-print", !cbBill.checked);
-      if (rxSec) rxSec.classList.toggle("hide-on-print", !cbRx.checked);
+      localStorage.setItem(STORAGE_KEY_EXP, JSON.stringify(expenses));
+      cancelEdit();
+      renderFinance();
     }
 
-    function printSelectedDocs() {
-      const cbBill = document.getElementById("chkPrintBill");
-      const cbRx = document.getElementById("chkPrintRx");
-      if ((!cbBill || !cbBill.checked) && (!cbRx || !cbRx.checked)) {
-        alert("Please tick at least one document (Customer Bill or Eye Prescription) to print.");
-        return;
-      }
-      const mode = document.getElementById("printPaperMode")?.value || "a4";
-      document.body.classList.toggle("thermal-print", mode === "thermal");
-      syncPrintCheckboxes();
-      window.print();
-      setTimeout(() => document.body.classList.remove("thermal-print"), 500);
+    function editExpense(id) {
+      const item = loadExpenses().find(x => String(x.id) === String(id));
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('expDate').value = item.date;
+      document.getElementById('expParticulars').value = item.particulars;
+      document.getElementById('expAmount').value = item.amount;
+      document.getElementById('expMode').value = item.mode;
+      document.getElementById('submitExpBtn').textContent = 'Update Expense';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
     }
 
-    function logActivity(actionType, moduleName, activityDesc, refName, prevVal, newVal) {
-      const entry = {
-        id: "ACT-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-        user: state.currentUser ? state.currentUser.name : "System",
-        phone: state.currentUser ? state.currentUser.phone : "",
-        actionType: actionType || "Update",
-        module: moduleName || "App",
-        activity: activityDesc || "",
-        refName: refName || "-",
-        prevVal: prevVal || "-",
-        newVal: newVal || "-",
-        dateKey: getTodayDateKey(),
-        dateTime: new Date().toLocaleString("en-IN")
-      };
-      if (!Array.isArray(state.auditLogs)) state.auditLogs = [];
-      state.auditLogs.unshift(entry);
-      saveLocal();
-      pushToCloud("AuditLogs", entry);
+    function cancelEdit() {
+      document.getElementById('editId').value = '';
+      document.getElementById('expParticulars').value = '';
+      document.getElementById('expAmount').value = '';
+      document.getElementById('submitExpBtn').textContent = 'Add Expense';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
     }
 
-    function filterByActivityUser(username) {
-      const sel = document.getElementById("actUser");
-      if (sel) sel.value = username || "";
-      renderActivityLog();
+    function deleteExpense(id) {
+      if (currentRole !== 'admin') return;
+      if (!confirm('Delete this expense record?')) return;
+      const expenses = loadExpenses().filter(x => String(x.id) !== String(id));
+      localStorage.setItem(STORAGE_KEY_EXP, JSON.stringify(expenses));
+      renderFinance();
     }
 
-    function clearActivityFilters() {
-      if (document.getElementById("actSearch")) document.getElementById("actSearch").value = "";
-      if (document.getElementById("actDate")) document.getElementById("actDate").value = "";
-      if (document.getElementById("actType")) document.getElementById("actType").value = "";
-      if (document.getElementById("actUser")) document.getElementById("actUser").value = "";
-      renderActivityLog();
+    function setReportView(view) {
+      reportView = view;
+      ['total', 'daily', 'weekly', 'monthly'].forEach(v => {
+        const b = document.getElementById('rep-' + v);
+        b.className = v === view ? 'btn-primary' : 'btn-outline';
+      });
+      renderFinance();
     }
 
-    function renderActivityLog() {
-      const body = document.getElementById("activityLogBody");
-      const userSel = document.getElementById("actUser");
-      if (!body || !isAdmin()) return;
-      const logs = Array.isArray(state.auditLogs) ? state.auditLogs : [];
-      if (userSel) {
-        const cur = userSel.value;
-        const users = Array.from(new Set(logs.map(l => l.user || l.deletedBy || "System")));
-        userSel.innerHTML = '<option value="">All Employees / Users</option>' +
-          users.map(u => `<option value="${u}">${u}</option>`).join("");
-        userSel.value = cur;
-      }
-      const q = (document.getElementById("actSearch")?.value || "").trim().toLowerCase();
-      const d = document.getElementById("actDate")?.value || "";
-      const t = document.getElementById("actType")?.value || "";
-      const u = document.getElementById("actUser")?.value || "";
+    function getWeekKey(iso) {
+      const d = new Date(iso + 'T00:00:00');
+      const jan1 = new Date(d.getFullYear(), 0, 1);
+      const week = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+      return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
+    }
 
-      const filtered = logs.filter(l => {
-        const lUser = l.user || l.deletedBy || "System";
-        const lType = l.actionType || l.type || "";
-        const lDate = l.dateKey || "";
-        if (d && lDate !== d) return false;
-        if (t && !lType.toLowerCase().includes(t.toLowerCase())) return false;
-        if (u && lUser !== u) return false;
-        if (q) {
-          const blob = `${lUser} ${l.module||""} ${lType} ${l.activity||""} ${l.refName||""} ${l.reason||""} ${l.prevVal||""} ${l.newVal||""}`.toLowerCase();
-          if (!blob.includes(q)) return false;
-        }
-        return true;
+    function renderFinance() {
+      const isAdmin = currentRole === 'admin';
+      document.getElementById('accessDenied').classList.toggle('hidden', isAdmin);
+      document.getElementById('financeContent').classList.toggle('hidden', !isAdmin);
+      if (!isAdmin) return;
+
+      const opening = loadOpeningFund();
+      document.getElementById('openingAmount').value = opening;
+      const sorted = loadExpenses().slice().sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+
+      let running = opening;
+      let totalSpent = 0;
+      const enriched = sorted.map(e => {
+        totalSpent += Number(e.amount);
+        running -= Number(e.amount);
+        return { ...e, balance: running };
       });
 
-      body.innerHTML = filtered.map(l => {
-        const lUser = l.user || l.deletedBy || "System";
-        const lType = l.actionType || l.type || "Update";
-        const lMod = l.module || (lType.includes("Bill") ? "Billing" : lType.includes("Rx") ? "Prescriptions" : "General");
-        const lDesc = l.activity || l.reason || l.refName || "-";
-        const changeTxt = (l.prevVal && l.prevVal !== "-") || (l.newVal && l.newVal !== "-")
-          ? `${l.prevVal || "-"} → ${l.newVal || "-"}`
-          : (l.reason || "-");
-        return `
-          <tr>
-            <td style="white-space:nowrap;">${l.dateTime || "-"}</td>
-            <td><a href="javascript:void(0)" onclick="filterByActivityUser('${lUser}')" style="color:var(--navy); font-weight:700; text-decoration:underline;">${lUser}</a></td>
-            <td>${lMod}</td>
-            <td><span class="badge badge-emp">${lType}</span></td>
-            <td>${lDesc}</td>
-            <td style="font-size:11px;">${changeTxt}</td>
-          </tr>`;
-      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No activity logs match the current filters.</td></tr>`;
+      document.getElementById('kpiTotal').textContent = fmtINR(opening);
+      document.getElementById('kpiSpent').textContent = fmtINR(totalSpent);
+      document.getElementById('kpiBalance').textContent = fmtINR(opening - totalSpent);
+
+      const head = document.getElementById('finHead');
+      const body = document.getElementById('finBody');
+      body.innerHTML = '';
+
+      if (reportView === 'total' || reportView === 'daily') {
+        head.innerHTML = `<tr>
+          <th>Date</th><th>Particulars</th><th class="num">Amount Spent</th>
+          <th>Payment Mode</th><th class="num">Remaining Balance</th><th class="center">Actions</th>
+        </tr>`;
+        enriched.forEach(e => {
+          const tr = body.insertRow();
+          tr.innerHTML = `
+            <td>${fmtDateDMY(e.date)}</td>
+            <td>${e.particulars}</td>
+            <td class="num">${fmtINR(e.amount)}</td>
+            <td>${e.mode}</td>
+            <td class="num" style="font-weight:700;">${fmtINR(e.balance)}</td>
+            <td class="center">
+              <button class="btn-outline" style="padding:3px 8px; font-size:0.78rem;" onclick="editExpense(${e.id})">Edit</button>
+              <button class="btn-danger" style="padding:3px 8px; font-size:0.78rem;" onclick="deleteExpense(${e.id})">Delete</button>
+            </td>`;
+        });
+      } else {
+        const label = reportView === 'weekly' ? 'Week' : 'Month';
+        head.innerHTML = `<tr><th>${label}</th><th class="num">Total Spent</th><th class="num">Remaining Balance</th></tr>`;
+        const groups = {};
+        enriched.forEach(e => {
+          const key = reportView === 'weekly' ? getWeekKey(e.date) : e.date.slice(0, 7);
+          if (!groups[key]) groups[key] = { spent: 0, balance: e.balance };
+          groups[key].spent += Number(e.amount);
+          groups[key].balance = e.balance;
+        });
+        Object.keys(groups).forEach(k => {
+          const tr = body.insertRow();
+          tr.innerHTML = `<td>${k}</td><td class="num">${fmtINR(groups[k].spent)}</td><td class="num" style="font-weight:700;">${fmtINR(groups[k].balance)}</td>`;
+        });
+      }
     }
 
-    function toggleSelectAllBills(master) {
-      document.querySelectorAll(".chk-bill-row").forEach(cb => cb.checked = master.checked);
-    }
-    function toggleSelectAllRx(master) {
-      document.querySelectorAll(".chk-rx-row").forEach(cb => cb.checked = master.checked);
-    }
+    // Initialize dates & service worker
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('orderDate').value = today;
+    document.getElementById('deliveryDate').value = today;
+    document.getElementById('expDate').value = today;
+    calcBill();
 
-    function bulkDeleteBills() {
-      if (!isAdmin()) { alert("Admin permission required."); return; }
-      const selected = Array.from(document.querySelectorAll(".chk-bill-row:checked")).map(cb => cb.value);
-      if (selected.length === 0) { alert("Select at least one bill to delete."); return; }
-      if (!confirm(`Permanently delete ${selected.length} selected bill(s)?`)) return;
-      state.bills = state.bills.filter(b => !selected.includes(String(b.billNo)));
-      saveLocal();
-      logActivity("Delete", "Billing", `Bulk deleted ${selected.length} bills`, selected.join(", "), `${selected.length} bills`, "Deleted");
-      renderAll();
-    }
-
-    function bulkDeleteRx() {
-      if (!isAdmin()) { alert("Admin permission required."); return; }
-      const selected = Array.from(document.querySelectorAll(".chk-rx-row:checked")).map(cb => cb.value);
-      if (selected.length === 0) { alert("Select at least one prescription to delete."); return; }
-      if (!confirm(`Permanently delete ${selected.length} selected prescription(s)?`)) return;
-      state.prescriptions = state.prescriptions.filter(r => !selected.includes(String(r.id)));
-      saveLocal();
-      logActivity("Delete", "Prescriptions", `Bulk deleted ${selected.length} prescriptions`, selected.join(", "), `${selected.length} Rx`, "Deleted");
-      renderAll();
-    }
-
-    loadLocal();
-    startClock();
-    const _od = document.getElementById('bOrderDate'); if (_od) _od.value = getTodayDateKey();
-    calcBillTotals();
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      navigator.serviceWorker.register('sw.js').catch(() => {});
     }
   </script>
 </body>
