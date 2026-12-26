@@ -192,18 +192,32 @@
     </header>
 
     <main class="container">
-      <!-- DASHBOARD -->
+      <!-- DASHBOARD (DAILY VIEW ONLY + ADMIN ANALYTICS) -->
       <section id="view-dashboard">
+        <div class="card" style="padding:12px 16px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <strong style="color:var(--navy); font-size:14px;">Daily Business View</strong>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label for="dashDate" style="font-size:12px; font-weight:600; color:var(--navy);">Select Date:</label>
+              <input type="date" id="dashDate" class="form-control" style="width:auto; padding:6px 10px; font-size:13px;" onchange="renderAll()" />
+            </div>
+          </div>
+        </div>
+
+        <div id="noBusinessBanner" class="alert alert-error hidden" style="text-align:center; font-weight:700; font-size:15px;">
+          No Business
+        </div>
+
         <div class="kpi-grid">
-          <div class="kpi"><div class="kpi-label">Total Sales</div><div class="kpi-val" id="kpiSales">₹0</div></div>
-          <div class="kpi"><div class="kpi-label">Prescriptions</div><div class="kpi-val" id="kpiRx">0</div></div>
-          <div class="kpi"><div class="kpi-label">Balance Due</div><div class="kpi-val" id="kpiDue">₹0</div></div>
-          <div class="kpi"><div class="kpi-label">Attendance Logs</div><div class="kpi-val" id="kpiAtt">0</div></div>
+          <div class="kpi"><div class="kpi-label">Day Sales</div><div class="kpi-val" id="kpiSales">₹0</div></div>
+          <div class="kpi"><div class="kpi-label">Cash Total</div><div class="kpi-val" id="kpiCash">₹0</div></div>
+          <div class="kpi"><div class="kpi-label">Online Total</div><div class="kpi-val" id="kpiOnline">₹0</div></div>
+          <div class="kpi"><div class="kpi-label">Balance Due (Day)</div><div class="kpi-val" id="kpiDue">₹0</div></div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>Employee Sales Performance</span>
+            <span>Employee Sales Performance (Selected Day)</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -215,7 +229,7 @@
 
         <div class="card">
           <div class="card-title">
-            <span>Recent Bills & Invoices</span>
+            <span>Bills & Invoices (Selected Day)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-outline btn-sm" onclick="switchTab('rx')">+ New Rx</button>
               <button class="btn btn-primary btn-sm" onclick="switchTab('billing')">+ New Bill</button>
@@ -226,6 +240,28 @@
             <table>
               <thead><tr><th>Bill No</th><th>Customer</th><th>Billed By</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody id="recentBillsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ADMIN-ONLY ANALYTICS SECTION -->
+        <div class="card hidden" id="adminAnalyticsCard">
+          <div class="card-title">
+            <span>Admin Analytics — Sales & Revenue</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="anTabDaily" class="btn btn-primary btn-sm" onclick="setAnalyticsPeriod('daily')">Daily</button>
+              <button type="button" id="anTabWeekly" class="btn btn-outline btn-sm" onclick="setAnalyticsPeriod('weekly')">Weekly</button>
+              <button type="button" id="anTabMonthly" class="btn btn-outline btn-sm" onclick="setAnalyticsPeriod('monthly')">Monthly</button>
+            </div>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <div class="kpi"><div class="kpi-label" id="anSalesLabel">Total Number of Sales (Daily)</div><div class="kpi-val" id="anSalesCount">0</div></div>
+            <div class="kpi"><div class="kpi-label" id="anRevLabel">Total Business Revenue (Daily)</div><div class="kpi-val" id="anRevenue">₹0</div></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Period</th><th>Number of Sales</th><th>Cash Total</th><th>Online Total</th><th>Total Revenue</th></tr></thead>
+              <tbody id="adminAnalyticsBody"></tbody>
             </table>
           </div>
         </div>
@@ -268,6 +304,11 @@
           <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
             <button id="btnShiftLogin" class="btn btn-primary" onclick="submitShiftEvent('Login (Punch In)')">✅ Login (1/Day)</button>
             <button id="btnShiftLogout" class="btn btn-danger" onclick="submitShiftEvent('Logout (Punch Out)')">🚪 Logout (1/Day)</button>
+            <select id="leaveTypeSelect" class="form-control" style="width:auto; padding:8px 10px; font-size:13px;">
+              <option value="Leave">Leave</option>
+              <option value="Loss of Pay (LOP)">Loss of Pay (LOP)</option>
+            </select>
+            <input id="leaveReasonInput" class="form-control" style="width:auto; min-width:160px; padding:8px 10px; font-size:13px;" placeholder="Leave reason (optional)" />
             <button id="btnMarkLeave" class="btn btn-gold" onclick="markEmployeeLeave()">🗓 Mark Leave</button>
           </div>
           <div id="empPunchLimitNote" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
@@ -302,6 +343,16 @@
           </div>
         </div>
 
+        <div class="card hidden" id="adminLeaveDetailsCard">
+          <div class="card-title"><span>Admin Leave Tracking — Exact Dates & Reasons</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Employee Name</th><th>Leave Date</th><th>Leave Type</th><th>Reason</th><th>Action</th></tr></thead>
+              <tbody id="adminLeaveDetailsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-title"><span>Login, Logout & Leave Logs (Admin Can Play Video & Delete)</span></div>
           <div class="table-wrap">
@@ -316,7 +367,7 @@
       <!-- PRESCRIPTIONS (Rx - ADMIN FULL RIGHTS + DELETE WITH REASON) -->
       <section id="view-rx" class="hidden">
         <div class="card">
-          <div class="card-title"><span id="rxFormTitle">Add Eye Prescription (Rx — Admin Only)</span></div>
+          <div class="card-title"><span id="rxFormTitle">Add Eye Prescription (Rx)</span></div>
           <div id="rxMsg" class="alert alert-success hidden"></div>
           <input type="hidden" id="rxEditId" />
           <div class="row-2">
@@ -384,9 +435,10 @@
             <div class="form-group"><label>Customer Name</label><input id="bName" class="form-control" placeholder="Customer Name" /></div>
             <div class="form-group"><label>Contact Number (Customer No.)</label><input id="bPhone" class="form-control" type="tel" placeholder="10-digit mobile" /></div>
           </div>
-          <div class="row-2">
+          <div class="row-3">
             <div class="form-group"><label>Address</label><input id="bAddress" class="form-control" placeholder="Customer Address" /></div>
-            <div class="form-group"><label>Order Due Date</label><input id="bDueDate" class="form-control" type="date" /></div>
+            <div class="form-group"><label>Order Date (Billing Date) *</label><input id="bOrderDate" class="form-control" type="date" /></div>
+            <div class="form-group"><label>Expected Delivery Date (Due Date) *</label><input id="bDueDate" class="form-control" type="date" /></div>
           </div>
 
           <div class="role-tabs" style="margin-top:8px;">
@@ -414,9 +466,12 @@
             <div class="form-group"><label>Total Amount (₹)</label><input id="bTotalCalc" class="form-control" type="text" readonly value="₹2,800" /></div>
           </div>
 
-          <div class="row-3">
-            <div class="form-group"><label>Initial Amount Paid / Advance (₹)</label><input id="bAdvance" class="form-control" type="number" value="1000" oninput="calcBillTotals()" /></div>
-            <div class="form-group"><label>Remaining / Balance Amount (₹)</label><input id="bRemCalc" class="form-control" type="text" readonly value="₹1,800" /></div>
+          <div class="row-2">
+            <div class="form-group"><label>Advance Amount Paid (₹)</label><input id="bAdvance" class="form-control" type="number" value="1000" oninput="calcBillTotals()" /></div>
+            <div class="form-group"><label>Remaining Balance Paid (₹)</label><input id="bRemPaid" class="form-control" type="number" value="0" oninput="calcBillTotals()" /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>Balance Amount (₹)</label><input id="bRemCalc" class="form-control" type="text" readonly value="₹1,800" /></div>
             <div class="form-group">
               <label>Payment Mode</label>
               <select id="bMode" class="form-control">
@@ -430,7 +485,7 @@
           </div>
 
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-primary" style="flex:1;" onclick="createBill()">Generate & Save Bill</button>
+            <button id="btnGenerateBill" class="btn btn-primary" style="flex:1;" onclick="createBill()">Generate & Save Bill</button>
             <button class="btn btn-outline" onclick="openQrModal()">Skip / Show QR</button>
             <button class="btn btn-outline" onclick="resetBillForm()">Clear</button>
           </div>
@@ -656,7 +711,7 @@
       currentUser: null, loginRole: "owner", activeBill: null,
       lastGps: "Not captured", videoStream: null,
       recordedClipUrl: null, recordedClipDataUrl: null,
-      recordedClipLabel: "No clip recorded yet", showPasswords: false
+      recordedClipLabel: "No clip recorded yet", showPasswords: false, analyticsPeriod: "daily"
     };
 
     const clipStore = {};
@@ -677,11 +732,11 @@
 
     function loadLocal() {
       try {
-        state.users = JSON.parse(localStorage.getItem("guram_users_v8")) || DEFAULT_USERS;
-        state.attendance = JSON.parse(localStorage.getItem("guram_attendance_v8")) || [];
-        state.prescriptions = JSON.parse(localStorage.getItem("guram_rx_v8")) || [];
-        state.bills = JSON.parse(localStorage.getItem("guram_bills_v8")) || [];
-        state.auditLogs = JSON.parse(localStorage.getItem("guram_audit_v8")) || [];
+        state.users = JSON.parse(localStorage.getItem("guram_users_v9")) || DEFAULT_USERS;
+        state.attendance = JSON.parse(localStorage.getItem("guram_attendance_v9")) || [];
+        state.prescriptions = JSON.parse(localStorage.getItem("guram_rx_v9")) || [];
+        state.bills = JSON.parse(localStorage.getItem("guram_bills_v9")) || [];
+        state.auditLogs = JSON.parse(localStorage.getItem("guram_audit_v9")) || [];
       } catch (e) {
         state.users = [...DEFAULT_USERS];
         state.bills = [];
@@ -697,11 +752,11 @@
 
     function saveLocal() {
       try {
-        localStorage.setItem("guram_users_v8", JSON.stringify(state.users));
-        localStorage.setItem("guram_attendance_v8", JSON.stringify(state.attendance));
-        localStorage.setItem("guram_rx_v8", JSON.stringify(state.prescriptions));
-        localStorage.setItem("guram_bills_v8", JSON.stringify(state.bills));
-        localStorage.setItem("guram_audit_v8", JSON.stringify(state.auditLogs));
+        localStorage.setItem("guram_users_v9", JSON.stringify(state.users));
+        localStorage.setItem("guram_attendance_v9", JSON.stringify(state.attendance));
+        localStorage.setItem("guram_rx_v9", JSON.stringify(state.prescriptions));
+        localStorage.setItem("guram_bills_v9", JSON.stringify(state.bills));
+        localStorage.setItem("guram_audit_v9", JSON.stringify(state.auditLogs));
       } catch (e) {}
     }
 
@@ -792,9 +847,11 @@
       document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("userGreeting").textContent = user.role === "owner" ? "Administrative" : `${user.name} (Employee)`;
       document.getElementById("navStaff").classList.toggle("hidden", user.role !== "owner");
-      document.querySelector('[data-tab="rx"]').classList.toggle("hidden", user.role !== "owner");
+      
       document.getElementById("customerRecordsCard").classList.toggle("hidden", user.role !== "owner");
       document.getElementById("btnClearAllBills").classList.toggle("hidden", user.role !== "owner");
+      const anCard = document.getElementById("adminAnalyticsCard"); if (anCard) anCard.classList.toggle("hidden", user.role !== "owner");
+      const lvCard = document.getElementById("adminLeaveDetailsCard"); if (lvCard) lvCard.classList.toggle("hidden", user.role !== "owner");
       renderAll();
       syncFromCloud(false);
     }
@@ -807,10 +864,7 @@
     }
 
     function switchTab(tab) {
-      if (tab === "rx" && !isAdmin()) {
-        alert("Prescriptions are restricted to Administrative only.");
-        tab = "dashboard";
-      }
+
       ["dashboard", "attendance", "rx", "billing", "staff"].forEach(t => {
         const el = document.getElementById("view-" + t);
         if (el) el.classList.toggle("hidden", t !== tab);
@@ -1009,17 +1063,19 @@
     }
 
     function markEmployeeLeave() {
-      const reason = prompt("Enter reason for Leave (optional):", "Personal Leave");
-      if (reason === null) return;
+      const leaveTypeEl = document.getElementById("leaveTypeSelect");
+      const reasonEl = document.getElementById("leaveReasonInput");
+      const leaveType = leaveTypeEl ? leaveTypeEl.value : "Leave";
+      const reasonVal = reasonEl ? reasonEl.value.trim() : "";
       const now = new Date();
       const row = {
         id: "LV-" + Date.now(),
         userName: state.currentUser.name,
         phone: state.currentUser.phone,
-        type: "Leave",
+        type: leaveType,
         dateKey: getTodayDateKey(),
         dateTime: now.toLocaleString("en-IN"),
-        location: reason.trim() || "Leave Marked",
+        location: reasonVal || "No reason provided",
         videoStatus: "-",
         videoDataUrl: "",
         createdAt: now.toISOString()
@@ -1027,9 +1083,10 @@
       state.attendance.unshift(row);
       saveLocal();
       pushToCloud("Attendance", row);
+      if (reasonEl) reasonEl.value = "";
       renderAll();
       const msg = document.getElementById("attMsg");
-      msg.textContent = `Leave marked for ${row.userName} (${row.dateKey})`;
+      msg.textContent = `${leaveType} marked for ${row.userName} (${row.dateKey})`;
       msg.classList.remove("hidden");
     }
 
@@ -1068,7 +1125,66 @@
       if (!isAdmin() && hasEmployeePunchedToday(state.currentUser.phone, eventType)) {
         const label = eventType === "Login (Punch In)" ? "Login" : "Logout";
         alert(`You have already used your ${label} limit (1 per day). Ask Admin to reset it if a change is required.`);
-        updateAttendanceButtons();
+  
+      // Admin Leave Tracking Details
+      const lvBody = document.getElementById("adminLeaveDetailsBody");
+      if (lvBody) {
+        const leaves = state.attendance.filter(a => a.type === "Leave" || a.type === "Loss of Pay (LOP)");
+        lvBody.innerHTML = leaves.map(a => `
+          <tr>
+            <td><strong>${a.userName}</strong></td>
+            <td>${a.dateKey || a.dateTime}</td>
+            <td><span class="badge ${a.type.includes('LOP') ? 'badge-inactive' : 'badge-partial'}">${a.type}</span></td>
+            <td>${a.location || "-"}</td>
+            <td>${isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${a.id}')">Delete</button>` : "-"}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No leave records found.</td></tr>`;
+      }
+
+      // Admin-Only Analytics
+      const anBody = document.getElementById("adminAnalyticsBody");
+      if (anBody && isAdmin()) {
+        const period = state.analyticsPeriod || "daily";
+        const pLabel = period === "daily" ? "Daily" : (period === "weekly" ? "Weekly" : "Monthly");
+        document.getElementById("anSalesLabel").textContent = `Total Number of Sales (${pLabel})`;
+        document.getElementById("anRevLabel").textContent = `Total Business Revenue (${pLabel})`;
+        const groupMap = {};
+        state.bills.forEach(b => {
+          const dk = getBillDateKey(b);
+          let key = dk;
+          if (period === "monthly") key = dk.slice(0, 7);
+          else if (period === "weekly") {
+            const dt = new Date(dk + "T00:00:00");
+            if (!isNaN(dt)) {
+              const day = dt.getDay();
+              const diff = dt.getDate() - day + (day === 0 ? -6 : 1);
+              const mon = new Date(dt.setDate(diff));
+              key = "Week of " + `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,"0")}-${String(mon.getDate()).padStart(2,"0")}`;
+            }
+          }
+          if (!groupMap[key]) groupMap[key] = { count: 0, cash: 0, online: 0, total: 0 };
+          const amt = Number(b.grandTotal || 0);
+          groupMap[key].count += 1;
+          groupMap[key].total += amt;
+          if (isOnlineMode(b.paymentMode)) groupMap[key].online += amt;
+          else groupMap[key].cash += amt;
+        });
+        const totalCount = state.bills.length;
+        const totalRev = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+        document.getElementById("anSalesCount").textContent = totalCount;
+        document.getElementById("anRevenue").textContent = "₹" + totalRev.toLocaleString("en-IN");
+        anBody.innerHTML = Object.entries(groupMap).sort((a,b) => b[0].localeCompare(a[0])).map(([k, v]) => `
+          <tr>
+            <td><strong>${k}</strong></td>
+            <td>${v.count}</td>
+            <td>₹${v.cash.toLocaleString("en-IN")}</td>
+            <td>₹${v.online.toLocaleString("en-IN")}</td>
+            <td><strong>₹${v.total.toLocaleString("en-IN")}</strong></td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No Business</td></tr>`;
+      }
+
+      updateAttendanceButtons();
         return;
       }
       const now = new Date();
@@ -1123,7 +1239,7 @@
     /* PRESCRIPTIONS (ADMIN ONLY + EDIT + DELETE WITH REASON) */
     function resetRxForm() {
       document.getElementById("rxEditId").value = "";
-      document.getElementById("rxFormTitle").textContent = "Add Eye Prescription (Rx — Admin Only)";
+      document.getElementById("rxFormTitle").textContent = "Add Eye Prescription (Rx)";
       ["rxName","rxPhone","rxAddress","odSph","odCyl","odAxis","odAdd","odPd","osSph","osCyl","osAxis","osAdd","osPd","rxLens","rxFrame"].forEach(id => {
         document.getElementById(id).value = "";
       });
@@ -1169,7 +1285,7 @@
     }
 
     function saveRx() {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      if (document.getElementById("rxEditId").value && !isAdmin()) { alert("Only Admin can edit existing prescriptions."); return; }
       const editId = document.getElementById("rxEditId").value;
       const row = {
         id: editId || ("RX-" + Date.now()),
@@ -1227,14 +1343,16 @@
       const disc = Number(document.getElementById("bDisc").value) || 0;
       const gstRate = Number(document.getElementById("bGst").value) || 0;
       const advance = Number(document.getElementById("bAdvance").value) || 0;
+      const remPaid = Number(document.getElementById("bRemPaid")?.value) || 0;
       const subtotal = frameCharge + lensCharge;
       const taxable = Math.max(0, subtotal - disc);
       const gst = Number((taxable * gstRate / 100).toFixed(2));
       const grandTotal = Math.round(taxable + gst);
-      const rem = Math.max(0, grandTotal - advance);
+      const totalPaid = advance + remPaid;
+      const rem = Math.max(0, grandTotal - totalPaid);
       document.getElementById("bTotalCalc").value = "₹" + grandTotal.toLocaleString("en-IN");
-      document.getElementById("bRemCalc").value = rem === 0 ? "₹0 (No Balance)" : "₹" + rem.toLocaleString("en-IN");
-      return { frameCharge, lensCharge, subtotal, disc, gst, grandTotal, advance, rem };
+      document.getElementById("bRemCalc").value = rem === 0 ? "No Due / 0 Balance" : "₹" + rem.toLocaleString("en-IN");
+      return { frameCharge, lensCharge, subtotal, disc, gst, grandTotal, advance, remPaid, totalPaid, rem };
     }
 
     function nextBillNumber() {
@@ -1251,14 +1369,18 @@
     function resetBillForm() {
       document.getElementById("bEditBillNo").value = "";
       document.getElementById("billFormTitle").textContent = "Create GST Bill — Frame & Lens Separate";
-      ["bName","bPhone","bAddress","bDueDate","bFrameName","bLensName"].forEach(id => document.getElementById(id).value = "");
+      ["bName","bPhone","bAddress","bOrderDate","bDueDate","bFrameName","bLensName"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      const od = document.getElementById("bOrderDate"); if (od) od.value = getTodayDateKey();
+      const rp = document.getElementById("bRemPaid"); if (rp) rp.value = "0";
+      const gb = document.getElementById("btnGenerateBill"); if (gb) gb.disabled = false;
       document.getElementById("bFrameCharge").value = "1500";
       document.getElementById("bLensCharge").value = "1000";
       document.getElementById("bDisc").value = "0";
       document.getElementById("bGst").value = "12";
       document.getElementById("bAdvance").value = "1000";
       document.getElementById("billErr").classList.add("hidden");
-      calcBillTotals();
+      const _od = document.getElementById('bOrderDate'); if (_od) _od.value = getTodayDateKey();
+    calcBillTotals();
     }
 
     function editBill(billNo) {
@@ -1269,7 +1391,9 @@
       document.getElementById("bName").value = b.customerName || "";
       document.getElementById("bPhone").value = b.phone || "";
       document.getElementById("bAddress").value = b.address || "";
+      const od = document.getElementById("bOrderDate"); if (od) od.value = b.orderDate || b.dateKey || getTodayDateKey();
       document.getElementById("bDueDate").value = b.dueDate || "";
+      const rp = document.getElementById("bRemPaid"); if (rp) rp.value = b.remPaid ?? 0;
       document.getElementById("bFrameName").value = b.frameName || "";
       document.getElementById("bFrameCharge").value = b.frameCharge ?? 0;
       document.getElementById("bLensName").value = b.lensName || "";
@@ -1277,40 +1401,65 @@
       document.getElementById("bDisc").value = b.discount ?? 0;
       document.getElementById("bAdvance").value = b.advance ?? 0;
       document.getElementById("bMode").value = b.paymentMode || "PhonePe QR (App)";
-      calcBillTotals();
+      const _od = document.getElementById('bOrderDate'); if (_od) _od.value = getTodayDateKey();
+    calcBillTotals();
       switchTab("billing");
     }
 
     function createBill() {
       const t = calcBillTotals();
       const editNo = document.getElementById("bEditBillNo").value;
-      const customerName = document.getElementById("bName").value.trim() || "Walk-in Customer";
+      const customerName = document.getElementById("bName").value.trim();
       const phone = document.getElementById("bPhone").value.trim();
+      const orderDate = document.getElementById("bOrderDate")?.value || "";
+      const dueDate = document.getElementById("bDueDate")?.value || "";
       const frameName = document.getElementById("bFrameName").value.trim() || "Frame";
       const lensName = document.getElementById("bLensName").value.trim() || "Lens";
       const errEl = document.getElementById("billErr");
       errEl.classList.add("hidden");
 
+      const missing = [];
+      if (!customerName) missing.push("Name");
+      if (!phone) missing.push("Contact Number");
+      if (!orderDate) missing.push("Billing Date (Order Date)");
+      if (!dueDate) missing.push("Due Date (Expected Delivery Date)");
+      if (missing.length > 0) {
+        errEl.textContent = `Please fill mandatory fields: ${missing.join(", ")}.`;
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!/^\d{10}$/.test(phone)) {
+        errEl.textContent = "Invalid Mobile Number: Please enter a valid 10-digit contact number.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
       if (!editNo) {
         const dup = state.bills.find(b =>
           String(b.phone || "") === phone &&
+          String(b.orderDate || b.dateKey || "") === orderDate &&
           String(b.frameName || "") === frameName &&
           String(b.lensName || "") === lensName &&
           Number(b.grandTotal || 0) === t.grandTotal
         );
         if (dup) {
-          errEl.textContent = `Duplicate bill blocked: Bill #${dup.billNo} already exists for this purchase.`;
+          errEl.textContent = `Duplicate bill blocked: Bill #${dup.billNo} was already generated for this purchase.`;
           errEl.classList.remove("hidden");
           return;
         }
       }
 
+      const genBtn = document.getElementById("btnGenerateBill");
+      if (genBtn) genBtn.disabled = true;
+
       const billNo = editNo || nextBillNumber();
       const existing = editNo ? state.bills.find(b => String(b.billNo) === String(editNo)) : null;
       const row = {
         billNo,
+        dateKey: orderDate,
+        orderDate: orderDate,
         dateTime: existing ? existing.dateTime : new Date().toLocaleString("en-IN"),
-        dueDate: document.getElementById("bDueDate").value || "Within 2 days",
+        dueDate: dueDate,
         customerName,
         phone,
         address: document.getElementById("bAddress").value.trim() || "Bengaluru",
@@ -1325,10 +1474,12 @@
         gst: t.gst,
         grandTotal: t.grandTotal,
         advance: t.advance,
+        remPaid: t.remPaid,
+        totalPaid: t.totalPaid,
         balanceDue: t.rem,
         refunded: existing ? Number(existing.refunded || 0) : 0,
         paymentMode: document.getElementById("bMode").value,
-        status: t.rem === 0 ? "No Balance" : "Partially Paid"
+        status: t.rem === 0 ? "No Due / 0 Balance" : "Partially Paid"
       };
 
       if (editNo) {
@@ -1363,7 +1514,9 @@
       }
       b.advance = Number(b.advance || 0) + paidNow;
       b.balanceDue = Math.max(0, rem - paidNow);
-      b.status = b.balanceDue === 0 ? "No Balance" : "Partially Paid";
+      b.remPaid = Number(b.remPaid || 0) + paidNow;
+      b.totalPaid = Number(b.advance || 0) + b.remPaid;
+      b.status = b.balanceDue === 0 ? "No Due / 0 Balance" : "Partially Paid";
       state.bills[idx] = b;
       saveLocal();
       pushToCloud("Bills", b);
@@ -1547,16 +1700,54 @@
       renderAll();
     }
 
+    function setAnalyticsPeriod(period) {
+      state.analyticsPeriod = period;
+      ["daily", "weekly", "monthly"].forEach(p => {
+        const el = document.getElementById("anTab" + p.charAt(0).toUpperCase() + p.slice(1));
+        if (el) {
+          el.classList.toggle("btn-primary", p === period);
+          el.classList.toggle("btn-outline", p !== period);
+        }
+      });
+      renderAll();
+    }
+
+    function getBillDateKey(b) {
+      if (b.orderDate) return b.orderDate;
+      if (b.dateKey) return b.dateKey;
+      if (b.dateTime) {
+        const parts = String(b.dateTime).split(",")[0].split("/");
+        if (parts.length === 3) return `${parts[2].trim()}-${parts[1].padStart(2,"0")}-${parts[0].padStart(2,"0")}`;
+      }
+      return getTodayDateKey();
+    }
+
+    function isOnlineMode(mode) {
+      const m = String(mode || "").toLowerCase();
+      return !m.includes("cash");
+    }
+
     function renderAll() {
-      const totalSales = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-      const totalDue = state.bills.reduce((s, b) => s + Number(b.balanceDue || 0), 0);
-      document.getElementById("kpiSales").textContent = "₹" + totalSales.toLocaleString("en-IN");
-      document.getElementById("kpiRx").textContent = state.prescriptions.length;
-      document.getElementById("kpiDue").textContent = "₹" + totalDue.toLocaleString("en-IN");
-      document.getElementById("kpiAtt").textContent = state.attendance.length;
+      const dashDateEl = document.getElementById("dashDate");
+      if (dashDateEl && !dashDateEl.value) dashDateEl.value = getTodayDateKey();
+      const selectedDate = dashDateEl ? dashDateEl.value : getTodayDateKey();
+      const dayBills = state.bills.filter(b => getBillDateKey(b) === selectedDate);
+
+      const noBizEl = document.getElementById("noBusinessBanner");
+      if (noBizEl) noBizEl.classList.toggle("hidden", dayBills.length > 0);
+
+      const daySales = dayBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+      const dayCash = dayBills.filter(b => !isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+      const dayOnline = dayBills.filter(b => isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+      const dayDue = dayBills.reduce((s, b) => s + Number(b.balanceDue || 0), 0);
+
+      document.getElementById("kpiSales").textContent = dayBills.length === 0 ? "No Business" : "₹" + daySales.toLocaleString("en-IN");
+      document.getElementById("kpiCash").textContent = "₹" + dayCash.toLocaleString("en-IN");
+      document.getElementById("kpiOnline").textContent = "₹" + dayOnline.toLocaleString("en-IN");
+      document.getElementById("kpiDue").textContent = "₹" + dayDue.toLocaleString("en-IN");
 
       const perfMap = {};
-      state.bills.forEach(b => {
+      dayBills.forEach(b => {
         const staff = b.billedBy || "Staff";
         if (!perfMap[staff]) perfMap[staff] = { count: 0, gross: 0, refunds: 0, due: 0 };
         const ref = Number(b.refunded || 0);
@@ -1611,7 +1802,7 @@
         </tr>`;
       };
 
-      document.getElementById("recentBillsBody").innerHTML = state.bills.map(b => {
+      document.getElementById("recentBillsBody").innerHTML = dayBills.map(b => {
         const rem = Number(b.balanceDue || 0);
         const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
         return `
@@ -1631,7 +1822,7 @@
             </div>
           </td>
         </tr>`;
-      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No bills yet.</td></tr>`;
+      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No Business on selected date.</td></tr>`;
 
       document.getElementById("billInitialBody").innerHTML = state.bills.map(b => billRowHtml(b, "initial")).join("") || `<tr><td colspan="6" style="color:var(--muted);">No saved bills yet.</td></tr>`;
       document.getElementById("billBalanceBody").innerHTML = state.bills.filter(b => Number(b.balanceDue || 0) > 0).map(b => billRowHtml(b, "balance")).join("") || `<tr><td colspan="6" style="color:var(--muted);">No pending balance bills.</td></tr>`;
@@ -1660,7 +1851,7 @@
         if (selMonth !== "all" && m !== selMonth) return;
         const name = a.userName || "Staff";
         if (!sumMap[name]) sumMap[name] = { presentDays: new Set(), leaveDays: new Set() };
-        if (a.type === "Leave") sumMap[name].leaveDays.add(dKey || a.id);
+        if (a.type === "Leave" || a.type === "Loss of Pay (LOP)") sumMap[name].leaveDays.add(dKey || a.id);
         else if (a.type === "Login (Punch In)") sumMap[name].presentDays.add(dKey || a.id);
       });
       const periodLabel = selMonth === "all" ? "Jan 1 - Dec 31" : `Month ${selMonth}`;
@@ -1728,11 +1919,71 @@
           </td>
         </tr>`;
       }).join("");
+
+      // Admin Leave Tracking Details
+      const lvBody = document.getElementById("adminLeaveDetailsBody");
+      if (lvBody) {
+        const leaves = state.attendance.filter(a => a.type === "Leave" || a.type === "Loss of Pay (LOP)");
+        lvBody.innerHTML = leaves.map(a => `
+          <tr>
+            <td><strong>${a.userName}</strong></td>
+            <td>${a.dateKey || a.dateTime}</td>
+            <td><span class="badge ${a.type.includes('LOP') ? 'badge-inactive' : 'badge-partial'}">${a.type}</span></td>
+            <td>${a.location || "-"}</td>
+            <td>${isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${a.id}')">Delete</button>` : "-"}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No leave records found.</td></tr>`;
+      }
+
+      // Admin-Only Analytics
+      const anBody = document.getElementById("adminAnalyticsBody");
+      if (anBody && isAdmin()) {
+        const period = state.analyticsPeriod || "daily";
+        const pLabel = period === "daily" ? "Daily" : (period === "weekly" ? "Weekly" : "Monthly");
+        document.getElementById("anSalesLabel").textContent = `Total Number of Sales (${pLabel})`;
+        document.getElementById("anRevLabel").textContent = `Total Business Revenue (${pLabel})`;
+        const groupMap = {};
+        state.bills.forEach(b => {
+          const dk = getBillDateKey(b);
+          let key = dk;
+          if (period === "monthly") key = dk.slice(0, 7);
+          else if (period === "weekly") {
+            const dt = new Date(dk + "T00:00:00");
+            if (!isNaN(dt)) {
+              const day = dt.getDay();
+              const diff = dt.getDate() - day + (day === 0 ? -6 : 1);
+              const mon = new Date(dt.setDate(diff));
+              key = "Week of " + `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,"0")}-${String(mon.getDate()).padStart(2,"0")}`;
+            }
+          }
+          if (!groupMap[key]) groupMap[key] = { count: 0, cash: 0, online: 0, total: 0 };
+          const amt = Number(b.grandTotal || 0);
+          groupMap[key].count += 1;
+          groupMap[key].total += amt;
+          if (isOnlineMode(b.paymentMode)) groupMap[key].online += amt;
+          else groupMap[key].cash += amt;
+        });
+        const totalCount = state.bills.length;
+        const totalRev = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+        document.getElementById("anSalesCount").textContent = totalCount;
+        document.getElementById("anRevenue").textContent = "₹" + totalRev.toLocaleString("en-IN");
+        anBody.innerHTML = Object.entries(groupMap).sort((a,b) => b[0].localeCompare(a[0])).map(([k, v]) => `
+          <tr>
+            <td><strong>${k}</strong></td>
+            <td>${v.count}</td>
+            <td>₹${v.cash.toLocaleString("en-IN")}</td>
+            <td>₹${v.online.toLocaleString("en-IN")}</td>
+            <td><strong>₹${v.total.toLocaleString("en-IN")}</strong></td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No Business</td></tr>`;
+      }
+
       updateAttendanceButtons();
     }
 
     loadLocal();
     startClock();
+    const _od = document.getElementById('bOrderDate'); if (_od) _od.value = getTodayDateKey();
     calcBillTotals();
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
