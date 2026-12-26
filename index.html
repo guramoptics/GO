@@ -119,12 +119,31 @@
     button:disabled, .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; filter: grayscale(100%); }
     .meta-box { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--navy); margin-bottom: 10px; }
 
+    .inv-table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 12px; }
+    .inv-table th, .inv-table td { border: 1px solid #0B2D59; padding: 6px 8px; text-align: left; }
+    .inv-table th { background: #F3EBDC; color: #0B2D59; font-weight: 700; }
+    .inv-grid-2 { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #0B2D59; margin-bottom: 10px; font-size: 12px; }
+    .inv-grid-cell { padding: 7px 9px; border: 0.5px solid #CBD5E1; }
+
     @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #FFF !important; padding: 0 !important; }
       body * { visibility: hidden; }
       #invoiceModal, #invoiceModal * { visibility: visible; }
-      #invoiceModal { position: absolute; inset: 0; background: #FFF; padding: 0; }
+      #invoiceModal { position: static !important; inset: auto !important; background: #FFF !important; padding: 0 !important; }
       .no-print { display: none !important; }
-      .modal-card { max-width: 100%; max-height: none; overflow: visible; box-shadow: none; padding: 0; }
+      .modal-card { position: static !important; max-width: 100% !important; width: 100% !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+      .inv-box { border: 1.5px solid #0B2D59 !important; padding: 10px !important; border-radius: 0 !important; }
+      .inv-table th { background: #F3EBDC !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .inv-head { border-bottom: 2px solid #B8892D !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    body.thermal-print #invoiceModal .modal-card { max-width: 80mm !important; font-size: 10px !important; }
+    body.thermal-print .inv-table th, body.thermal-print .inv-table td { padding: 3px 4px !important; font-size: 9px !important; }
+    @media print {
+      .hide-on-print { display: none !important; }
+      body.thermal-print @page { size: 80mm auto; margin: 2mm; }
+      body.thermal-print #invoiceModal .inv-box { border: 1px dashed #000 !important; padding: 4px !important; }
     }
   </style>
 </head>
@@ -233,12 +252,13 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-outline btn-sm" onclick="switchTab('rx')">+ New Rx</button>
               <button class="btn btn-primary btn-sm" onclick="switchTab('billing')">+ New Bill</button>
+              <button class="btn btn-danger btn-sm hidden" id="btnBulkDeleteBills" onclick="bulkDeleteBills()">Delete Selected Bills</button>
               <button class="btn btn-danger btn-sm" id="btnClearAllBills" onclick="clearAllBillingDetails()">Clear All Billing</button>
             </div>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Bill No</th><th>Customer</th><th>Billed By</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th class="admin-bulk-col hidden"><input type="checkbox" id="selAllBills" onchange="toggleSelectAllBills(this)" /></th><th>Bill No</th><th>Customer</th><th>Billed By</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody id="recentBillsBody"></tbody>
             </table>
           </div>
@@ -410,10 +430,10 @@
         </div>
 
         <div class="card">
-          <div class="card-title"><span>Saved Prescriptions Directory</span></div>
+          <div class="card-title"><span>Saved Prescriptions Directory</span><button class="btn btn-danger btn-sm hidden" id="btnBulkDeleteRx" onclick="bulkDeleteRx()">Delete Selected Rx</button></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Customer</th><th>Phone</th><th>OD (R)</th><th>OS (L)</th><th>Lens</th><th>Action</th></tr></thead>
+              <thead><tr><th class="admin-bulk-col hidden"><input type="checkbox" id="selAllRx" onchange="toggleSelectAllRx(this)" /></th><th>Customer</th><th>Phone</th><th>OD (R)</th><th>OS (L)</th><th>Lens</th><th>Action</th></tr></thead>
               <tbody id="rxBody"></tbody>
             </table>
           </div>
@@ -452,12 +472,7 @@
             <div class="form-group"><label>Expected Delivery Date (Due Date) *</label><input id="bDueDate" class="form-control" type="date" /></div>
           </div>
 
-          <div class="form-group">
-            <label>Link Eye Prescription (Rx)</label>
-            <select id="bRxSelect" class="form-control" onchange="document.getElementById('bLinkedRxId').value = this.value">
-              <option value="">-- Select Customer Prescription (Optional / Auto-linked) --</option>
-            </select>
-          </div>
+          <div id="bRxLinkBadge" class="meta-box hidden" style="margin-bottom:8px; padding:6px 10px;"></div>
 
           <div class="role-tabs" style="margin-top:8px;">
             <button type="button" id="tabFrameOpt" class="role-tab active" onclick="setBillingItemTab('frame')">1. Frame & Charges</button>
@@ -542,15 +557,7 @@
               <tbody id="customerBody"></tbody>
             </table>
           </div>
-          <div style="margin-top:12px;">
-            <div style="font-size:12px; font-weight:700; color:var(--navy); margin-bottom:6px;">Deleted Records / Audit Comments Log</div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Type</th><th>Ref / Name</th><th>Reason / Comment</th><th>Deleted By</th><th>Date</th></tr></thead>
-                <tbody id="auditBody"></tbody>
-              </table>
-            </div>
-          </div>
+
         </div>
       </section>
 
@@ -580,6 +587,56 @@
           </div>
         </div>
       </section>
+
+      <!-- APP ACTIVITY LOG (ADMIN ONLY - CENTRALISED) -->
+      <section id="view-activity" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>APP ACTIVITY LOG — Centralised Audit &amp; Employee Tracking</span>
+            <span style="font-size:11px; color:var(--muted);">Admin Only • Tamper-Resistant</span>
+          </div>
+          <div class="row-3" style="margin-bottom:10px;">
+            <div class="form-group"><label>Search (Customer / Ref / Action)</label><input id="actSearch" class="form-control" placeholder="Search logs..." oninput="renderActivityLog()" /></div>
+            <div class="form-group"><label>Filter by Date</label><input id="actDate" class="form-control" type="date" onchange="renderActivityLog()" /></div>
+            <div class="form-group"><label>Filter by Action Type</label>
+              <select id="actType" class="form-control" onchange="renderActivityLog()">
+                <option value="">All Actions</option>
+                <option value="Create">Create</option>
+                <option value="Edit">Edit</option>
+                <option value="Update">Update</option>
+                <option value="Delete">Delete</option>
+                <option value="Login">Login</option>
+                <option value="Logout">Logout</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2" style="margin-bottom:10px;">
+            <div class="form-group"><label>Filter by Employee / Tech Username</label>
+              <select id="actUser" class="form-control" onchange="renderActivityLog()">
+                <option value="">All Employees / Users</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearActivityFilters()">Reset Filters</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th>Employee / Tech</th>
+                  <th>Module</th>
+                  <th>Action Type</th>
+                  <th>Activity / Ref</th>
+                  <th>Prev → Updated</th>
+                </tr>
+              </thead>
+              <tbody id="activityLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
 
     <nav class="bottom-nav">
@@ -587,6 +644,7 @@
       <button class="nav-btn" data-tab="attendance" onclick="switchTab('attendance')"><span>📍</span>Attendance</button>
       <button class="nav-btn" data-tab="rx" onclick="switchTab('rx')"><span>👓</span>Prescriptions</button>
       <button class="nav-btn" data-tab="billing" onclick="switchTab('billing')"><span>🧾</span>Billing</button>
+      <button class="nav-btn hidden" id="navActivity" data-tab="activity" onclick="switchTab('activity')"><span>📋</span>Activity Log</button>
       <button class="nav-btn hidden" id="navStaff" data-tab="staff" onclick="switchTab('staff')"><span>👥</span>Staff</button>
     </nav>
   </div>
@@ -684,13 +742,24 @@
   <!-- INVOICE MODAL -->
   <div id="invoiceModal" class="modal-bg hidden">
     <div class="modal-card">
-      <div class="no-print" style="display:flex; justify-content:space-between; margin-bottom:12px;">
-        <strong style="color:var(--navy);">Invoice Preview</strong>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" onclick="editActiveBillFromInvoice()">Edit Bill</button>
-          <button class="btn btn-gold btn-sm" onclick="window.print()">Print / Save PDF</button>
-          <button class="btn btn-primary btn-sm" onclick="shareWhatsApp()">Share WhatsApp</button>
-          <button class="btn btn-outline btn-sm" onclick="closeInvoice()">Close</button>
+      <div class="no-print" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px; background:var(--cream); padding:10px; border-radius:8px; border:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="color:var(--navy);">Invoice &amp; Print Options</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="editActiveBillFromInvoice()">Edit Bill</button>
+            <button class="btn btn-gold btn-sm" onclick="printSelectedDocs()">Print / Save PDF</button>
+            <button class="btn btn-primary btn-sm" onclick="shareWhatsApp()">Share WhatsApp</button>
+            <button class="btn btn-outline btn-sm" onclick="closeInvoice()">Close</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-size:12px; color:var(--navy);">
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkPrintBill" checked onchange="syncPrintCheckboxes('bill')" /> Print Customer Bill</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkPrintRx" onchange="syncPrintCheckboxes('rx')" /> Print Eye Prescription</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkPrintBoth" onchange="syncPrintCheckboxes('both')" /> Print Both Bill &amp; Prescription</label>
+          <select id="printPaperMode" class="form-control" style="width:auto; padding:4px 8px; font-size:12px;">
+            <option value="a4">A4 Standard</option>
+            <option value="thermal">Thermal (80mm Compact)</option>
+          </select>
         </div>
       </div>
       <div id="invoiceContent" class="inv-box"></div>
@@ -965,6 +1034,10 @@
       document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("userGreeting").textContent = user.role === "owner" ? "Administrative" : `${user.name} (Employee)`;
       document.getElementById("navStaff").classList.toggle("hidden", user.role !== "owner");
+      const navAct = document.getElementById("navActivity"); if (navAct) navAct.classList.toggle("hidden", user.role !== "owner");
+      const bDelB = document.getElementById("btnBulkDeleteBills"); if (bDelB) bDelB.classList.toggle("hidden", user.role !== "owner");
+      const bDelR = document.getElementById("btnBulkDeleteRx"); if (bDelR) bDelR.classList.toggle("hidden", user.role !== "owner");
+      document.querySelectorAll(".admin-bulk-col").forEach(el => el.classList.toggle("hidden", user.role !== "owner"));
       
       document.getElementById("customerRecordsCard").classList.toggle("hidden", user.role !== "owner");
       document.getElementById("btnClearAllBills").classList.toggle("hidden", user.role !== "owner");
@@ -983,7 +1056,7 @@
 
     function switchTab(tab) {
 
-      ["dashboard", "attendance", "rx", "billing", "staff"].forEach(t => {
+      ["dashboard", "attendance", "rx", "billing", "activity", "staff"].forEach(t => {
         const el = document.getElementById("view-" + t);
         if (el) el.classList.toggle("hidden", t !== tab);
       });
@@ -991,6 +1064,7 @@
         b.classList.toggle("active", b.dataset.tab === tab);
       });
       if (tab === "billing") calcBillTotals();
+      if (tab === "activity") renderActivityLog();
     }
 
     /* QR MODAL */
@@ -1366,7 +1440,6 @@
     }
 
     function editRx(id) {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
       const r = state.prescriptions.find(x => x.id === id);
       if (!r) return;
       document.getElementById("rxEditId").value = r.id;
@@ -1391,7 +1464,6 @@
     }
 
     function deleteRx(id) {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
       const r = state.prescriptions.find(x => x.id === id);
       if (!r) return;
       const reason = prompt(`Reason for deleting prescription for ${r.customerName}:`);
@@ -1404,7 +1476,7 @@
     }
 
     function saveRx() {
-      if (document.getElementById("rxEditId").value && !isAdmin()) { alert("Only Admin can edit existing prescriptions."); return; }
+      
       const editId = document.getElementById("rxEditId").value;
       const row = {
         id: editId || ("RX-" + Date.now()),
@@ -1689,27 +1761,55 @@
       const cleanPhone = String(b.phone || "").replace(/\D/g, "");
       const linkedRx = (b.rxId ? state.prescriptions.find(r => r.id === b.rxId) : null) ||
                        state.prescriptions.find(r => String(r.phone || "").replace(/\D/g, "") === cleanPhone);
-      const cgst = (Number(b.gst) / 2).toFixed(2);
+      const gstTotal = Number(b.gst || 0);
+      const cgst = (gstTotal / 2).toFixed(2);
+      const sgst = (gstTotal / 2).toFixed(2);
       const totalPaid = Number(b.totalPaid ?? (Number(b.advance || 0) + Number(b.remPaid || 0)));
       const balAmt = Number(b.balanceDue || 0);
       const balText = balAmt === 0 ? "No Due / ₹0" : `₹${balAmt}`;
       const billDate = b.orderDate || b.dateKey || b.dateTime;
+      const frameAmt = Number(b.frameCharge ?? 0);
+      const lensAmt = Number(b.lensCharge ?? 0);
+      const discAmt = Number(b.discount ?? 0);
 
-      const rxHtml = linkedRx ? `
-        <div class="inv-section">
-          <div class="inv-sec-head">Linked Eye Prescription (Rx) — ${linkedRx.doctor || "Dr. G.N. Patil"}</div>
-          <div><strong>Right Eye (OD):</strong> SPH ${linkedRx.odSph||"-"} | CYL ${linkedRx.odCyl||"-"} | AXIS ${linkedRx.odAxis||"-"} | ADD ${linkedRx.odAdd||"-"} | PD ${linkedRx.odPd||"-"}</div>
-          <div><strong>Left Eye (OS):</strong> SPH ${linkedRx.osSph||"-"} | CYL ${linkedRx.osCyl||"-"} | AXIS ${linkedRx.osAxis||"-"} | ADD ${linkedRx.osAdd||"-"} | PD ${linkedRx.osPd||"-"}</div>
-        </div>` : "";
+      const rxTableHtml = linkedRx ? `
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Eye</th>
+              <th>SPH</th>
+              <th>CYL</th>
+              <th>AXIS</th>
+              <th>ADD</th>
+              <th>P.D. (mm)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Right (O.D.)</strong></td>
+              <td>${linkedRx.odSph || "-"}</td>
+              <td>${linkedRx.odCyl || "-"}</td>
+              <td>${linkedRx.odAxis || "-"}</td>
+              <td>${linkedRx.odAdd || "-"}</td>
+              <td>${linkedRx.odPd || "-"}</td>
+            </tr>
+            <tr>
+              <td><strong>Left (O.S.)</strong></td>
+              <td>${linkedRx.osSph || "-"}</td>
+              <td>${linkedRx.osCyl || "-"}</td>
+              <td>${linkedRx.osAxis || "-"}</td>
+              <td>${linkedRx.osAdd || "-"}</td>
+              <td>${linkedRx.osPd || "-"}</td>
+            </tr>
+          </tbody>
+        </table>` : "";
 
-      const termsHtml = `
-        <div class="inv-section" style="font-size:10px; line-height:1.45; color:#334155;">
-          <div class="inv-sec-head">Terms & Conditions</div>
-          ${TERMS_AND_CONDITIONS.map(t => `<div>${t}</div>`).join("")}
-          <div style="text-align:center; font-weight:800; color:var(--navy); font-size:11px; margin-top:8px;">THANK YOU FOR CHOOSING GURAM OPTICS!</div>
-        </div>`;
+      const termsRowsHtml = TERMS_AND_CONDITIONS.map((t, idx) => {
+        const clean = t.replace(/^\d+\.\s*/, "");
+        return `<tr><td style="width:36px; text-align:center;">${idx + 1}</td><td>${clean}</td></tr>`;
+      }).join("");
 
-      document.getElementById("invoiceContent").innerHTML = `
+      document.getElementById("invoiceContent").innerHTML = `<div id="printBillSection">
         <div class="inv-head">
           <div>
             <div class="inv-title">GURAM OPTICS</div>
@@ -1723,23 +1823,93 @@
             Billed By: ${b.billedBy || "-"}
           </div>
         </div>
-        <div class="inv-section">
-          <div class="inv-sec-head">Customer Details</div>
-          <div><strong>Name:</strong> ${b.customerName}</div>
-          <div><strong>Phone Number:</strong> ${b.phone || "-"}</div>
-          <div><strong>Address:</strong> ${b.address || "-"}</div>
-        </div>
-        ${rxHtml}
-        <div class="inv-section">
-          <div class="inv-sec-head">Billing Summary</div>
-          <div>Frame: ${b.frameName || "-"} — ₹${b.frameCharge ?? 0}</div>
-          <div>Lens: ${b.lensName || "-"} — ₹${b.lensCharge ?? 0}</div>
-          <div>Discount: ₹${b.discount || 0} | CGST: ₹${cgst} | SGST: ₹${cgst}</div>
-          <div style="margin-top:6px;"><strong>Total Bill Amount: ₹${b.grandTotal}</strong></div>
-          <div><strong>Amount Paid: ₹${totalPaid}</strong> | <strong>Balance Amount: ${balText}</strong></div>
-          <div>Payment Mode: ${b.paymentMode || "-"}</div>
-        </div>
-        ${termsHtml}
+
+        <table class="inv-table">
+          <tbody>
+            <tr>
+              <th style="width:18%;">Customer Name</th>
+              <td style="width:32%;">${b.customerName || "-"}</td>
+              <th style="width:18%;">Phone Number</th>
+              <td style="width:32%;">${b.phone || "-"}</td>
+            </tr>
+            <tr>
+              <th>Address</th>
+              <td colspan="3">${b.address || "-"}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div id="printRxSection" class="hide-on-print">${rxTableHtml}</div>
+
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th style="width:8%;">S.No</th>
+              <th>Item Description</th>
+              <th style="width:18%; text-align:right;">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Frame: ${b.frameName || "-"}</td>
+              <td style="text-align:right;">₹${frameAmt.toLocaleString("en-IN")}</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Lens: ${b.lensName || "-"}</td>
+              <td style="text-align:right;">₹${lensAmt.toLocaleString("en-IN")}</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Discount</td>
+              <td style="text-align:right;">-₹${discAmt.toLocaleString("en-IN")}</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>CGST (${(Number(b.gst || 12) / 2)}%)</td>
+              <td style="text-align:right;">₹${cgst}</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>SGST (${(Number(b.gst || 12) / 2)}%)</td>
+              <td style="text-align:right;">₹${sgst}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="inv-table">
+          <tbody>
+            <tr>
+              <th>Total Bill Amount</th>
+              <td style="text-align:right;"><strong>₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</strong></td>
+              <th>Amount Paid</th>
+              <td style="text-align:right;"><strong>₹${totalPaid.toLocaleString("en-IN")}</strong></td>
+            </tr>
+            <tr>
+              <th>Balance Amount</th>
+              <td style="text-align:right;"><strong>${balText}</strong></td>
+              <th>Payment Mode</th>
+              <td style="text-align:right;">${b.paymentMode || "-"}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="inv-table" style="font-size:10px;">
+          <thead>
+            <tr>
+              <th style="width:36px; text-align:center;">#</th>
+              <th>Terms & Conditions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${termsRowsHtml}
+          </tbody>
+        </table>
+
+        <div style="text-align:center; font-weight:800; color:var(--navy); font-size:12px; margin-top:6px;">
+          THANK YOU FOR CHOOSING GURAM OPTICS!
+        </div></div>
       `;
       document.getElementById("invoiceModal").classList.remove("hidden");
     }
@@ -1985,6 +2155,7 @@
         const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
         return `
         <tr>
+          <td class="admin-bulk-col ${isAdmin() ? '' : 'hidden'}"><input type="checkbox" class="chk-bill-row" value="${b.billNo}" /></td>
           <td><a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;" title="Click to view / edit bill">${b.billNo}</a></td>
           <td>${b.customerName}</td>
           <td>${b.billedBy || "-"}</td>
@@ -2015,7 +2186,7 @@
         <tr><td><strong>${c.name}</strong></td><td>${c.phone}</td><td>${c.address}</td><td>${c.count}</td></tr>
       `).join("") || `<tr><td colspan="4" style="color:var(--muted);">No customer records.</td></tr>`;
 
-      document.getElementById("auditBody").innerHTML = state.auditLogs.map(log => `
+      if (document.getElementById("auditBody")) document.getElementById("auditBody").innerHTML = state.auditLogs.map(log => `
         <tr><td><strong>${log.type}</strong></td><td>${log.refName}</td><td>${log.reason}</td><td>${log.deletedBy}</td><td>${log.dateTime}</td></tr>
       `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No deletion/audit comments recorded.</td></tr>`;
 
@@ -2058,6 +2229,7 @@
 
       document.getElementById("rxBody").innerHTML = state.prescriptions.map(r => `
         <tr>
+          <td class="admin-bulk-col ${isAdmin() ? '' : 'hidden'}"><input type="checkbox" class="chk-rx-row" value="${r.id}" /></td>
           <td><strong>${r.customerName}</strong></td>
           <td>${r.phone || "-"}</td>
           <td>${r.odSph || "-"} / ${r.odCyl || "-"} (${r.odAxis || "-"})</td>
@@ -2158,6 +2330,152 @@
 
       populateBillingRxDropdown(document.getElementById("bPhone")?.value || "");
       updateAttendanceButtons();
+    }
+
+
+    function syncPrintCheckboxes(changed) {
+      const cbBill = document.getElementById("chkPrintBill");
+      const cbRx = document.getElementById("chkPrintRx");
+      const cbBoth = document.getElementById("chkPrintBoth");
+      if (!cbBill || !cbRx || !cbBoth) return;
+      if (changed === "both") {
+        cbBill.checked = cbBoth.checked;
+        cbRx.checked = cbBoth.checked;
+      } else {
+        cbBoth.checked = cbBill.checked && cbRx.checked;
+      }
+      const billSec = document.getElementById("printBillSection");
+      const rxSec = document.getElementById("printRxSection");
+      if (billSec) billSec.classList.toggle("hide-on-print", !cbBill.checked);
+      if (rxSec) rxSec.classList.toggle("hide-on-print", !cbRx.checked);
+    }
+
+    function printSelectedDocs() {
+      const cbBill = document.getElementById("chkPrintBill");
+      const cbRx = document.getElementById("chkPrintRx");
+      if ((!cbBill || !cbBill.checked) && (!cbRx || !cbRx.checked)) {
+        alert("Please tick at least one document (Customer Bill or Eye Prescription) to print.");
+        return;
+      }
+      const mode = document.getElementById("printPaperMode")?.value || "a4";
+      document.body.classList.toggle("thermal-print", mode === "thermal");
+      syncPrintCheckboxes();
+      window.print();
+      setTimeout(() => document.body.classList.remove("thermal-print"), 500);
+    }
+
+    function logActivity(actionType, moduleName, activityDesc, refName, prevVal, newVal) {
+      const entry = {
+        id: "ACT-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        user: state.currentUser ? state.currentUser.name : "System",
+        phone: state.currentUser ? state.currentUser.phone : "",
+        actionType: actionType || "Update",
+        module: moduleName || "App",
+        activity: activityDesc || "",
+        refName: refName || "-",
+        prevVal: prevVal || "-",
+        newVal: newVal || "-",
+        dateKey: getTodayDateKey(),
+        dateTime: new Date().toLocaleString("en-IN")
+      };
+      if (!Array.isArray(state.auditLogs)) state.auditLogs = [];
+      state.auditLogs.unshift(entry);
+      saveLocal();
+      pushToCloud("AuditLogs", entry);
+    }
+
+    function filterByActivityUser(username) {
+      const sel = document.getElementById("actUser");
+      if (sel) sel.value = username || "";
+      renderActivityLog();
+    }
+
+    function clearActivityFilters() {
+      if (document.getElementById("actSearch")) document.getElementById("actSearch").value = "";
+      if (document.getElementById("actDate")) document.getElementById("actDate").value = "";
+      if (document.getElementById("actType")) document.getElementById("actType").value = "";
+      if (document.getElementById("actUser")) document.getElementById("actUser").value = "";
+      renderActivityLog();
+    }
+
+    function renderActivityLog() {
+      const body = document.getElementById("activityLogBody");
+      const userSel = document.getElementById("actUser");
+      if (!body || !isAdmin()) return;
+      const logs = Array.isArray(state.auditLogs) ? state.auditLogs : [];
+      if (userSel) {
+        const cur = userSel.value;
+        const users = Array.from(new Set(logs.map(l => l.user || l.deletedBy || "System")));
+        userSel.innerHTML = '<option value="">All Employees / Users</option>' +
+          users.map(u => `<option value="${u}">${u}</option>`).join("");
+        userSel.value = cur;
+      }
+      const q = (document.getElementById("actSearch")?.value || "").trim().toLowerCase();
+      const d = document.getElementById("actDate")?.value || "";
+      const t = document.getElementById("actType")?.value || "";
+      const u = document.getElementById("actUser")?.value || "";
+
+      const filtered = logs.filter(l => {
+        const lUser = l.user || l.deletedBy || "System";
+        const lType = l.actionType || l.type || "";
+        const lDate = l.dateKey || "";
+        if (d && lDate !== d) return false;
+        if (t && !lType.toLowerCase().includes(t.toLowerCase())) return false;
+        if (u && lUser !== u) return false;
+        if (q) {
+          const blob = `${lUser} ${l.module||""} ${lType} ${l.activity||""} ${l.refName||""} ${l.reason||""} ${l.prevVal||""} ${l.newVal||""}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      body.innerHTML = filtered.map(l => {
+        const lUser = l.user || l.deletedBy || "System";
+        const lType = l.actionType || l.type || "Update";
+        const lMod = l.module || (lType.includes("Bill") ? "Billing" : lType.includes("Rx") ? "Prescriptions" : "General");
+        const lDesc = l.activity || l.reason || l.refName || "-";
+        const changeTxt = (l.prevVal && l.prevVal !== "-") || (l.newVal && l.newVal !== "-")
+          ? `${l.prevVal || "-"} → ${l.newVal || "-"}`
+          : (l.reason || "-");
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${l.dateTime || "-"}</td>
+            <td><a href="javascript:void(0)" onclick="filterByActivityUser('${lUser}')" style="color:var(--navy); font-weight:700; text-decoration:underline;">${lUser}</a></td>
+            <td>${lMod}</td>
+            <td><span class="badge badge-emp">${lType}</span></td>
+            <td>${lDesc}</td>
+            <td style="font-size:11px;">${changeTxt}</td>
+          </tr>`;
+      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No activity logs match the current filters.</td></tr>`;
+    }
+
+    function toggleSelectAllBills(master) {
+      document.querySelectorAll(".chk-bill-row").forEach(cb => cb.checked = master.checked);
+    }
+    function toggleSelectAllRx(master) {
+      document.querySelectorAll(".chk-rx-row").forEach(cb => cb.checked = master.checked);
+    }
+
+    function bulkDeleteBills() {
+      if (!isAdmin()) { alert("Admin permission required."); return; }
+      const selected = Array.from(document.querySelectorAll(".chk-bill-row:checked")).map(cb => cb.value);
+      if (selected.length === 0) { alert("Select at least one bill to delete."); return; }
+      if (!confirm(`Permanently delete ${selected.length} selected bill(s)?`)) return;
+      state.bills = state.bills.filter(b => !selected.includes(String(b.billNo)));
+      saveLocal();
+      logActivity("Delete", "Billing", `Bulk deleted ${selected.length} bills`, selected.join(", "), `${selected.length} bills`, "Deleted");
+      renderAll();
+    }
+
+    function bulkDeleteRx() {
+      if (!isAdmin()) { alert("Admin permission required."); return; }
+      const selected = Array.from(document.querySelectorAll(".chk-rx-row:checked")).map(cb => cb.value);
+      if (selected.length === 0) { alert("Select at least one prescription to delete."); return; }
+      if (!confirm(`Permanently delete ${selected.length} selected prescription(s)?`)) return;
+      state.prescriptions = state.prescriptions.filter(r => !selected.includes(String(r.id)));
+      saveLocal();
+      logActivity("Delete", "Prescriptions", `Bulk deleted ${selected.length} prescriptions`, selected.join(", "), `${selected.length} Rx`, "Deleted");
+      renderAll();
     }
 
     loadLocal();
