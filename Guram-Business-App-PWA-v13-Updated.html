@@ -1149,3 +1149,554 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GURAM OPTICS – Business App (v14)</title>
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --surface: #ffffff;
+      --surface-soft: #f5f2ea;
+      --border: #d9d1c0;
+      --primary: #0f766e;       /* Emerald Teal */
+      --primary-light: #e6f4f1;
+      --accent: #b48a3e;        /* Antique Bronze / Gold */
+      --accent-light: #f8f1e2;
+      --text: #1f3330;
+      --text-muted: #5b6e6a;
+      --danger: #c05621;
+      --danger-light: #fff3eb;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 118, 110, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--accent);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow);
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; color: var(--primary); }
+    .brand span { font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+    .role-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .role-badge {
+      padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary);
+    }
+    .role-badge.employee { background: var(--accent-light); color: #8a6624; border-color: var(--accent); }
+
+    nav.tabs {
+      display: flex; gap: 8px; padding: 14px 20px 0;
+      max-width: 1180px; margin: 0 auto; flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    main { max-width: 1180px; margin: 16px auto 40px; padding: 0 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 1.12rem; color: var(--primary);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .hidden { display: none !important; }
+
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 16px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-outline { background: var(--surface); color: var(--primary); border: 1px solid var(--primary); }
+    .btn-gold { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger-light); color: var(--danger); border: 1px solid #f0b999; padding: 5px 10px; font-size: 0.8rem; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; align-items: end;
+    }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    input, select {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 8px; background: #fff; color: var(--text); font-size: 0.9rem;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .kpi.highlight { background: var(--primary-light); border-color: var(--primary); }
+    .kpi .label { font-size: 0.74rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .kpi .value { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.clean-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.86rem; background: #fff; }
+    table.clean-table th, table.clean-table td {
+      border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle; overflow-wrap: break-word;
+    }
+    table.clean-table th { background: var(--primary-light); color: var(--primary); font-weight: 700; }
+    table.clean-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+    table.clean-table .date-cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pill.cash { background: var(--accent-light); color: #8a6624; }
+    .pill.online { background: var(--primary-light); color: var(--primary); }
+
+    .sub-tabs { display: flex; gap: 6px; margin: 14px 0 10px; flex-wrap: wrap; }
+    .sub-tab {
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text);
+      padding: 6px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .sub-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .status-bar { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px; }
+    .status-bar.error { color: var(--danger); font-weight: 600; }
+
+    /* Billing Print Sheet - Fixed Borders & Date Containment */
+    .bill-sheet {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px; max-width: 820px; margin: 0 auto;
+    }
+    .bill-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+      border-bottom: 2px solid var(--primary); padding-bottom: 12px; margin-bottom: 14px;
+    }
+    .bill-brand h2 { margin: 0; color: var(--primary); font-size: 1.35rem; }
+    .bill-brand p { margin: 2px 0; font-size: 0.8rem; color: var(--text-muted); }
+
+    .bill-meta-table, .bill-items-table {
+      width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 14px; font-size: 0.86rem;
+    }
+    .bill-meta-table th, .bill-meta-table td,
+    .bill-items-table th, .bill-items-table td {
+      border: 1px solid #9bb6b1; padding: 7px 9px; vertical-align: middle;
+    }
+    .bill-meta-table th, .bill-items-table th { background: var(--primary-light); color: var(--primary); font-weight: 700; }
+    .date-val, .date-col { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .bill-items-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 640px) {
+      .bill-header { flex-direction: column; }
+      table.clean-table { min-width: 620px; }
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; color: #000 !important; }
+      header, nav.tabs, .no-print, #tab-financial { display: none !important; }
+      #tab-billing { display: block !important; }
+      main { margin: 0; padding: 0; max-width: 100%; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .bill-sheet { border: 1px solid #444; border-radius: 0; padding: 14px; max-width: 100%; }
+      .bill-meta-table, .bill-items-table { border-collapse: collapse !important; table-layout: fixed !important; width: 100% !important; }
+      .bill-meta-table th, .bill-meta-table td,
+      .bill-items-table th, .bill-items-table td {
+        border: 1px solid #444 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .date-val, .date-col { white-space: nowrap !important; overflow: hidden !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>GURAM OPTICS <small style="font-weight:500;color:#5b6e6a;">v14 • Vinu Visions</small></h1>
+      <span>See better live brighter • 9:30 AM – 9:00 PM</span>
+    </div>
+    <div class="role-bar no-print">
+      <input id="actorPhoneInput" type="tel" placeholder="Admin Phone (e.g. 9886030311)" value="9886030311" style="width:190px;" />
+      <span id="roleBadge" class="role-badge">Role: Admin (owner)</span>
+      <select id="roleSwitcher" style="width:auto;" aria-label="Role">
+        <option value="owner">Admin (owner)</option>
+        <option value="employee">Employee</option>
+      </select>
+    </div>
+  </header>
+
+  <nav class="tabs no-print">
+    <button class="tab-btn active" data-tab="billing">Billing &amp; Print</button>
+    <button class="tab-btn" id="financialTabBtn" data-tab="financial">Financial Management (Admin)</button>
+  </nav>
+
+  <main>
+    <!-- BILLING PAGE -->
+    <section id="tab-billing" class="tab-panel">
+      <div class="card no-print">
+        <h2>
+          <span>Billing Details &amp; Print</span>
+          <button class="btn" onclick="window.print()">Print / Save PDF</button>
+        </h2>
+        <div class="form-grid">
+          <label class="field">Bill No <input id="bNo" value="202612270011" /></label>
+          <label class="field">Customer <input id="bCust" value="Guram Optics" /></label>
+          <label class="field">Phone <input id="bPhone" value="9008653433" /></label>
+          <label class="field">Order Date <input id="bOrderDate" type="date" value="2026-12-27" /></label>
+          <label class="field">Delivery Date <input id="bDeliveryDate" type="date" value="2026-12-30" /></label>
+          <label class="field">Frame <input id="bFrame" value="Sanyo" /></label>
+          <label class="field">Frame Charge (₹) <input id="bFrameAmt" type="number" value="1800" min="0" /></label>
+          <label class="field">Lens <input id="bLens" value="Arc Blu Cut" /></label>
+          <label class="field">Lens Charge (₹) <input id="bLensAmt" type="number" value="800" min="0" /></label>
+          <label class="field">Advance Paid (₹) <input id="bAdvance" type="number" value="2000" min="0" /></label>
+          <label class="field">Payment Mode
+            <select id="bMode"><option>PhonePe QR (App)</option><option>Cash</option><option>Online / UPI</option></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="bill-sheet">
+          <div class="bill-header">
+            <div class="bill-brand">
+              <h2>GURAM OPTICS</h2>
+              <p><strong>Vinu Visions</strong> – A Unit of Guram Optics</p>
+              <p>No. 34/165, Chikkegowdanapalya, BSK 6th Stage, 4th Block, Near RV College of Architecture, Bengaluru – 560062</p>
+              <p>Ph: 9241008571 | 9886030311 • Dr. G. N. Patil</p>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800;color:var(--primary);">TAX INVOICE / ORDER BILL</div>
+              <div style="font-size:0.84rem;color:var(--text-muted);">Bill No: <strong id="pBillNo">202612270011</strong></div>
+            </div>
+          </div>
+
+          <table class="bill-meta-table">
+            <colgroup>
+              <col style="width:18%;" /><col style="width:32%;" /><col style="width:18%;" /><col style="width:32%;" />
+            </colgroup>
+            <tr>
+              <th>Customer</th><td id="pCust">Guram Optics</td>
+              <th>Order Date</th><td class="date-val" id="pOrderDate">27-12-2026</td>
+            </tr>
+            <tr>
+              <th>Phone</th><td id="pPhone">9008653433</td>
+              <th>Delivery Date</th><td class="date-val" id="pDeliveryDate">30-12-2026</td>
+            </tr>
+          </table>
+
+          <table class="bill-items-table">
+            <colgroup>
+              <col style="width:10%;" /><col style="width:42%;" /><col style="width:18%;" /><col style="width:15%;" /><col style="width:15%;" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th style="text-align:center;">#</th><th>Description</th>
+                <th class="date-col" style="text-align:center;">Date</th>
+                <th class="num">Qty</th><th class="num">Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align:center;">1</td><td id="pFrameDesc">Frame: Sanyo</td>
+                <td class="date-col" style="text-align:center;" id="pRowOrderDate">27-12-2026</td>
+                <td class="num">1</td><td class="num" id="pFrameAmt">1,800.00</td>
+              </tr>
+              <tr>
+                <td style="text-align:center;">2</td><td id="pLensDesc">Lens: Arc Blu Cut</td>
+                <td class="date-col" style="text-align:center;" id="pRowDeliveryDate">30-12-2026</td>
+                <td class="num">1</td><td class="num" id="pLensAmt">800.00</td>
+              </tr>
+              <tr><th colspan="4" class="num">Grand Total</th><th class="num" id="pTotal">₹2,600.00</th></tr>
+              <tr><td colspan="4" class="num">Advance Paid (<span id="pMode">PhonePe QR (App)</span>)</td><td class="num" id="pAdvance">₹2,000.00</td></tr>
+              <tr><th colspan="4" class="num">Balance Due</th><th class="num" id="pBalance">₹600.00</th></tr>
+            </tbody>
+          </table>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin:8px 0 0;text-align:center;">Thank you for choosing Guram Optics • See better live brighter</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN-ONLY FINANCIAL MANAGEMENT -->
+    <section id="tab-financial" class="tab-panel hidden">
+      <div class="card">
+        <h2>
+          <span>Financial Management (Admin Only)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="syncBtn">Sync from Google Sheet</button>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn">Export CSV</button>
+          </div>
+        </h2>
+        <div id="syncStatus" class="status-bar">Ready. Click "Sync from Google Sheet" to pull live business totals.</div>
+
+        <div class="form-grid" style="margin-bottom:14px;background:var(--surface-soft);padding:12px;border-radius:10px;border:1px solid var(--border);">
+          <label class="field">Opening Balance (₹)
+            <input type="number" id="openingBalanceInput" min="0" step="1" />
+          </label>
+          <button class="btn btn-gold" id="saveOpeningBtn">Save Opening Balance</button>
+          <div style="font-size:0.78rem;color:var(--text-muted);">
+            <strong>Formula:</strong> Total Funds = Opening Balance + Daily Business (from Bills). Available Balance = Total Funds − Total Spent.
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="label">Opening Balance</div><div class="value" id="kpiOpening">₹0</div></div>
+          <div class="kpi"><div class="label">Total Business (Bills)</div><div class="value" id="kpiBusiness">₹0</div></div>
+          <div class="kpi"><div class="label">Total Funds</div><div class="value" id="kpiFunds">₹0</div></div>
+          <div class="kpi"><div class="label">Total Spent</div><div class="value" id="kpiSpent">₹0</div></div>
+          <div class="kpi highlight"><div class="label">Available Balance</div><div class="value" id="kpiBalance">₹0</div></div>
+          <div class="kpi"><div class="label">Cash / Online Split</div><div class="value" style="font-size:1rem;" id="kpiSplit">₹0 / ₹0</div></div>
+        </div>
+
+        <h3 id="expenseFormTitle" style="margin:12px 0 8px;">Add Expense</h3>
+        <form id="expenseForm" class="form-grid">
+          <input type="hidden" id="editExpenseId" />
+          <label class="field">Date <input type="date" id="expDate" required /></label>
+          <label class="field">Particulars <input type="text" id="expParticulars" placeholder="e.g. Shop Maintenance" required /></label>
+          <label class="field">Spent Amount (₹) <input type="number" id="expAmount" min="1" step="0.01" required /></label>
+          <label class="field">Payment Mode
+            <select id="expMode" required><option value="Cash">Cash</option><option value="Online">Online</option></select>
+          </label>
+          <div style="display:flex;gap:8px;">
+            <button type="submit" class="btn" id="saveExpenseBtn">Add Expense</button>
+            <button type="button" class="btn btn-outline hidden" id="cancelEditBtn">Cancel</button>
+          </div>
+        </form>
+
+        <div class="sub-tabs">
+          <button class="sub-tab active" data-view="total">Total Expenses</button>
+          <button class="sub-tab" data-view="daily">Daily</button>
+          <button class="sub-tab" data-view="weekly">Weekly</button>
+          <button class="sub-tab" data-view="monthly">Monthly</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="clean-table">
+            <thead id="financeThead"></thead>
+            <tbody id="financeTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // >>> PASTE YOUR APPS SCRIPT WEB APP URL BELOW <<<
+    const APPS_SCRIPT_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL';
+    const STORAGE_KEY = 'guram_optics_v14_cache';
+
+    let currentRole = 'owner';
+    let currentView = 'total';
+    let state = loadLocal() || { openingBalance: 0, totalBusiness: 0, expenses: [] };
+
+    function loadLocal() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; }
+    }
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function fmtINR(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+    function fmtDateDMY(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}-${m}-${y}`; }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    function setStatus(msg, isErr = false) {
+      const el = document.getElementById('syncStatus');
+      el.textContent = msg;
+      el.classList.toggle('error', isErr);
+    }
+
+    async function callApi(payload) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('YOUR_APPS_SCRIPT_WEB_APP_URL')) {
+        setStatus('Add your Apps Script Web App URL in APPS_SCRIPT_URL to sync live. Showing local data.', true);
+        return null;
+      }
+      const actorPhone = document.getElementById('actorPhoneInput').value.trim();
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, actorPhone })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Request failed');
+      state = {
+        openingBalance: Number(data.openingBalance || 0),
+        totalBusiness: Number(data.totalBusiness || 0),
+        expenses: Array.isArray(data.expenses) ? data.expenses : []
+      };
+      saveLocal();
+      setStatus('Synced with Guram Business App DB at ' + new Date().toLocaleTimeString());
+      return data;
+    }
+
+    function applyRole() {
+      const isAdmin = currentRole === 'owner';
+      const badge = document.getElementById('roleBadge');
+      badge.textContent = isAdmin ? 'Role: Admin (owner)' : 'Role: Employee';
+      badge.classList.toggle('employee', !isAdmin);
+      document.getElementById('financialTabBtn').classList.toggle('hidden', !isAdmin);
+      if (!isAdmin) switchTab('billing');
+    }
+
+    function switchTab(tab) {
+      if (tab === 'financial' && currentRole !== 'owner') return;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('tab-billing').classList.toggle('hidden', tab !== 'billing');
+      document.getElementById('tab-financial').classList.toggle('hidden', tab !== 'financial');
+      if (tab === 'financial') renderFinance();
+    }
+
+    document.getElementById('roleSwitcher').addEventListener('change', e => { currentRole = e.target.value; applyRole(); });
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // Billing live preview
+    ['bNo','bCust','bPhone','bOrderDate','bDeliveryDate','bFrame','bFrameAmt','bLens','bLensAmt','bAdvance','bMode']
+      .forEach(id => document.getElementById(id).addEventListener('input', updateBill));
+
+    function updateBill() {
+      const fAmt = Number(document.getElementById('bFrameAmt').value || 0);
+      const lAmt = Number(document.getElementById('bLensAmt').value || 0);
+      const adv = Number(document.getElementById('bAdvance').value || 0);
+      const tot = fAmt + lAmt;
+      const oDate = fmtDateDMY(document.getElementById('bOrderDate').value);
+      const dDate = fmtDateDMY(document.getElementById('bDeliveryDate').value);
+      document.getElementById('pBillNo').textContent = document.getElementById('bNo').value;
+      document.getElementById('pCust').textContent = document.getElementById('bCust').value;
+      document.getElementById('pPhone').textContent = document.getElementById('bPhone').value;
+      document.getElementById('pOrderDate').textContent = oDate;
+      document.getElementById('pDeliveryDate').textContent = dDate;
+      document.getElementById('pRowOrderDate').textContent = oDate;
+      document.getElementById('pRowDeliveryDate').textContent = dDate;
+      document.getElementById('pFrameDesc').textContent = 'Frame: ' + document.getElementById('bFrame').value;
+      document.getElementById('pLensDesc').textContent = 'Lens: ' + document.getElementById('bLens').value;
+      document.getElementById('pFrameAmt').textContent = fAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      document.getElementById('pLensAmt').textContent = lAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      document.getElementById('pTotal').textContent = fmtINR(tot);
+      document.getElementById('pMode').textContent = document.getElementById('bMode').value;
+      document.getElementById('pAdvance').textContent = fmtINR(adv);
+      document.getElementById('pBalance').textContent = fmtINR(Math.max(0, tot - adv));
+    }
+
+    // Finance Ledger
+    function computeLedger() {
+      const opening = Number(state.openingBalance || 0);
+      const business = Number(state.totalBusiness || 0);
+      const totalFunds = opening + business;
+      const sorted = [...state.expenses].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+      let running = totalFunds, cash = 0, online = 0;
+      const rows = sorted.map(e => {
+        const amt = Number(e.amount || 0);
+        running -= amt;
+        if (e.mode === 'Cash') cash += amt; else online += amt;
+        return { ...e, amount: amt, runningBalance: running };
+      });
+      return { opening, business, totalFunds, totalSpent: cash + online, available: running, cash, online, rows };
+    }
+
+    function isoWeek(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const day = (d.getDay() + 6) % 7;
+      d.setDate(d.getDate() - day + 3);
+      const firstThu = new Date(d.getFullYear(), 0, 4);
+      const wk = 1 + Math.round(((d - firstThu) / 86400000 - 3 + ((firstThu.getDay() + 6) % 7)) / 7);
+      return `${d.getFullYear()}-W${String(wk).padStart(2, '0')}`;
+    }
+
+    function renderFinance() {
+      if (currentRole !== 'owner') return;
+      const f = computeLedger();
+      document.getElementById('openingBalanceInput').value = f.opening;
+      document.getElementById('kpiOpening').textContent = fmtINR(f.opening);
+      document.getElementById('kpiBusiness').textContent = fmtINR(f.business);
+      document.getElementById('kpiFunds').textContent = fmtINR(f.totalFunds);
+      document.getElementById('kpiSpent').textContent = fmtINR(f.totalSpent);
+      document.getElementById('kpiBalance').textContent = fmtINR(f.available);
+      document.getElementById('kpiSplit').textContent = `${fmtINR(f.cash)} / ${fmtINR(f.online)}`;
+
+      const thead = document.getElementById('financeThead');
+      const tbody = document.getElementById('financeTbody');
+
+      if (currentView === 'total') {
+        thead.innerHTML = `<tr>
+          <th class="date-cell" style="width:15%;">Date</th>
+          <th style="width:31%;">Particulars</th>
+          <th style="width:12%;">Mode</th>
+          <th class="num" style="width:14%;">Spent (₹)</th>
+          <th class="num" style="width:14%;">Balance (₹)</th>
+          <th style="width:14%;text-align:center;">Actions</th>
+        </tr>`;
+        tbody.innerHTML = f.rows.length ? f.rows.map(r => `<tr>
+          <td class="date-cell">${fmtDateDMY(r.date)}</td>
+          <td>${esc(r.particulars)}</td>
+          <td><span class="pill ${r.mode === 'Cash' ? 'cash' : 'online'}">${esc(r.mode)}</span></td>
+          <td class="num">${fmtINR(r.amount)}</td>
+          <td class="num"><strong>${fmtINR(r.runningBalance)}</strong></td>
+          <td style="text-align:center;">
+            <button class="btn btn-outline btn-sm" onclick="editExp('${esc(r.id)}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="delExp('${esc(r.id)}')">Del</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No expenses yet.</td></tr>`;
+      } else {
+        const map = new Map();
+        f.rows.forEach(r => {
+          const k = currentView === 'daily' ? r.date : currentView === 'weekly' ? isoWeek(r.date) : r.date.slice(0, 7);
+          const g = map.get(k) || { k, count: 0, spent: 0, bal: r.runningBalance };
+          g.count++; g.spent += r.amount; g.bal = r.runningBalance; map.set(k, g);
+        });
+        thead.innerHTML = `<tr><th>${currentView === 'daily' ? 'Date' : currentView === 'weekly' ? 'Week' : 'Month'}</th><th class="num">Entries</th><th class="num">Spent (₹)</th><th class="num">Remaining Balance (₹)</th></tr>`;
+        const list = [...map.values()];
+        tbody.innerHTML = list.length ? list.map(g => `<tr>
+          <td>${currentView === 'daily' ? fmtDateDMY(g.k) : g.k}</td>
+          <td class="num">${g.count}</td><td class="num">${fmtINR(g.spent)}</td>
+          <td class="num"><strong>${fmtINR(g.bal)}</strong></td>
+        </tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">No records found.</td></tr>`;
+      }
+    }
+
+    document.getElementById('syncBtn').addEventListener('click', async () => {
+      try { await callApi({ action: 'getFinance' }); renderFinance(); } catch (e) { setStatus(e.message, true); }
+    });
+
+    document.getElementById('saveOpeningBtn').addEventListener('click', async () => {
+      const val = Number(document.getElementById('openingBalanceInput').value || 0);
+      state.openingBalance = val; saveLocal(); renderFinance();
+      try { await callApi({ action: 'setOpeningBalance', openingBalance: val }); renderFinance(); } catch (e) { setStatus(e.message, true); }
+    });
+
+    document.getElementById('expenseForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const id = document.getElementById('editExpenseId').value;
+      const payload = {
+        date: document.getElementById('expDate').value,
+        particulars: document.getElementById('expParticulars').value.trim(),
+        amount: Number(document.getElementById('expAmount').value),
+        mode: document.getElementById('expMode').value
+      };
+      if (!id) {
+        const tempId = 'EXP-' + Date.now();
+        state.expenses.push({ id: tempId, ...payload });
+        saveLocal(); resetForm(); renderFinance();
+        try { await callApi({ action: 'addExpense', ...payload }); renderFinance(); } catch (err) { setStatus(err.message, true); }
+      } else {
+        const idx = state.expenses.findIndex(x => x.id === id);
+        if (idx >= 0) state.expenses[idx] = { ...state.expenses[idx], ...payload };
+        saveLocal(); resetForm(); renderFinance();
+        try { await callApi({ action: 'editExpense', id, ...payload }); renderFinance(); } catch (err) { setStatus(err.message, true); }
+      }
+    });
+
+    window.editExp = id => {
+      const item = state
