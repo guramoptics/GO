@@ -252,15 +252,20 @@
     </nav>
 
     <main class="container">
-      <!-- DASHBOARD (DAILY VIEW ONLY + ADMIN ANALYTICS) -->
+      <!-- DASHBOARD + ADMIN ANALYTICS -->
       <section id="view-dashboard">
         <div class="card" style="padding:12px 16px;">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-            <strong style="color:var(--navy); font-size:14px;">Daily Business View</strong>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <label for="dashDate" style="font-size:12px; font-weight:600; color:var(--navy);">Select Date:</label>
-              <input type="date" id="dashDate" class="form-control" style="width:auto; padding:6px 10px; font-size:13px;" onchange="renderAll()" />
+            <strong style="color:var(--navy); font-size:14px;">Business View</strong>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label for="dashFromDate" style="font-size:12px; font-weight:600; color:var(--navy);">From:</label>
+              <input type="date" id="dashFromDate" class="form-control" aria-label="From date" style="width:auto; padding:6px 10px; font-size:13px;" onchange="renderAll()" />
+              <label for="dashToDate" style="font-size:12px; font-weight:600; color:var(--navy);">To:</label>
+              <input type="date" id="dashToDate" class="form-control" aria-label="To date" style="width:auto; padding:6px 10px; font-size:13px;" onchange="renderAll()" />
             </div>
+          </div>
+          <div id="dashDateError" class="alert alert-error hidden" role="alert" style="margin:10px 0 0;">
+            The start date must be on or before the end date.
           </div>
         </div>
 
@@ -269,15 +274,15 @@
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi"><div class="kpi-label">Day Sales</div><div class="kpi-val" id="kpiSales">₹0</div></div>
+          <div class="kpi"><div class="kpi-label">Sales (Selected Range)</div><div class="kpi-val" id="kpiSales">₹0</div></div>
           <div class="kpi"><div class="kpi-label">Cash Total</div><div class="kpi-val" id="kpiCash">₹0</div></div>
           <div class="kpi"><div class="kpi-label">Online Total</div><div class="kpi-val" id="kpiOnline">₹0</div></div>
-          <div class="kpi"><div class="kpi-label">Balance Due (Day)</div><div class="kpi-val" id="kpiDue">₹0</div></div>
+          <div class="kpi"><div class="kpi-label">Balance Due (Range)</div><div class="kpi-val" id="kpiDue">₹0</div></div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>Employee Sales Performance (Selected Day)</span>
+            <span>Employee Sales Performance (Selected Range)</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -289,7 +294,7 @@
 
         <div class="card">
           <div class="card-title">
-            <span>Bills & Invoices (Selected Day)</span>
+            <span>Bills & Invoices (Selected Range)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-outline btn-sm" onclick="switchTab('rx')">+ New Rx</button>
               <button class="btn btn-primary btn-sm" onclick="switchTab('billing')">+ New Bill</button>
@@ -2246,26 +2251,37 @@
     }
 
     function renderAll() {
-      const dashDateEl = document.getElementById("dashDate");
-      if (dashDateEl && !dashDateEl.value) dashDateEl.value = getTodayDateKey();
-      const selectedDate = dashDateEl ? dashDateEl.value : getTodayDateKey();
-      const dayBills = state.bills.filter(b => getBillDateKey(b) === selectedDate);
+      const dashFromDateEl = document.getElementById("dashFromDate");
+      const dashToDateEl = document.getElementById("dashToDate");
+      if (dashFromDateEl && !dashFromDateEl.value) dashFromDateEl.value = getTodayDateKey();
+      if (dashToDateEl && !dashToDateEl.value) dashToDateEl.value = getTodayDateKey();
+      const fromDate = dashFromDateEl ? dashFromDateEl.value : getTodayDateKey();
+      const toDate = dashToDateEl ? dashToDateEl.value : getTodayDateKey();
+      const isDateRangeValid = fromDate <= toDate;
+      const dateErrorEl = document.getElementById("dashDateError");
+      if (dateErrorEl) dateErrorEl.classList.toggle("hidden", isDateRangeValid);
+      const selectedBills = isDateRangeValid
+        ? state.bills.filter(b => {
+            const billDate = getBillDateKey(b);
+            return billDate >= fromDate && billDate <= toDate;
+          })
+        : [];
 
       const noBizEl = document.getElementById("noBusinessBanner");
-      if (noBizEl) noBizEl.classList.toggle("hidden", dayBills.length > 0);
+      if (noBizEl) noBizEl.classList.toggle("hidden", !isDateRangeValid || selectedBills.length > 0);
 
-      const daySales = dayBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-      const dayCash = dayBills.filter(b => !isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-      const dayOnline = dayBills.filter(b => isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-      const dayDue = dayBills.reduce((s, b) => s + Number(b.balanceDue || 0), 0);
+      const daySales = selectedBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+      const dayCash = selectedBills.filter(b => !isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+      const dayOnline = selectedBills.filter(b => isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+      const dayDue = selectedBills.reduce((s, b) => s + Number(b.balanceDue || 0), 0);
 
-      document.getElementById("kpiSales").textContent = dayBills.length === 0 ? "No Business" : "₹" + daySales.toLocaleString("en-IN");
+      document.getElementById("kpiSales").textContent = selectedBills.length === 0 ? "No Business" : "₹" + daySales.toLocaleString("en-IN");
       document.getElementById("kpiCash").textContent = "₹" + dayCash.toLocaleString("en-IN");
       document.getElementById("kpiOnline").textContent = "₹" + dayOnline.toLocaleString("en-IN");
       document.getElementById("kpiDue").textContent = "₹" + dayDue.toLocaleString("en-IN");
 
       const perfMap = {};
-      dayBills.forEach(b => {
+      selectedBills.forEach(b => {
         const staff = b.billedBy || "Staff";
         if (!perfMap[staff]) perfMap[staff] = { count: 0, gross: 0, refunds: 0, due: 0 };
         const ref = Number(b.refunded || 0);
@@ -2320,7 +2336,7 @@
         </tr>`;
       };
 
-      document.getElementById("recentBillsBody").innerHTML = dayBills.map(b => {
+      document.getElementById("recentBillsBody").innerHTML = selectedBills.map(b => {
         const rem = Number(b.balanceDue || 0);
         const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
         return `
@@ -2463,7 +2479,7 @@
         document.getElementById("anSalesLabel").textContent = `Total Number of Sales (${pLabel})`;
         document.getElementById("anRevLabel").textContent = `Total Business Revenue (${pLabel})`;
         const groupMap = {};
-        state.bills.forEach(b => {
+        selectedBills.forEach(b => {
           const dk = getBillDateKey(b);
           let key = dk;
           if (period === "monthly") key = dk.slice(0, 7);
@@ -2483,8 +2499,8 @@
           if (isOnlineMode(b.paymentMode)) groupMap[key].online += amt;
           else groupMap[key].cash += amt;
         });
-        const totalCount = state.bills.length;
-        const totalRev = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+        const totalCount = selectedBills.length;
+        const totalRev = selectedBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
         document.getElementById("anSalesCount").textContent = totalCount;
         document.getElementById("anRevenue").textContent = "₹" + totalRev.toLocaleString("en-IN");
         anBody.innerHTML = Object.entries(groupMap).sort((a,b) => b[0].localeCompare(a[0])).map(([k, v]) => `
