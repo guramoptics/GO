@@ -116,7 +116,7 @@
     }
     .nav-btn:hover { background: var(--cream-dark); }
     .nav-btn.active { color: var(--white); background: var(--navy); border-color: var(--navy); }
-    .fin-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .fin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
     @media (max-width: 560px) { .fin-kpi-grid { grid-template-columns: 1fr; } }
     .fin-kpi { background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--navy); border-radius: 10px; padding: 12px 14px; }
     .fin-kpi.spent { border-left-color: #DC2626; }
@@ -698,8 +698,16 @@
 
             <div class="fin-kpi-grid">
               <div class="fin-kpi">
-                <div class="kpi-label">Total Amount (Opening Fund)</div>
+                <div class="kpi-label">Opening Balance</div>
                 <div class="kpi-val" id="finKpiTotal">&#8377;1,00,000</div>
+              </div>
+              <div class="fin-kpi">
+                <div class="kpi-label">Daily Business (Bills)</div>
+                <div class="kpi-val" id="finKpiBusiness">&#8377;0</div>
+              </div>
+              <div class="fin-kpi">
+                <div class="kpi-label">Total Funds</div>
+                <div class="kpi-val" id="finKpiFunds">&#8377;1,00,000</div>
               </div>
               <div class="fin-kpi spent">
                 <div class="kpi-label">Total Spent Amount</div>
@@ -708,6 +716,20 @@
               <div class="fin-kpi bal">
                 <div class="kpi-label">Available Balance</div>
                 <div class="kpi-val" id="finKpiBalance" style="color:#0F766E;">&#8377;1,00,000</div>
+              </div>
+              <div class="fin-kpi">
+                <div class="kpi-label">Cash / Online Sales</div>
+                <div class="kpi-val" id="finKpiSplit" style="font-size:1.05rem;">&#8377;0 / &#8377;0</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>Daily Business Accounts (from Bills sheet)</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Date</th><th>Bills</th><th>Gross Sales</th><th>Cash Sales</th><th>Online Sales</th><th>Balance Due</th></tr></thead>
+                  <tbody id="finBusinessBody"></tbody>
+                </table>
               </div>
             </div>
 
@@ -893,7 +915,7 @@
         <button class="btn btn-outline btn-sm" onclick="closeQrModal()">Close</button>
       </div>
       <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-        Scan below to pay <strong>Vinu Visions — A Unit of Guram Optics</strong>, or skip if the customer pays using the wall QR code.
+        Scan below to pay <strong>Guram Optics</strong>, or skip if the customer pays using the wall QR code.
       </div>
       <img src="phonepe-qr.png" alt="PhonePe QR Code" style="width:100%; max-width:300px; border-radius:12px; border:2px solid var(--gold); margin:0 auto 12px; display:block;" />
       <div style="display:flex; gap:8px; justify-content:center;">
@@ -904,7 +926,7 @@
   </div>
 
   <script>
-    const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycby1e9bRMZJJjhFTG8rfjuLiV9PobgxjcXY3XQF61hPA3luSUbXBK-RebucFjYRTv1xsIw/exec";
+    const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycbxZ0QVkliuN7GCIT8woLOmjKx-7JTNqNtdYyylNDz5-KVBXjENIyP-ei4Mcu3ocooFYPQ/exec";
     const BILL_BASE_START = 202612260010;
 
     const DEFAULT_USERS = [
@@ -1096,8 +1118,29 @@
         if (data && Array.isArray(data.attendance)) state.attendance = data.attendance;
         if (data && Array.isArray(data.prescriptions)) state.prescriptions = data.prescriptions;
         if (data && Array.isArray(data.bills)) state.bills = data.bills;
+        const cloudExpenses = data && (data.expenses || data.Expenses);
+        if (Array.isArray(cloudExpenses)) {
+          const latestExpenses = new Map();
+          cloudExpenses.forEach((expense, index) => {
+            latestExpenses.set(String(expense.id ?? `legacy-${index}`), {
+              ...expense,
+              mode: expense.mode || expense.paymentMode || "Cash"
+            });
+          });
+          localStorage.setItem(FIN_KEY_TX, JSON.stringify(
+            [...latestExpenses.values()].filter(expense => !expense.deletedAt)
+          ));
+        }
+        const cloudAccounts = data && (data.businessAccounts || data.BusinessAccounts);
+        if (Array.isArray(cloudAccounts)) {
+          const opening = [...cloudAccounts].reverse().find(row =>
+            row && (row.id === "OPENING_BALANCE" || row.type === "Opening Balance")
+          );
+          if (opening) localStorage.setItem(FIN_KEY_FUND, String(Number(opening.amount ?? opening.openingBalance) || 0));
+        }
         saveLocal();
         renderAll();
+        renderFinanceModule();
         badge.textContent = "☁ Cloud Synced";
         if (showAlert) alert("Synced successfully with Google Sheets!");
       } catch (err) {
@@ -2640,13 +2683,18 @@
       localStorage.setItem(FIN_KEY_TX, JSON.stringify(seed));
       return seed;
     }
+    function finEscapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
+    }
     function finFmtINR(n) {
       return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
     }
     function finFmtDMY(iso) {
       if (!iso) return '';
-      const p = iso.split('-');
-      return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : iso;
+      const match = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return match ? `${match[3]}-${match[2]}-${match[1]}` : String(iso);
     }
     function finWeekKey(iso) {
       const d = new Date(iso + 'T00:00:00');
@@ -2658,6 +2706,14 @@
       if (!isFinAdmin()) return;
       const val = parseFloat(document.getElementById('finOpeningInput').value) || 0;
       localStorage.setItem(FIN_KEY_FUND, String(val));
+      pushToCloud("BusinessAccounts", {
+        id: "OPENING_BALANCE",
+        type: "Opening Balance",
+        date: getTodayDateKey(),
+        amount: val,
+        updatedAt: new Date().toISOString(),
+        updatedBy: state.currentUser.name
+      });
       renderFinanceModule();
     }
     function saveFinExpense(e) {
@@ -2670,14 +2726,25 @@
       const editId = document.getElementById('finEditId').value;
       if (!date || !particulars || amount <= 0) return;
       let list = loadFinExpenses();
+      let savedExpense;
       if (editId) {
-        list = list.map(x => String(x.id) === String(editId) ? { ...x, date, particulars, amount, mode } : x);
+        list = list.map(x => {
+          if (String(x.id) !== String(editId)) return x;
+          savedExpense = { ...x, date, particulars, amount, mode, updatedAt: new Date().toISOString() };
+          return savedExpense;
+        });
       } else {
         const dup = list.some(x => x.date === date && x.particulars.toLowerCase() === particulars.toLowerCase() && Number(x.amount) === amount);
         if (dup && !confirm('Duplicate entry detected for this date. Add anyway?')) return;
-        list.push({ id: Date.now(), date, particulars, amount, mode });
+        savedExpense = { id: 'EXP-' + Date.now(), date, particulars, amount, mode, createdBy: state.currentUser.name, updatedAt: new Date().toISOString() };
+        list.push(savedExpense);
       }
       localStorage.setItem(FIN_KEY_TX, JSON.stringify(list));
+      if (savedExpense) {
+        const cloudExpense = { ...savedExpense, paymentMode: savedExpense.mode };
+        delete cloudExpense.mode;
+        pushToCloud("Expenses", cloudExpense);
+      }
       cancelFinEdit();
       renderFinanceModule();
     }
@@ -2703,8 +2770,11 @@
     function deleteFinExpense(id) {
       if (!isFinAdmin()) return;
       if (!confirm('Delete this expense record? Running balances will recalculate automatically.')) return;
-      const list = loadFinExpenses().filter(x => String(x.id) !== String(id));
-      localStorage.setItem(FIN_KEY_TX, JSON.stringify(list));
+      const list = loadFinExpenses();
+      const removed = list.find(x => String(x.id) === String(id));
+      const remaining = list.filter(x => String(x.id) !== String(id));
+      localStorage.setItem(FIN_KEY_TX, JSON.stringify(remaining));
+      if (removed) pushToCloud("Expenses", { id: removed.id, deletedAt: new Date().toISOString() }, "delete");
       renderFinanceModule();
     }
     function setFinReport(view) {
@@ -2730,16 +2800,43 @@
       const dateEl = document.getElementById('finDate');
       if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().split('T')[0];
 
-      const sorted = loadFinExpenses().slice().sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-      let running = opening, totalSpent = 0;
+      const bills = Array.isArray(state.bills) ? state.bills : [];
+      const businessByDay = new Map();
+      bills.forEach(bill => {
+        const date = getBillDateKey(bill);
+        const row = businessByDay.get(date) || { date, count: 0, gross: 0, cash: 0, online: 0, due: 0 };
+        const gross = Number(bill.grandTotal || 0);
+        row.count += 1;
+        row.gross += gross;
+        row[isOnlineMode(bill.paymentMode) ? "online" : "cash"] += gross;
+        row.due += Number(bill.balanceDue || 0);
+        businessByDay.set(date, row);
+      });
+      const businessRows = [...businessByDay.values()].sort((a, b) => b.date.localeCompare(a.date));
+      const businessTotal = businessRows.reduce((sum, row) => sum + row.gross, 0);
+      const cashTotal = businessRows.reduce((sum, row) => sum + row.cash, 0);
+      const onlineTotal = businessRows.reduce((sum, row) => sum + row.online, 0);
+      const businessBody = document.getElementById("finBusinessBody");
+      if (businessBody) {
+        businessBody.innerHTML = businessRows.map(row => `
+          <tr><td>${finEscapeHtml(finFmtDMY(row.date))}</td><td>${row.count}</td>
+          <td>${finFmtINR(row.gross)}</td><td>${finFmtINR(row.cash)}</td>
+          <td>${finFmtINR(row.online)}</td><td>${finFmtINR(row.due)}</td></tr>
+        `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No business records in the Bills sheet.</td></tr>`;
+      }
+      const sorted = loadFinExpenses().slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)));
+      let running = opening + businessTotal, totalSpent = 0;
       const enriched = sorted.map(e => {
         totalSpent += Number(e.amount);
         running -= Number(e.amount);
         return { ...e, balance: running };
       });
       document.getElementById('finKpiTotal').textContent = finFmtINR(opening);
+      document.getElementById('finKpiBusiness').textContent = finFmtINR(businessTotal);
+      document.getElementById('finKpiFunds').textContent = finFmtINR(opening + businessTotal);
       document.getElementById('finKpiSpent').textContent = finFmtINR(totalSpent);
-      document.getElementById('finKpiBalance').textContent = finFmtINR(opening - totalSpent);
+      document.getElementById('finKpiBalance').textContent = finFmtINR(running);
+      document.getElementById('finKpiSplit').textContent = `${finFmtINR(cashTotal)} / ${finFmtINR(onlineTotal)}`;
 
       const head = document.getElementById('finTableHead');
       const body = document.getElementById('finTableBody');

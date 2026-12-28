@@ -1,4 +1,4 @@
-const CACHE_NAME = 'guram-app-v13';
+const CACHE_NAME = 'guram-app-v14';
 const ASSETS = ['./', './index.html', './manifest.json', './guram-logo.png', './guram-logo-512.png'];
 
 self.addEventListener('install', event => {
