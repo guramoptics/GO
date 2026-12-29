@@ -402,7 +402,7 @@
             </table>
           </div>
         </div>
-      </section>
+</section>
 
       <!-- PRESCRIPTIONS -->
       <section id="view-rx" class="hidden">
@@ -569,7 +569,7 @@
         </div>
 
         <div class="card" id="customerRecordsCard">
-          <div class="card-title"><span>Customer Records (Admin Only)</span></div>
+          <div class="card-title"><span>Customer Records &amp; Deleted History (Admin Only)</span></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Customer</th><th>Phone</th><th>Address</th><th>Bills</th></tr></thead>
@@ -656,7 +656,7 @@
         </div>
       </section>
 
-      <!-- FINANCIAL MANAGEMENT -->
+      <!-- FINANCIAL MANAGEMENT (ADMIN ONLY) -->
       <section id="view-finance" class="hidden">
         <div id="finAccessDenied" class="card hidden" style="text-align:center; padding:32px; color:var(--danger);">
           <h3 style="margin-bottom:6px;">Access Restricted</h3>
@@ -733,7 +733,10 @@
   <!-- MODALS -->
   <div id="editEmpModal" class="modal-bg hidden">
     <div class="modal-card modal-card-sm">
-      <div class="card-title"><span>Edit Employee Details</span><button type="button" class="btn btn-outline btn-sm" onclick="closeEditEmp()">Close</button></div>
+      <div class="card-title">
+        <span>Edit Employee Details</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeEditEmp()">Close</button>
+      </div>
       <input type="hidden" id="editEmpId" />
       <div class="form-group"><label>Employee Name</label><input id="editEmpName" class="form-control" /></div>
       <div class="form-group"><label>Mobile Number (Login ID)</label><input id="editEmpPhone" class="form-control" type="tel" maxlength="10" /></div>
@@ -1891,5 +1894,66 @@
       }
     })();
   </script>
+<!-- Firebase Firestore helper + Attendance submit hook -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB0rqN_wpi-4zFyu0wg6cRiidS12r_ypC4",
+    authDomain: "guram-optics.firebaseapp.com",
+    projectId: "guram-optics",
+    storageBucket: "guram-optics.firebasestorage.app",
+    messagingSenderId: "773100096197",
+    appId: "1:773100096197:web:ca73348d7c486be1d6beac",
+    measurementId: "G-JP53FYZ7VN"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window.saveAttendanceLog = async function (payload) {
+    return addDoc(collection(db, "attendance_logs"), {
+      ...payload,
+      createdAt: serverTimestamp()
+    });
+  };
+</script>
+
+<script>
+  (function () {
+    function hookAttendancePush() {
+      if (typeof window.pushToCloud !== "function" || window.pushToCloud.__guramFirestoreHooked) {
+        return false;
+      }
+      const origPushToCloud = window.pushToCloud;
+      const wrappedPushToCloud = async function (sheetName, row, action = "append") {
+        const result = await origPushToCloud.apply(this, arguments);
+        if (sheetName === "Attendance" && action === "append" && row && row.id) {
+          if (typeof window.saveAttendanceLog === "function") {
+            window.saveAttendanceLog({
+              id: row.id,
+              staff: row.userName || "",
+              phone: row.phone || "",
+              status: row.type || "",
+              date: row.dateKey || "",
+              dateTime: row.dateTime || "",
+              location: row.location || "",
+              source: "web_app"
+            }).catch(err => console.error("Firestore save error:", err));
+          }
+        }
+        return result;
+      };
+      wrappedPushToCloud.__guramFirestoreHooked = true;
+      window.pushToCloud = wrappedPushToCloud;
+      return true;
+    }
+    if (!hookAttendancePush()) {
+      window.addEventListener("DOMContentLoaded", hookAttendancePush);
+      setTimeout(hookAttendancePush, 500);
+    }
+  })();
+</script>
 </body>
 </html>
