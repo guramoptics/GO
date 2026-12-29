@@ -942,6 +942,8 @@
       recordedClipUrl: null, recordedClipDataUrl: null,
       recordedClipLabel: "No clip recorded yet", showPasswords: false, analyticsPeriod: "daily"
     };
+    let cloudSyncTimer = null;
+    let cloudSyncInProgress = false;
 
     const clipStore = {};
     let pendingOtp = { phone: "", code: "", expiresAt: 0 };
@@ -1103,10 +1105,16 @@
 
     async function syncFromCloud(showAlert = false) {
       const badge = document.getElementById("syncBadge");
+      if (cloudSyncInProgress) return;
+      cloudSyncInProgress = true;
       badge.textContent = "Syncing...";
       try {
-        const res = await fetch(CLOUD_SYNC_URL);
+        const res = await fetch(CLOUD_SYNC_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Sync server returned HTTP ${res.status}`);
         const data = await res.json();
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          throw new Error("Sync server returned an invalid response");
+        }
         if (data && Array.isArray(data.users) && data.users.length > 0) {
           state.users = data.users.map(u => ({
             ...u,
@@ -1142,9 +1150,15 @@
         renderAll();
         renderFinanceModule();
         badge.textContent = "☁ Cloud Synced";
+        badge.title = `Last synced ${new Date().toLocaleTimeString("en-IN")}`;
         if (showAlert) alert("Synced successfully with Google Sheets!");
       } catch (err) {
-        badge.textContent = "Offline (Local)";
+        const message = err instanceof Error ? err.message : String(err);
+        badge.textContent = "⚠ Sync Failed";
+        badge.title = message;
+        if (showAlert) alert(`Cloud sync failed: ${message}`);
+      } finally {
+        cloudSyncInProgress = false;
       }
     }
 
@@ -1153,12 +1167,16 @@
         await fetch(CLOUD_SYNC_URL, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
           body: JSON.stringify({ action, sheetName, row })
         });
-        document.getElementById("syncBadge").textContent = "☁ Saved";
-      } catch (e) {
-        document.getElementById("syncBadge").textContent = "Saved Locally";
+        const badge = document.getElementById("syncBadge");
+        badge.textContent = "☁ Sent (unconfirmed)";
+        badge.title = "The browser cannot confirm the Google Sheets write; use Sync Now to verify cloud data.";
+      } catch (err) {
+        const badge = document.getElementById("syncBadge");
+        badge.textContent = "Saved locally — cloud send failed";
+        badge.title = err instanceof Error ? err.message : String(err);
       }
     }
 
@@ -1207,9 +1225,17 @@
       const lvCard = document.getElementById("adminLeaveDetailsCard"); if (lvCard) lvCard.classList.toggle("hidden", user.role !== "owner");
       renderAll();
       syncFromCloud(false);
+      if (user.role === "owner") {
+        if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+        cloudSyncTimer = setInterval(() => {
+          if (document.visibilityState === "visible") syncFromCloud(false);
+        }, 30000);
+      }
     }
 
     function logout() {
+      if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+      cloudSyncTimer = null;
       stopCamera();
       state.currentUser = null;
       document.getElementById("appShell").classList.add("hidden");
