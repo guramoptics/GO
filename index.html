@@ -1172,7 +1172,7 @@
         });
         const badge = document.getElementById("syncBadge");
         badge.textContent = "☁ Sent (unconfirmed)";
-        badge.title = "The browser cannot confirm the Google Sheets write; use Sync Now to verify cloud data.";
+        badge.title = "The browser cannot confirm the Google Sheets write; use Sync Now or wait for the next admin refresh.";
       } catch (err) {
         const badge = document.getElementById("syncBadge");
         badge.textContent = "Saved locally — cloud send failed";
