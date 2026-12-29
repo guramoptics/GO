@@ -43,7 +43,8 @@ Notifications are recorded in `whatsapp_notifications` under IDs such as
 `att_login_{recordId}`. The callable `retryFailedWhatsAppNotification` accepts
 `{ eventId }`, retries only deliveries whose status is `failed`, and increments
 the attempt count. Call it from a signed-in client using Firebase
-`httpsCallable`; only an authenticated Super Admin can invoke it.
+`httpsCallable`; only an authenticated Super Admin can invoke it. On success
+it returns `{ eventId, retriedRecipientKeys, completed }`.
 
 The Firestore rules deny client writes to notification records and permanent
 deletes for attendance and financial entries. Configure a trusted backend for
