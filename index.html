@@ -2875,3 +2875,28 @@
   </script>
 </body>
 </html>
+<!-- Firebase Firestore helper -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB0rqN_wpi-4zFyu0wg6cRiidS12r_ypC4",
+    authDomain: "guram-optics.firebaseapp.com",
+    projectId: "guram-optics",
+    storageBucket: "guram-optics.firebasestorage.app",
+    messagingSenderId: "773100096197",
+    appId: "1:773100096197:web:ca73348d7c486be1d6beac",
+    measurementId: "G-JP53FYZ7VN"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window.saveAttendanceLog = async function (payload) {
+    return addDoc(collection(db, "attendance_logs"), {
+      ...payload,
+      createdAt: serverTimestamp()
+    });
+  };
+</script>
