@@ -62,10 +62,6 @@
     .alert { padding: 9px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
     .alert-error { background: #FEE2E2; color: var(--danger); }
     .alert-success { background: #CCFBF1; color: var(--success); }
-    .demo-box { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
-    .demo-box p { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; }
-    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .demo-btn { text-align: left; padding: 7px 9px; border: 1px solid var(--border); background: var(--cream); border-radius: 8px; cursor: pointer; font-size: 11px; color: var(--navy); }
 
     /* Top Header */
     .topbar { background: var(--navy); color: var(--white); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; border-bottom: 2px solid var(--gold); }
@@ -133,10 +129,7 @@
     .inv-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--gold); padding-bottom: 10px; margin-bottom: 12px; gap: 10px; }
     .inv-title { font-size: 18px; font-weight: 800; color: var(--navy); }
     .inv-meta { font-size: 12px; text-align: right; line-height: 1.5; }
-    .inv-section { border: 1px solid #CBD5E1; border-radius: 6px; padding: 10px; margin-bottom: 10px; font-size: 12px; }
-    .inv-sec-head { font-weight: 700; color: var(--navy); margin-bottom: 6px; text-transform: uppercase; font-size: 11px; }
     .video-preview { width: 100%; max-width: 320px; border-radius: 10px; border: 2px solid var(--gold); background: #000; display: block; margin-top: 8px; }
-    .clip-thumb { width: 96px; height: 64px; border-radius: 6px; border: 1px solid var(--gold); object-fit: cover; background: #000; }
     .action-group { display: flex; gap: 4px; flex-wrap: wrap; }
     button:disabled, .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; filter: grayscale(100%); }
     .meta-box { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--navy); margin-bottom: 10px; }
@@ -160,8 +153,6 @@
     }
     .inv-terms-plain ol { padding-left: 18px; margin: 0; }
     .inv-terms-plain li { color: #DC2626 !important; margin-bottom: 2px; }
-    .inv-grid-2 { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #0B2D59; margin-bottom: 10px; font-size: 12px; }
-    .inv-grid-cell { padding: 7px 9px; border: 0.5px solid #CBD5E1; }
 
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
@@ -198,8 +189,8 @@
       </div>
 
       <div class="role-tabs">
-        <button id="tabOwnerLogin" class="role-tab active" onclick="setLoginRole('owner')">Administrative</button>
-        <button id="tabEmpLogin" class="role-tab" onclick="setLoginRole('employee')">Employee</button>
+        <button type="button" id="tabOwnerLogin" class="role-tab active" onclick="setLoginRole('owner')">Administrative</button>
+        <button type="button" id="tabEmpLogin" class="role-tab" onclick="setLoginRole('employee')">Employee</button>
       </div>
 
       <div id="loginError" class="alert alert-error hidden"></div>
@@ -217,7 +208,7 @@
         </div>
       </div>
 
-      <button class="btn btn-primary btn-block" onclick="handleLogin()">Sign In</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="handleLogin()">Sign In</button>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
         <button type="button" class="btn btn-outline btn-sm" onclick="openOtpModal()">Forgot / Reset Password (Mobile OTP)</button>
@@ -236,23 +227,23 @@
         </div>
       </div>
       <div class="topbar-right">
-        <button id="syncBadge" class="sync-badge" onclick="syncFromCloud(true)">Sync Now</button>
-        <button class="btn btn-gold btn-sm" onclick="logout()">Log Out</button>
+        <button type="button" id="syncBadge" class="sync-badge" onclick="syncFromCloud(true)">Sync Now</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="logout()">Log Out</button>
       </div>
     </header>
 
     <nav class="top-tabs no-print" id="topNavTabs">
-      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
-      <button class="nav-btn" data-tab="attendance" onclick="switchTab('attendance')">📍 Attendance</button>
-      <button class="nav-btn" data-tab="rx" onclick="switchTab('rx')">👓 Prescriptions</button>
-      <button class="nav-btn" data-tab="billing" onclick="switchTab('billing')">🧾 Billing</button>
-      <button class="nav-btn hidden" id="navFinance" data-tab="finance" onclick="switchTab('finance')">💰 Financial Management</button>
-      <button class="nav-btn hidden" id="navActivity" data-tab="activity" onclick="switchTab('activity')">📋 Activity Log</button>
-      <button class="nav-btn hidden" id="navStaff" data-tab="staff" onclick="switchTab('staff')">👥 Staff</button>
+      <button type="button" class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
+      <button type="button" class="nav-btn" data-tab="attendance" onclick="switchTab('attendance')">📍 Attendance</button>
+      <button type="button" class="nav-btn" data-tab="rx" onclick="switchTab('rx')">👓 Prescriptions</button>
+      <button type="button" class="nav-btn" data-tab="billing" onclick="switchTab('billing')">🧾 Billing</button>
+      <button type="button" class="nav-btn hidden" id="navFinance" data-tab="finance" onclick="switchTab('finance')">💰 Financial Management</button>
+      <button type="button" class="nav-btn hidden" id="navActivity" data-tab="activity" onclick="switchTab('activity')">📋 Activity Log</button>
+      <button type="button" class="nav-btn hidden" id="navStaff" data-tab="staff" onclick="switchTab('staff')">👥 Staff</button>
     </nav>
 
     <main class="container">
-      <!-- DASHBOARD (DAILY VIEW ONLY + ADMIN ANALYTICS) -->
+      <!-- DASHBOARD -->
       <section id="view-dashboard">
         <div class="card" style="padding:12px 16px;">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
@@ -276,9 +267,7 @@
         </div>
 
         <div class="card">
-          <div class="card-title">
-            <span>Employee Sales Performance (Selected Day)</span>
-          </div>
+          <div class="card-title"><span>Employee Sales Performance (Selected Day)</span></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Staff</th><th>Bills Count</th><th>Gross Sales</th><th>Refunds</th><th>Net Sales</th><th>Balance Due</th></tr></thead>
@@ -289,12 +278,12 @@
 
         <div class="card">
           <div class="card-title">
-            <span>Bills & Invoices (Selected Day)</span>
+            <span>Bills &amp; Invoices (Selected Day)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-outline btn-sm" onclick="switchTab('rx')">+ New Rx</button>
-              <button class="btn btn-primary btn-sm" onclick="switchTab('billing')">+ New Bill</button>
-              <button class="btn btn-danger btn-sm hidden" id="btnBulkDeleteBills" onclick="bulkDeleteBills()">Delete Selected Bills</button>
-              <button class="btn btn-danger btn-sm" id="btnClearAllBills" onclick="clearAllBillingDetails()">Clear All Billing</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('rx')">+ New Rx</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('billing')">+ New Bill</button>
+              <button type="button" class="btn btn-danger btn-sm hidden" id="btnBulkDeleteBills" onclick="bulkDeleteBills()">Delete Selected Bills</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnClearAllBills" onclick="clearAllBillingDetails()">Clear All Billing</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -308,7 +297,7 @@
         <!-- ADMIN-ONLY ANALYTICS SECTION -->
         <div class="card hidden" id="adminAnalyticsCard">
           <div class="card-title">
-            <span>Admin Analytics — Sales & Revenue</span>
+            <span>Admin Analytics — Sales &amp; Revenue</span>
             <div style="display:flex; gap:6px;">
               <button type="button" id="anTabDaily" class="btn btn-primary btn-sm" onclick="setAnalyticsPeriod('daily')">Daily</button>
               <button type="button" id="anTabWeekly" class="btn btn-outline btn-sm" onclick="setAnalyticsPeriod('weekly')">Weekly</button>
@@ -328,27 +317,27 @@
         </div>
       </section>
 
-      <!-- ATTENDANCE (LOGIN, LOGOUT, LEAVE & MONTHLY SUMMARY JAN 1 TO MONTH END) -->
+      <!-- ATTENDANCE -->
       <section id="view-attendance" class="hidden">
         <div class="card">
-          <div class="card-title"><span>Shift Login, Logout & Leave Tracking (GPS & Video)</span></div>
+          <div class="card-title"><span>Shift Login, Logout &amp; Leave Tracking (GPS &amp; Video)</span></div>
           <div id="attMsg" class="alert alert-success hidden"></div>
 
           <div class="meta-box" id="liveShiftMeta">
-            <div><strong>Live Date & Time:</strong> <span id="liveClock">--</span></div>
+            <div><strong>Live Date &amp; Time:</strong> <span id="liveClock">--</span></div>
             <div><strong>GPS Location:</strong> <span id="gpsStatus">Not captured yet</span></div>
             <div><strong>Video Clip Status:</strong> <span id="videoClipStatus">No clip recorded yet</span></div>
           </div>
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-            <button class="btn btn-outline btn-sm" onclick="getGpsLocation()">📍 Capture GPS Location</button>
-            <button class="btn btn-outline btn-sm" onclick="startCamera()">🎥 Open Front Camera</button>
-            <button class="btn btn-gold btn-sm" id="btnRecordClip" onclick="recordShiftVideoClip()">⏺ Record 3s Selfie Video</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="getGpsLocation()">📍 Capture GPS Location</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="startCamera()">🎥 Open Front Camera</button>
+            <button type="button" class="btn btn-gold btn-sm" id="btnRecordClip" onclick="recordShiftVideoClip()">⏺ Record 3s Selfie Video</button>
             <label class="btn btn-outline btn-sm" style="cursor:pointer;">
               ⬆ Upload Login Video
               <input type="file" id="attVideoUpload" accept="video/*" class="hidden" onchange="handleVideoUpload(event)" />
             </label>
-            <button class="btn btn-outline btn-sm" onclick="stopCamera()">Stop Camera</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="stopCamera()">Stop Camera</button>
           </div>
 
           <div class="row-2" style="align-items:start;">
@@ -363,38 +352,28 @@
           </div>
 
           <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
-            <button id="btnShiftLogin" class="btn btn-primary" onclick="submitShiftEvent('Login (Punch In)')">✅ Login (1/Day)</button>
-            <button id="btnShiftLogout" class="btn btn-danger" onclick="submitShiftEvent('Logout (Punch Out)')">🚪 Logout (1/Day)</button>
+            <button type="button" id="btnShiftLogin" class="btn btn-primary" onclick="submitShiftEvent('Login (Punch In)')">✅ Login (1/Day)</button>
+            <button type="button" id="btnShiftLogout" class="btn btn-danger" onclick="submitShiftEvent('Logout (Punch Out)')">🚪 Logout (1/Day)</button>
             <select id="leaveTypeSelect" class="form-control" style="width:auto; padding:8px 10px; font-size:13px;">
               <option value="Leave">Leave</option>
               <option value="Loss of Pay (LOP)">Loss of Pay (LOP)</option>
             </select>
             <input id="leaveReasonInput" class="form-control" style="width:auto; min-width:160px; padding:8px 10px; font-size:13px;" placeholder="Leave reason (optional)" />
-            <button id="btnMarkLeave" class="btn btn-gold" onclick="markEmployeeLeave()">🗓 Mark Leave</button>
+            <button type="button" id="btnMarkLeave" class="btn btn-gold" onclick="markEmployeeLeave()">🗓 Mark Leave</button>
           </div>
           <div id="empPunchLimitNote" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>Monthly Attendance & Leave Summary (From 1st Jan)</span>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <select id="attMonthFilter" class="form-control" style="padding:5px 8px; font-size:12px; width:auto;" onchange="renderAll()">
-                <option value="all">Full Year (Jan 1 - Dec 31)</option>
-                <option value="01">January</option>
-                <option value="02">February</option>
-                <option value="03">March</option>
-                <option value="04">April</option>
-                <option value="05">May</option>
-                <option value="06">June</option>
-                <option value="07">July</option>
-                <option value="08">August</option>
-                <option value="09">September</option>
-                <option value="10">October</option>
-                <option value="11">November</option>
-                <option value="12">December</option>
-              </select>
-            </div>
+            <span>Monthly Attendance &amp; Leave Summary (From 1st Jan)</span>
+            <select id="attMonthFilter" class="form-control" style="padding:5px 8px; font-size:12px; width:auto;" onchange="renderAll()">
+              <option value="all">Full Year (Jan 1 - Dec 31)</option>
+              <option value="01">January</option><option value="02">February</option><option value="03">March</option>
+              <option value="04">April</option><option value="05">May</option><option value="06">June</option>
+              <option value="07">July</option><option value="08">August</option><option value="09">September</option>
+              <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+            </select>
           </div>
           <div class="table-wrap">
             <table>
@@ -405,7 +384,7 @@
         </div>
 
         <div class="card hidden" id="adminLeaveDetailsCard">
-          <div class="card-title"><span>Admin Leave Tracking — Exact Dates & Reasons</span></div>
+          <div class="card-title"><span>Admin Leave Tracking — Exact Dates &amp; Reasons</span></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Employee Name</th><th>Leave Date</th><th>Leave Type</th><th>Reason</th><th>Action</th></tr></thead>
@@ -415,17 +394,17 @@
         </div>
 
         <div class="card">
-          <div class="card-title"><span>Login, Logout & Leave Logs (Admin Can Play Video & Delete)</span></div>
+          <div class="card-title"><span>Login, Logout &amp; Leave Logs (Admin Can Play Video &amp; Delete)</span></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Staff</th><th>Event</th><th>Date & Time</th><th>GPS / Reason</th><th>Video</th><th>Action</th></tr></thead>
+              <thead><tr><th>Staff</th><th>Event</th><th>Date &amp; Time</th><th>GPS / Reason</th><th>Video</th><th>Action</th></tr></thead>
               <tbody id="attBody"></tbody>
             </table>
           </div>
         </div>
 </section>
 
-      <!-- PRESCRIPTIONS (Rx - ADMIN FULL RIGHTS + DELETE WITH REASON) -->
+      <!-- PRESCRIPTIONS -->
       <section id="view-rx" class="hidden">
         <div class="card">
           <div class="card-title"><span id="rxFormTitle">Add Eye Prescription (Rx)</span></div>
@@ -433,7 +412,7 @@
           <input type="hidden" id="rxEditId" />
           <div class="row-2">
             <div class="form-group"><label>Customer Name</label><input id="rxName" class="form-control" placeholder="Full Name" /></div>
-            <div class="form-group"><label>Mobile Number</label><input id="rxPhone" class="form-control" type="tel" placeholder="10-digit mobile" /></div>
+            <div class="form-group"><label>Mobile Number</label><input id="rxPhone" class="form-control" type="tel" maxlength="10" placeholder="10-digit mobile" /></div>
           </div>
           <div class="form-group"><label>Address</label><input id="rxAddress" class="form-control" placeholder="Customer Address" /></div>
 
@@ -465,13 +444,16 @@
           </div>
           <div class="form-group"><label>Doctor / Optometrist</label><input id="rxDoctor" class="form-control" value="Dr. G.N. Patil" /></div>
           <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary btn-block" onclick="saveRx()">Save Prescription</button>
-            <button class="btn btn-outline" onclick="resetRxForm()">Clear</button>
+            <button type="button" class="btn btn-primary btn-block" onclick="saveRx()">Save Prescription</button>
+            <button type="button" class="btn btn-outline" onclick="resetRxForm()">Clear</button>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title"><span>Saved Prescriptions Directory</span><button class="btn btn-danger btn-sm hidden" id="btnBulkDeleteRx" onclick="bulkDeleteRx()">Delete Selected Rx</button></div>
+          <div class="card-title">
+            <span>Saved Prescriptions Directory</span>
+            <button type="button" class="btn btn-danger btn-sm hidden" id="btnBulkDeleteRx" onclick="bulkDeleteRx()">Delete Selected Rx</button>
+          </div>
           <div class="table-wrap">
             <table>
               <thead><tr><th class="admin-bulk-col hidden"><input type="checkbox" id="selAllRx" onchange="toggleSelectAllRx(this)" /></th><th>Customer</th><th>Phone</th><th>OD (R)</th><th>OS (L)</th><th>Lens</th><th>Action</th></tr></thead>
@@ -481,17 +463,18 @@
         </div>
       </section>
 
-      <!-- BILLING (FRAME & LENS TABS + OPTIONAL PHONEPE QR + 2 TRACKING TABS) -->
+      <!-- BILLING -->
       <section id="view-billing" class="hidden">
         <div class="card">
           <div class="card-title">
-            <span id="billFormTitle">Create GST Bill — Frame & Lens Separate</span>
+            <span id="billFormTitle">Create GST Bill — Frame &amp; Lens Separate</span>
             <button type="button" class="btn btn-gold btn-sm" onclick="openQrModal()">📱 Show PhonePe QR (Optional)</button>
           </div>
           <div id="billMsg" class="alert alert-success hidden"></div>
           <div id="billErr" class="alert alert-error hidden"></div>
           <input type="hidden" id="bEditBillNo" />
           <input type="hidden" id="bLinkedRxId" />
+          <select id="bRxSelect" class="hidden"></select>
 
           <div class="row-2">
             <div class="form-group"><label>Customer Name</label><input id="bName" class="form-control" placeholder="Customer Name" /></div>
@@ -513,11 +496,9 @@
             <div class="form-group"><label>Expected Delivery Date (Due Date) *</label><input id="bDueDate" class="form-control" type="date" /></div>
           </div>
 
-          <div id="bRxLinkBadge" class="meta-box hidden" style="margin-bottom:8px; padding:6px 10px;"></div>
-
           <div class="role-tabs" style="margin-top:8px;">
-            <button type="button" id="tabFrameOpt" class="role-tab active" onclick="setBillingItemTab('frame')">1. Frame & Charges</button>
-            <button type="button" id="tabLensOpt" class="role-tab" onclick="setBillingItemTab('lens')">2. Lens & Charges</button>
+            <button type="button" id="tabFrameOpt" class="role-tab active" onclick="setBillingItemTab('frame')">1. Frame &amp; Charges</button>
+            <button type="button" id="tabLensOpt" class="role-tab" onclick="setBillingItemTab('lens')">2. Lens &amp; Charges</button>
           </div>
 
           <div id="billingFrameTab" class="meta-box">
@@ -559,17 +540,14 @@
           </div>
 
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="btnGenerateBill" class="btn btn-primary" style="flex:1;" onclick="createBill()">Generate & Save Bill</button>
-            <button class="btn btn-outline" onclick="openQrModal()">Skip / Show QR</button>
-            <button class="btn btn-outline" onclick="resetBillForm()">Clear</button>
+            <button type="button" id="btnGenerateBill" class="btn btn-primary" style="flex:1;" onclick="createBill()">Generate &amp; Save Bill</button>
+            <button type="button" class="btn btn-outline" onclick="openQrModal()">Skip / Show QR</button>
+            <button type="button" class="btn btn-outline" onclick="resetBillForm()">Clear</button>
           </div>
         </div>
 
-        <!-- BILLING TRACKING TABS (INITIAL AMOUNT PAID & BALANCE AMOUNT) -->
         <div class="card">
-          <div class="card-title">
-      <span>Saved Bills — Payment Tracking</span>
-          </div>
+          <div class="card-title"><span>Saved Bills — Payment Tracking</span></div>
           <div class="role-tabs">
             <button type="button" id="tabBillInitial" class="role-tab active" onclick="setBillingTrackTab('initial')">Initial Amount Paid</button>
             <button type="button" id="tabBillBalance" class="role-tab" onclick="setBillingTrackTab('balance')">Balance Amount Pending</button>
@@ -601,7 +579,7 @@
         </div>
       </section>
 
-      <!-- STAFF CONTROL (OWNERS ONLY) -->
+      <!-- STAFF CONTROL -->
       <section id="view-staff" class="hidden">
         <div class="card">
           <div class="card-title"><span>Add New Employee (Admin Only)</span></div>
@@ -628,7 +606,7 @@
         </div>
       </section>
 
-      <!-- APP ACTIVITY LOG (ADMIN ONLY - CENTRALISED) -->
+      <!-- APP ACTIVITY LOG -->
       <section id="view-activity" class="hidden">
         <div class="card">
           <div class="card-title">
@@ -697,30 +675,12 @@
             </div>
 
             <div class="fin-kpi-grid">
-              <div class="fin-kpi">
-                <div class="kpi-label">Opening Balance</div>  
-                <div class="kpi-val" id="finKpiTotal">&#8377;1,00,000</div>
-              </div>
-              <div class="fin-kpi">
-                <div class="kpi-label">Daily Business (Bills)</div>
-                <div class="kpi-val" id="finKpiBusiness">&#8377;0</div>
-              </div>
-              <div class="fin-kpi">
-                <div class="kpi-label">Total Funds</div>
-                <div class="kpi-val" id="finKpiFunds">&#8377;1,00,000</div>
-              </div>
-              <div class="fin-kpi spent">
-                <div class="kpi-label">Total Spent Amount</div>
-                <div class="kpi-val" id="finKpiSpent" style="color:#DC2626;">&#8377;0</div>
-              </div>
-              <div class="fin-kpi bal">
-                <div class="kpi-label">Available Balance</div>
-                <div class="kpi-val" id="finKpiBalance" style="color:#0F766E;">&#8377;1,00,000</div>
-              </div>
-              <div class="fin-kpi">
-                <div class="kpi-label">Cash / Online Sales</div>
-                <div class="kpi-val" id="finKpiSplit" style="font-size:1.05rem;">&#8377;0 / &#8377;0</div>
-              </div>
+              <div class="fin-kpi"><div class="kpi-label">Opening Balance</div><div class="kpi-val" id="finKpiTotal">&#8377;1,00,000</div></div>
+              <div class="fin-kpi"><div class="kpi-label">Daily Business (Bills)</div><div class="kpi-val" id="finKpiBusiness">&#8377;0</div></div>
+              <div class="fin-kpi"><div class="kpi-label">Total Funds</div><div class="kpi-val" id="finKpiFunds">&#8377;1,00,000</div></div>
+              <div class="fin-kpi spent"><div class="kpi-label">Total Spent Amount</div><div class="kpi-val" id="finKpiSpent" style="color:#DC2626;">&#8377;0</div></div>
+              <div class="fin-kpi bal"><div class="kpi-label">Available Balance</div><div class="kpi-val" id="finKpiBalance" style="color:#0F766E;">&#8377;1,00,000</div></div>
+              <div class="fin-kpi"><div class="kpi-label">Cash / Online Sales</div><div class="kpi-val" id="finKpiSplit" style="font-size:1.05rem;">&#8377;0 / &#8377;0</div></div>
             </div>
 
             <div class="card">
@@ -736,27 +696,12 @@
             <form onsubmit="saveFinExpense(event)" style="background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:14px;">
               <input type="hidden" id="finEditId" value="" />
               <div class="row-2" style="margin-bottom:10px;">
-                <div class="form-group" style="margin-bottom:0;">
-                  <label>Date *</label>
-                  <input type="date" id="finDate" class="form-control" required />
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                  <label>Particulars (Description / Purpose) *</label>
-                  <input type="text" id="finParticulars" class="form-control" placeholder="e.g. Shop Maintenance" required />
-                </div>
+                <div class="form-group" style="margin-bottom:0;"><label>Date *</label><input type="date" id="finDate" class="form-control" required /></div>
+                <div class="form-group" style="margin-bottom:0;"><label>Particulars (Description / Purpose) *</label><input type="text" id="finParticulars" class="form-control" placeholder="e.g. Shop Maintenance" required /></div>
               </div>
               <div class="row-3" style="align-items:end;">
-                <div class="form-group" style="margin-bottom:0;">
-              <label>Spent Amount (&#8377;) *</label>
-                  <input type="number" id="finAmount" class="form-control" min="0.01" step="0.01" placeholder="e.g. 2000" required />
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                  <label>Payment Mode *</label>
-                  <select id="finMode" class="form-control" required>
-                    <option value="Cash">Cash</option>
-                    <option value="Online">Online</option>
-                  </select>
-                </div>
+                <div class="form-group" style="margin-bottom:0;"><label>Spent Amount (&#8377;) *</label><input type="number" id="finAmount" class="form-control" min="0.01" step="0.01" placeholder="e.g. 2000" required /></div>
+                <div class="form-group" style="margin-bottom:0;"><label>Payment Mode *</label><select id="finMode" class="form-control" required><option value="Cash">Cash</option><option value="Online">Online</option></select></div>
                 <div style="display:flex; gap:6px;">
                   <button type="submit" class="btn btn-primary" id="finSubmitBtn" style="flex:1;">+ Add Expense</button>
                   <button type="button" class="btn btn-outline hidden" id="finCancelBtn" onclick="cancelFinEdit()">Cancel</button>
@@ -766,9 +711,7 @@
           </div>
 
           <div class="card">
-            <div class="card-title">
-              <span>Expense Reports &amp; Running Balance History</span>
-            </div>
+            <div class="card-title"><span>Expense Reports &amp; Running Balance History</span></div>
             <div class="fin-subtabs">
               <button type="button" class="fin-subtab active" id="finTab-total" onclick="setFinReport('total')">Total Expenses</button>
               <button type="button" class="fin-subtab" id="finTab-daily" onclick="setFinReport('daily')">Daily Expenses</button>
@@ -787,7 +730,7 @@
     </main>
   </div>
 
-  <!-- EDIT EMPLOYEE MODAL -->
+  <!-- MODALS -->
   <div id="editEmpModal" class="modal-bg hidden">
     <div class="modal-card modal-card-sm">
       <div class="card-title">
@@ -796,98 +739,61 @@
       </div>
       <input type="hidden" id="editEmpId" />
       <div class="form-group"><label>Employee Name</label><input id="editEmpName" class="form-control" /></div>
-      <div class="form-group"><label>Mobile Number (Login ID)</label><input id="editEmpPhone" class="form-control" type="tel" /></div>
+      <div class="form-group"><label>Mobile Number (Login ID)</label><input id="editEmpPhone" class="form-control" type="tel" maxlength="10" /></div>
       <div class="form-group"><label>Password / PIN</label><input id="editEmpPass" class="form-control" /></div>
-      <div class="form-group">
-        <label>Account Status</label>
-        <select id="editEmpActive" class="form-control">
-          <option value="true">Active (Can Login)</option>
-          <option value="false">Inactive (Blocked)</option>
-        </select>
-      </div>
+      <div class="form-group"><label>Account Status</label><select id="editEmpActive" class="form-control"><option value="true">Active (Can Login)</option><option value="false">Inactive (Blocked)</option></select></div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
-        <button class="btn btn-outline" onclick="closeEditEmp()">Cancel</button>
-        <button class="btn btn-primary" onclick="saveEditEmp()">Save Changes</button>
+        <button type="button" class="btn btn-outline" onclick="closeEditEmp()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveEditEmp()">Save Changes</button>
       </div>
     </div>
   </div>
 
-  <!-- VIDEO CLIP PREVIEW MODAL -->
   <div id="clipModal" class="modal-bg hidden">
     <div class="modal-card modal-card-sm">
-      <div class="card-title">
-        <span id="clipModalTitle">Attendance Video Clip</span>
-        <button class="btn btn-outline btn-sm" onclick="closeClipModal()">Close</button>
-      </div>
+      <div class="card-title"><span id="clipModalTitle">Attendance Video Clip</span><button type="button" class="btn btn-outline btn-sm" onclick="closeClipModal()">Close</button></div>
       <div id="clipModalMeta" class="meta-box"></div>
       <video id="modalClipVideo" class="video-preview" style="max-width:100%;" controls autoplay playsinline></video>
     </div>
   </div>
 
-  <!-- MOBILE OTP RESET PASSWORD MODAL -->
   <div id="otpModal" class="modal-bg hidden">
     <div class="modal-card modal-card-sm">
-      <div class="card-title">
-        <span>Reset Password via Mobile OTP</span>
-        <button class="btn btn-outline btn-sm" onclick="closeOtpModal()">Close</button>
-      </div>
+      <div class="card-title"><span>Reset Password via Mobile OTP</span><button type="button" class="btn btn-outline btn-sm" onclick="closeOtpModal()">Close</button></div>
       <div id="otpMsg" class="alert alert-success hidden"></div>
       <div id="otpErr" class="alert alert-error hidden"></div>
-      <div class="form-group">
-        <label>Registered Mobile Number (Admin or Employee)</label>
-        <input id="otpPhone" class="form-control" type="tel" placeholder="Enter 10-digit mobile" />
-      </div>
-      <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="sendMobileOtp()">Send OTP</button>
-        <span id="otpHint" style="font-size:12px; color:var(--navy); align-self:center;"></span>
-      </div>
-      <div class="form-group">
-        <label>Enter 6-Digit OTP</label>
-        <input id="otpCode" class="form-control" type="tel" maxlength="6" placeholder="6-digit OTP" />
-      </div>
-      <div class="form-group">
-        <label>New Password / PIN</label>
-        <input id="otpNewPass" class="form-control" type="password" placeholder="Enter new password" />
-      </div>
-      <button type="button" class="btn btn-primary btn-block" onclick="verifyOtpAndReset()">Verify OTP & Reset Password</button>
+      <div class="form-group"><label>Registered Mobile Number (Admin or Employee)</label><input id="otpPhone" class="form-control" type="tel" maxlength="10" placeholder="Enter 10-digit mobile" /></div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="sendMobileOtp()">Send OTP</button><span id="otpHint" style="font-size:12px; color:var(--navy); align-self:center;"></span></div>
+      <div class="form-group"><label>Enter 6-Digit OTP</label><input id="otpCode" class="form-control" type="tel" maxlength="6" placeholder="6-digit OTP" /></div>
+      <div class="form-group"><label>New Password / PIN</label><input id="otpNewPass" class="form-control" type="password" placeholder="Enter new password" /></div>
+      <button type="button" class="btn btn-primary btn-block" onclick="verifyOtpAndReset()">Verify OTP &amp; Reset Password</button>
     </div>
   </div>
 
-  <!-- REFUND ISSUE MODAL -->
   <div id="refundModal" class="modal-bg hidden">
     <div class="modal-card modal-card-sm">
-      <div class="card-title">
-        <span>Issue Refund</span>
-        <button class="btn btn-outline btn-sm" onclick="closeRefundModal()">Close</button>
-      </div>
+      <div class="card-title"><span>Issue Refund</span><button type="button" class="btn btn-outline btn-sm" onclick="closeRefundModal()">Close</button></div>
       <input type="hidden" id="refundBillNo" />
       <div id="refundInfo" class="meta-box"></div>
-      <div class="form-group">
-        <label>Refund Amount (₹)</label>
-        <input id="refundAmount" class="form-control" type="number" min="1" />
-      </div>
-      <div class="form-group">
-        <label>Refund Reason</label>
-        <input id="refundReason" class="form-control" placeholder="e.g. Frame exchange / cancelled order" />
-      </div>
+      <div class="form-group"><label>Refund Amount (₹)</label><input id="refundAmount" class="form-control" type="number" min="1" /></div>
+      <div class="form-group"><label>Refund Reason</label><input id="refundReason" class="form-control" placeholder="e.g. Frame exchange / cancelled order" /></div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button class="btn btn-outline" onclick="closeRefundModal()">Cancel</button>
-        <button class="btn btn-gold" onclick="submitRefund()">Confirm Refund</button>
+        <button type="button" class="btn btn-outline" onclick="closeRefundModal()">Cancel</button>
+        <button type="button" class="btn btn-gold" onclick="submitRefund()">Confirm Refund</button>
       </div>
     </div>
   </div>
 
-  <!-- INVOICE MODAL -->
   <div id="invoiceModal" class="modal-bg hidden">
     <div class="modal-card">
       <div class="no-print" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px; background:var(--cream); padding:10px; border-radius:8px; border:1px solid var(--border);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <strong style="color:var(--navy);">Invoice &amp; Print Options</strong>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="editActiveBillFromInvoice()">Edit Bill</button>
-            <button class="btn btn-gold btn-sm" onclick="printSelectedDocs()">Print / Save PDF</button>
-            <button class="btn btn-primary btn-sm" onclick="shareWhatsApp()">Share WhatsApp</button>
-            <button class="btn btn-outline btn-sm" onclick="closeInvoice()">Close</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="editActiveBillFromInvoice()">Edit Bill</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="printSelectedDocs()">Print / Save PDF</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="shareWhatsApp()">Share WhatsApp</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeInvoice()">Close</button>
           </div>
         </div>
         <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-size:12px; color:var(--navy);">
@@ -904,20 +810,14 @@
     </div>
   </div>
 
-  <!-- PHONEPE QR MODAL (OPTIONAL) -->
   <div id="qrModal" class="modal-bg hidden">
     <div class="modal-card modal-card-sm" style="text-align:center;">
-      <div class="card-title">
-        <span>PhonePe Payment QR (Optional)</span>
-        <button class="btn btn-outline btn-sm" onclick="closeQrModal()">Close</button>
-      </div>
-      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-        Scan below to pay <strong>Guram Optics</strong>, or skip if the customer pays using the wall QR code.
-      </div>
+      <div class="card-title"><span>PhonePe Payment QR (Optional)</span><button type="button" class="btn btn-outline btn-sm" onclick="closeQrModal()">Close</button></div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Scan below to pay <strong>Guram Optics</strong>, or skip if the customer pays using the wall QR code.</div>
       <img src="phonepe-qr.png" alt="PhonePe QR Code" style="width:100%; max-width:300px; border-radius:12px; border:2px solid var(--gold); margin:0 auto 12px; display:block;" />
       <div style="display:flex; gap:8px; justify-content:center;">
-        <button class="btn btn-primary" onclick="selectQrMode('PhonePe QR (App)')">Customer Paid via App QR</button>
-        <button class="btn btn-outline" onclick="selectQrMode('PhonePe QR (Wall / Skipped)')">Skip (Wall QR)</button>
+        <button type="button" class="btn btn-primary" onclick="selectQrMode('PhonePe QR (App)')">Customer Paid via App QR</button>
+        <button type="button" class="btn btn-outline" onclick="selectQrMode('PhonePe QR (Wall / Skipped)')">Skip (Wall QR)</button>
       </div>
     </div>
   </div>
@@ -925,6 +825,9 @@
   <script>
     const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycbxZ0QVkliuN7GCIT8woLOmjKx-7JTNqNtdYyylNDz5-KVBXjENIyP-ei4Mcu3ocooFYPQ/exec";
     const BILL_BASE_START = 202612260010;
+    const FIN_KEY_FUND = "guram_optics_fin_opening_v1";
+    const FIN_KEY_TX = "guram_optics_fin_expenses_v1";
+    let finReportView = "total";
 
     const DEFAULT_USERS = [
       { id: "OWN-1", name: "Dr. G.N. Patil", phone: "9241008571", password: "0857112345", role: "owner", active: true },
@@ -939,10 +842,11 @@
       recordedClipUrl: null, recordedClipDataUrl: null,
       recordedClipLabel: "No clip recorded yet", showPasswords: false, analyticsPeriod: "daily"
     };
+    let cloudSyncTimer = null;
+    let cloudSyncInProgress = false;
 
     const clipStore = {};
     let pendingOtp = { phone: "", code: "", expiresAt: 0 };
-
 
     const TERMS_AND_CONDITIONS = [
       "1. Goods once sold cannot be returned or refunded.",
@@ -959,101 +863,29 @@
       "12. Original bill must be produced for warranty claims."
     ];
 
-    function populateBillingRxDropdown(phoneFilter = "") {
-      const sel = document.getElementById("bRxSelect");
-      if (!sel) return;
-      const cleanPhone = String(phoneFilter || "").replace(/\D/g, "");
-      const currentVal = document.getElementById("bLinkedRxId")?.value || sel.value || "";
-      const list = cleanPhone.length === 10
-        ? state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") === cleanPhone)
-        : state.prescriptions;
-      const others = cleanPhone.length === 10
-        ? state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") !== cleanPhone)
-        : [];
-      let opts = '<option value="">-- Select Customer Prescription (Auto-linked if matched) --</option>';
-      if (list.length > 0) {
-        opts += list.map(r => `<option value="${r.id}">[Matched] ${r.customerName} (${r.phone || "-"}) — OD: ${r.odSph||"-"} / OS: ${r.osSph||"-"} — ${r.lensType||"Standard"}</option>`).join("");
-      }
-      if (others.length > 0) {
-        opts += others.map(r => `<option value="${r.id}">${r.customerName} (${r.phone || "-"}) — OD: ${r.odSph||"-"} / OS: ${r.osSph||"-"}</option>`).join("");
-      }
-      sel.innerHTML = opts;
-      if (currentVal && sel.querySelector(`option[value="${currentVal}"]`)) {
-        sel.value = currentVal;
-      } else if (cleanPhone.length === 10 && list.length > 0) {
-        sel.value = list[0].id;
-        const hid = document.getElementById("bLinkedRxId");
-        if (hid) hid.value = list[0].id;
-      }
-    }
-
-    function onBillingPhoneLookup() {
-      const raw = document.getElementById("bPhone").value.trim();
-      const phone = raw.replace(/\D/g, "");
-      populateBillingRxDropdown(phone);
-      const panel = document.getElementById("custHistoryPanel");
-      if (!panel) return;
-      if (phone.length < 10) {
-        panel.classList.add("hidden");
-        return;
-      }
-      const prevBills = state.bills.filter(b => String(b.phone || "").replace(/\D/g, "") === phone);
-      const prevRx = state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") === phone);
-
-      if (prevBills.length === 0 && prevRx.length === 0) {
-        panel.classList.add("hidden");
-        return;
-      }
-
-      // Auto-fill customer details if blank
-      const latestBill = prevBills[0];
-      const latestRx = prevRx[0];
-      const nameEl = document.getElementById("bName");
-      const addrEl = document.getElementById("bAddress");
-      if (nameEl && !nameEl.value.trim()) {
-        nameEl.value = (latestBill && latestBill.customerName) || (latestRx && latestRx.customerName) || "";
-      }
-      if (addrEl && !addrEl.value.trim()) {
-        addrEl.value = (latestBill && latestBill.address) || (latestRx && latestRx.address) || "";
-      }
-
-      document.getElementById("custHistorySummary").innerHTML =
-        `<div><strong>Name:</strong> ${(latestBill?.customerName || latestRx?.customerName || "-")} | <strong>Phone:</strong> ${phone} | <strong>Address:</strong> ${(latestBill?.address || latestRx?.address || "-")}</div>`;
-
-      document.getElementById("custHistoryBills").innerHTML =
-        `<div style="font-size:11px; font-weight:700; color:var(--navy); margin-bottom:3px;">Previous Bills (${prevBills.length}):</div>` +
-        (prevBills.length > 0
-          ? prevBills.map(b => `<div style="font-size:12px; margin-bottom:2px;">• <a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;">Bill #${b.billNo}</a> — ${b.orderDate || b.dateKey || b.dateTime} — Total: ₹${b.grandTotal} (Bal: ₹${b.balanceDue || 0})</div>`).join("")
-          : `<div style="font-size:12px; color:var(--muted);">No previous bills.</div>`);
-
-      document.getElementById("custHistoryRx").innerHTML =
-        `<div style="font-size:11px; font-weight:700; color:var(--navy); margin-bottom:3px;">Prescriptions (${prevRx.length}):</div>` +
-        (prevRx.length > 0
-          ? prevRx.map(r => `<div style="font-size:12px; margin-bottom:2px;">• <strong>OD:</strong> ${r.odSph||"-"} / ${r.odCyl||"-"} (${r.odAxis||"-"}) | <strong>OS:</strong> ${r.osSph||"-"} / ${r.osCyl||"-"} (${r.osAxis||"-"}) — ${r.lensType||"Standard"}</div>`).join("")
-          : `<div style="font-size:12px; color:var(--muted);">No prescriptions found.</div>`);
-
-      panel.classList.remove("hidden");
-    }
-
-    function editActiveBillFromInvoice() {
-      if (!state.activeBill) return;
-      const billNo = state.activeBill.billNo;
-      closeInvoice();
-      editBill(billNo);
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
     }
 
     function isAdmin() {
-      return state.currentUser && state.currentUser.role === "owner";
+      return Boolean(state.currentUser && state.currentUser.role === "owner");
+    }
+
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     function startClock() {
-     const tick = () => {
-      const el = document.getElementById("liveClock");
-      if (el) el.textContent = new Date().toLocaleString("en-IN");
-    };
-    tick();
-    if (window.__guramClockTimer) clearInterval(window.__guramClockTimer);
-    window.__guramClockTimer = setInterval(tick, 1000);
+      const tick = () => {
+        const el = document.getElementById("liveClock");
+        if (el) el.textContent = new Date().toLocaleString("en-IN");
+      };
+      tick();
+      if (window.__guramClockTimer) clearInterval(window.__guramClockTimer);
+      window.__guramClockTimer = setInterval(tick, 1000);
     }
 
     function safeParseJson(key, fallback) {
@@ -1093,29 +925,39 @@
       } catch (e) {}
     }
 
-    function logAudit(type, refName, reason) {
-      if (!Array.isArray(state.auditLogs)) state.auditLogs = [];
-      const entry = {
-        id: "ACT-" + Date.now(),
-        type,
-        refName,
-        reason: reason || "No reason provided",
-        deletedBy: state.currentUser ? state.currentUser.name : "Admin",
-        dateTime: new Date().toLocaleString("en-IN")
-      };
-      state.auditLogs.unshift(entry);
-      saveLocal();
-      if (typeof pushToCloud === "function") {
-        Promise.resolve(pushToCloud("AuditLogs", entry)).catch(() => {});
+    async function pushToCloud(sheetName, row, action = "append") {
+      const badge = document.getElementById("syncBadge");
+      try {
+        await fetch(CLOUD_SYNC_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({ action, sheetName, row })
+        });
+        if (badge) {
+          badge.textContent = "☁ Sent (unconfirmed)";
+          badge.title = "The browser cannot confirm the Google Sheets write; use Sync Now or wait for the next admin refresh.";
+        }
+      } catch (err) {
+        if (badge) {
+          badge.textContent = "Saved locally — cloud send failed";
+          badge.title = err instanceof Error ? err.message : String(err);
+        }
       }
     }
 
     async function syncFromCloud(showAlert = false) {
       const badge = document.getElementById("syncBadge");
-      badge.textContent = "Syncing...";
+      if (cloudSyncInProgress) return;
+      cloudSyncInProgress = true;
+      if (badge) badge.textContent = "Syncing...";
       try {
-        const res = await fetch(CLOUD_SYNC_URL);
+        const res = await fetch(CLOUD_SYNC_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Sync server returned HTTP ${res.status}`);
         const data = await res.json();
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          throw new Error("Sync server returned an invalid response");
+        }
         if (data && Array.isArray(data.users) && data.users.length > 0) {
           state.users = data.users.map(u => ({
             ...u,
@@ -1150,25 +992,45 @@
         saveLocal();
         renderAll();
         renderFinanceModule();
-        badge.textContent = "☁ Cloud Synced";
+        if (badge) {
+          badge.textContent = "☁ Cloud Synced";
+          badge.title = `Last synced ${new Date().toLocaleTimeString("en-IN")}`;
+        }
         if (showAlert) alert("Synced successfully with Google Sheets!");
       } catch (err) {
-        badge.textContent = "Offline (Local)";
+        const message = err instanceof Error ? err.message : String(err);
+        if (badge) {
+          badge.textContent = "⚠ Sync Failed";
+          badge.title = message;
+        }
+        if (showAlert) alert(`Cloud sync failed: ${message}`);
+      } finally {
+        cloudSyncInProgress = false;
       }
     }
 
-    async function pushToCloud(sheetName, row, action = "append") {
-      try {
-        await fetch(CLOUD_SYNC_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action, sheetName, row })
-        });
-        document.getElementById("syncBadge").textContent = "☁ Saved";
-      } catch (e) {
-        document.getElementById("syncBadge").textContent = "Saved Locally";
-      }
+    function logActivity(actionType, moduleName, activityDesc, refName, prevVal, newVal) {
+      if (!Array.isArray(state.auditLogs)) state.auditLogs = [];
+      const entry = {
+        id: "ACT-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        user: state.currentUser ? state.currentUser.name : "System",
+        phone: state.currentUser ? state.currentUser.phone : "",
+        actionType: actionType || "Update",
+        module: moduleName || "App",
+        activity: activityDesc || "",
+        refName: refName || "-",
+        prevVal: prevVal || "-",
+        newVal: newVal || "-",
+        dateKey: getTodayDateKey(),
+        dateTime: new Date().toLocaleString("en-IN")
+      };
+      state.auditLogs.unshift(entry);
+      saveLocal();
+      Promise.resolve(pushToCloud("AuditLogs", entry)).catch(() => {});
+    }
+
+    function logAudit(type, refName, reason) {
+      logActivity("Delete", "Audit", reason || "No reason provided", refName, type, reason || "No reason provided");
     }
 
     function setLoginRole(role) {
@@ -1180,6 +1042,7 @@
 
     function togglePw(id, btn) {
       const el = document.getElementById(id);
+      if (!el) return;
       if (el.type === "password") { el.type = "text"; btn.textContent = "Hide"; }
       else { el.type = "password"; btn.textContent = "Show"; }
     }
@@ -1201,32 +1064,38 @@
       }
       err.classList.add("hidden");
       state.currentUser = user;
+      const owner = user.role === "owner";
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
-      document.getElementById("userGreeting").textContent = user.role === "owner" ? "Administrative" : `${user.name} (Employee)`;
-      document.getElementById("navStaff").classList.toggle("hidden", user.role !== "owner");
-      const navAct = document.getElementById("navActivity"); if (navAct) navAct.classList.toggle("hidden", user.role !== "owner");
-      const bDelB = document.getElementById("btnBulkDeleteBills"); if (bDelB) bDelB.classList.toggle("hidden", user.role !== "owner");
-      const bDelR = document.getElementById("btnBulkDeleteRx"); if (bDelR) bDelR.classList.toggle("hidden", user.role !== "owner");
-      document.querySelectorAll(".admin-bulk-col").forEach(el => el.classList.toggle("hidden", user.role !== "owner"));
-      
-      document.getElementById("customerRecordsCard").classList.toggle("hidden", user.role !== "owner");
-      document.getElementById("btnClearAllBills").classList.toggle("hidden", user.role !== "owner");
-      const anCard = document.getElementById("adminAnalyticsCard"); if (anCard) anCard.classList.toggle("hidden", user.role !== "owner");
-      const lvCard = document.getElementById("adminLeaveDetailsCard"); if (lvCard) lvCard.classList.toggle("hidden", user.role !== "owner");
+      document.getElementById("userGreeting").textContent = owner ? "Administrative" : `${user.name} (Employee)`;
+      ["navStaff", "navActivity", "navFinance", "btnBulkDeleteBills", "btnBulkDeleteRx", "customerRecordsCard", "btnClearAllBills", "adminAnalyticsCard", "adminLeaveDetailsCard"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", !owner);
+      });
+      document.querySelectorAll(".admin-bulk-col").forEach(el => el.classList.toggle("hidden", !owner));
+      switchTab("dashboard");
       renderAll();
       syncFromCloud(false);
+      if (owner) {
+        if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+        cloudSyncTimer = setInterval(() => {
+          if (document.visibilityState === "visible") syncFromCloud(false);
+        }, 30000);
+      }
     }
 
     function logout() {
+      if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+      cloudSyncTimer = null;
       stopCamera();
       state.currentUser = null;
+      switchTab("dashboard");
       document.getElementById("appShell").classList.add("hidden");
       document.getElementById("authScreen").classList.remove("hidden");
     }
 
     function switchTab(tab) {
-
+      if (["finance", "activity", "staff"].includes(tab) && !isAdmin()) return;
       ["dashboard", "attendance", "rx", "billing", "finance", "activity", "staff"].forEach(t => {
         const el = document.getElementById("view-" + t);
         if (el) el.classList.toggle("hidden", t !== tab);
@@ -1236,17 +1105,13 @@
       });
       if (tab === "billing") calcBillTotals();
       if (tab === "activity") renderActivityLog();
+      if (tab === "finance") renderFinanceModule();
     }
 
-    /* QR MODAL */
     function openQrModal() { document.getElementById("qrModal").classList.remove("hidden"); }
     function closeQrModal() { document.getElementById("qrModal").classList.add("hidden"); }
-    function selectQrMode(mode) {
-      document.getElementById("bMode").value = mode;
-      closeQrModal();
-    }
+    function selectQrMode(mode) { document.getElementById("bMode").value = mode; closeQrModal(); }
 
-    /* OTP & PASSWORD RESET */
     function openOtpModal() {
       document.getElementById("otpPhone").value = document.getElementById("loginPhone").value.trim();
       document.getElementById("otpCode").value = "";
@@ -1259,110 +1124,69 @@
     function closeOtpModal() { document.getElementById("otpModal").classList.add("hidden"); }
 
     function sendMobileOtp() {
-  function sendMobileOtp() {
-      const phone = document.getElementById("otpPhone").value.trim();
+      const phone = (document.getElementById("otpPhone")?.value || "").trim();
       const err = document.getElementById("otpErr");
       const msg = document.getElementById("otpMsg");
+      const hint = document.getElementById("otpHint");
       if (msg) msg.classList.add("hidden");
-
       const user = state.users.find(u => String(u.phone).trim() === phone);
       if (!user) {
-        err.textContent = "Mobile number not registered.";
-        err.classList.remove("hidden");
+        if (err) { err.textContent = "Mobile number not registered."; err.classList.remove("hidden"); }
         return;
       }
-
-      err.classList.add("hidden");
+      if (err) err.classList.add("hidden");
       const code = String(Math.floor(100000 + Math.random() * 900000));
       pendingOtp = { phone, code, expiresAt: Date.now() + 5 * 60 * 1000 };
-      document.getElementById("otpHint").textContent = `Demo OTP: ${code}`;
-      if (typeof pushToCloud === "function") {
-        Promise.resolve(pushToCloud("OtpLogs", { phone, role: user.role, otpSentAt: new Date().toISOString() })).catch(() => {});
-      }
+      if (hint) hint.textContent = `Demo OTP: ${code}`;
+      Promise.resolve(pushToCloud("OtpLogs", { phone, role: user.role, otpSentAt: new Date().toISOString() })).catch(() => {});
     }
 
     function verifyOtpAndReset() {
-      const phone = document.getElementById("otpPhone").value.trim();
-      const code = document.getElementById("otpCode").value.trim();
-      const newPass = document.getElementById("otpNewPass").value.trim();
+      const phone = (document.getElementById("otpPhone")?.value || "").trim();
+      const code = (document.getElementById("otpCode")?.value || "").trim();
+      const newPass = (document.getElementById("otpNewPass")?.value || "").trim();
       const err = document.getElementById("otpErr");
       const msg = document.getElementById("otpMsg");
       if (msg) msg.classList.add("hidden");
-
-      if (!pendingOtp.code || pendingOtp.phone !== phone || Date.now() > pendingOtp.expiresAt) {
-        err.textContent = "Request a fresh OTP first.";
-        err.classList.remove("hidden");
-        return;
-      }
-      if (code !== pendingOtp.code) {
-        err.textContent = "Invalid OTP code.";
-        err.classList.remove("hidden");
-        return;
-      }
-      if (!newPass || newPass.length < 4) {
-        err.textContent = "Enter at least 4 characters.";
-        err.classList.remove("hidden");
-        return;
-      }
-
+      const showErr = text => { if (err) { err.textContent = text; err.classList.remove("hidden"); } };
+      if (!pendingOtp.code || pendingOtp.phone !== phone || Date.now() > pendingOtp.expiresAt) return showErr("Request a fresh OTP first.");
+      if (code !== pendingOtp.code) return showErr("Invalid OTP code.");
+      if (!newPass || newPass.length < 4) return showErr("Enter at least 4 characters.");
       const idx = state.users.findIndex(u => String(u.phone).trim() === phone);
-      if (idx === -1) {
-        err.textContent = "User record not found.";
-        err.classList.remove("hidden");
-        return;
-      }
-
+      if (idx === -1) return showErr("User record not found.");
       state.users[idx].password = newPass;
       saveLocal();
-      if (typeof pushToCloud === "function") {
-        Promise.resolve(pushToCloud("Users", state.users[idx])).catch(() => {});
-      }
+      Promise.resolve(pushToCloud("Users", state.users[idx])).catch(() => {});
       pendingOtp = { phone: "", code: "", expiresAt: 0 };
-      err.classList.add("hidden");
-      msg.textContent = "Password updated. Sign in now.";
-      msg.classList.remove("hidden");
-      document.getElementById("loginPhone").value = phone;
-      document.getElementById("loginPassword").value = newPass;
+      if (err) err.classList.add("hidden");
+      if (msg) { msg.textContent = "Password updated. Sign in now."; msg.classList.remove("hidden"); }
+      const lp = document.getElementById("loginPhone");
+      const lw = document.getElementById("loginPassword");
+      if (lp) lp.value = phone;
+      if (lw) lw.value = newPass;
     }
 
-    /* ATTENDANCE, LEAVE & VIDEO MONITORING */
     function getGpsLocation() {
       const out = document.getElementById("gpsStatus");
       if (!out) return;
-      if (!navigator.geolocation) {
-        out.textContent = "GPS not supported";
-        return;
-      }
+      if (!navigator.geolocation) { out.textContent = "GPS not supported"; return; }
       out.textContent = "Fetching GPS...";
       navigator.geolocation.getCurrentPosition(
-        pos => {
-          state.lastGps = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
-          out.textContent = state.lastGps;
-        },
-        () => {
-          state.lastGps = "GPS permission denied";
-          out.textContent = state.lastGps;
-        }
+        pos => { state.lastGps = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`; out.textContent = state.lastGps; },
+        () => { state.lastGps = "GPS permission denied"; out.textContent = state.lastGps; },
+        { enableHighAccuracy: true, timeout: 10000 }
       );
-    }
-      out.textContent = "Fetching GPS...";
-      navigator.geolocation.getCurrentPosition(pos => {
-        state.lastGps = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
-        out.textContent = state.lastGps;
-      }, () => { state.lastGps = "GPS permission denied"; out.textContent = state.lastGps; });
     }
 
     async function startCamera() {
       const video = document.getElementById("cameraVideo");
       try {
         state.videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
-        video.srcObject = state.videoStream;
-        video.classList.remove("hidden");
+        video.srcObject = state.videoStream; video.classList.remove("hidden");
       } catch (e) {
         try {
           state.videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-          video.srcObject = state.videoStream;
-          video.classList.remove("hidden");
+          video.srcObject = state.videoStream; video.classList.remove("hidden");
         } catch (err) { alert("Camera permission blocked or unavailable."); }
       }
     }
@@ -1391,16 +1215,12 @@
       state.recordedClipLabel = `Uploaded: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
       document.getElementById("videoClipStatus").textContent = state.recordedClipLabel;
       const pb = document.getElementById("recordedPlayback");
-      pb.src = url;
-      pb.classList.remove("hidden");
+      pb.src = url; pb.classList.remove("hidden");
     }
 
     async function recordShiftVideoClip() {
       if (!state.videoStream) await startCamera();
-      if (!state.videoStream || typeof MediaRecorder === "undefined") {
-        alert("Video recording not supported; use 'Upload Login Video'.");
-        return;
-      }
+      if (!state.videoStream || typeof MediaRecorder === "undefined") { alert("Video recording not supported; use 'Upload Login Video'."); return; }
       const statusEl = document.getElementById("videoClipStatus");
       const btn = document.getElementById("btnRecordClip");
       btn.disabled = true;
@@ -1416,29 +1236,21 @@
         state.recordedClipLabel = `Clip recorded (${Math.max(1, Math.round(blob.size / 1024))} KB)`;
         statusEl.textContent = state.recordedClipLabel;
         const pb = document.getElementById("recordedPlayback");
-        pb.src = url;
-        pb.classList.remove("hidden");
+        pb.src = url; pb.classList.remove("hidden");
         btn.disabled = false;
       };
       recorder.start();
       setTimeout(() => { if (recorder.state !== "inactive") recorder.stop(); }, 3000);
     }
 
-    function getTodayDateKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-
     function hasEmployeePunchedToday(phone, eventType) {
       const today = getTodayDateKey();
       const cleanPhone = String(phone || "").trim();
-      return state.attendance.some(a => {
-        if (String(a.phone || "").trim() !== cleanPhone) return false;
-        if (a.type !== eventType) return false;
-        if (a.dateKey) return a.dateKey === today;
-        if (a.createdAt) return String(a.createdAt).slice(0, 10) === today;
-        return false;
-      });
+      return state.attendance.some(a =>
+        String(a.phone || "").trim() === cleanPhone &&
+        a.type === eventType &&
+        ((a.dateKey && a.dateKey === today) || (a.createdAt && String(a.createdAt).slice(0, 10) === today))
+      );
     }
 
     function updateAttendanceButtons() {
@@ -1446,54 +1258,30 @@
       const logoutBtn = document.getElementById("btnShiftLogout");
       const noteEl = document.getElementById("empPunchLimitNote");
       if (!loginBtn || !logoutBtn || !state.currentUser) return;
-
       if (isAdmin()) {
-        loginBtn.disabled = false;
-        logoutBtn.disabled = false;
+        loginBtn.disabled = false; logoutBtn.disabled = false;
         if (noteEl) noteEl.textContent = "Admin has full access to Login, Logout, Reset, and Delete.";
         return;
       }
-
-      const loggedInToday = hasEmployeePunchedToday(state.currentUser.phone, "Login (Punch In)");
-      const loggedOutToday = hasEmployeePunchedToday(state.currentUser.phone, "Logout (Punch Out)");
-      loginBtn.disabled = loggedInToday;
-      logoutBtn.disabled = loggedOutToday;
-
-      if (noteEl) {
-        if (loggedInToday && loggedOutToday) {
-          noteEl.textContent = "Today's Login (1/1) and Logout (1/1) are completed. Contact Admin to reset if needed.";
-        } else if (loggedInToday) {
-          noteEl.textContent = "Today's Login (1/1) is already recorded. Logout (0/1) is still available.";
-        } else if (loggedOutToday) {
-          noteEl.textContent = "Today's Logout (1/1) is already recorded.";
-        } else {
-          noteEl.textContent = "Limit: 1 Login and 1 Logout per day.";
-        }
-      }
+      const inDone = hasEmployeePunchedToday(state.currentUser.phone, "Login (Punch In)");
+      const outDone = hasEmployeePunchedToday(state.currentUser.phone, "Logout (Punch Out)");
+      loginBtn.disabled = inDone; logoutBtn.disabled = outDone;
+      if (noteEl) noteEl.textContent = `Limit: 1 Login (${inDone ? "1/1" : "0/1"}) and 1 Logout (${outDone ? "1/1" : "0/1"}) per day.`;
     }
 
     function markEmployeeLeave() {
-      const leaveTypeEl = document.getElementById("leaveTypeSelect");
-      const reasonEl = document.getElementById("leaveReasonInput");
-      const leaveType = leaveTypeEl ? leaveTypeEl.value : "Leave";
-      const reasonVal = reasonEl ? reasonEl.value.trim() : "";
+      const leaveType = document.getElementById("leaveTypeSelect")?.value || "Leave";
+      const reasonVal = document.getElementById("leaveReasonInput")?.value.trim() || "";
       const now = new Date();
       const row = {
-        id: "LV-" + Date.now(),
-        userName: state.currentUser.name,
-        phone: state.currentUser.phone,
-        type: leaveType,
-        dateKey: getTodayDateKey(),
-        dateTime: now.toLocaleString("en-IN"),
-        location: reasonVal || "No reason provided",
-        videoStatus: "-",
-        videoDataUrl: "",
-        createdAt: now.toISOString()
+        id: "LV-" + Date.now(), userName: state.currentUser.name, phone: state.currentUser.phone,
+        type: leaveType, dateKey: getTodayDateKey(), dateTime: now.toLocaleString("en-IN"),
+        location: reasonVal || "No reason provided", videoStatus: "-", videoDataUrl: "", createdAt: now.toISOString()
       };
       state.attendance.unshift(row);
       saveLocal();
       pushToCloud("Attendance", row);
-      if (reasonEl) reasonEl.value = "";
+      if (document.getElementById("leaveReasonInput")) document.getElementById("leaveReasonInput").value = "";
       renderAll();
       const msg = document.getElementById("attMsg");
       msg.textContent = `${leaveType} marked for ${row.userName} (${row.dateKey})`;
@@ -1501,7 +1289,7 @@
     }
 
     function adminDeleteAttendance(id) {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      if (!isAdmin()) return alert("Administrative permission required.");
       const rec = state.attendance.find(a => a.id === id);
       if (!rec) return;
       const reason = prompt(`Reason for deleting ${rec.type} log of ${rec.userName}:`);
@@ -1509,93 +1297,26 @@
       state.attendance = state.attendance.filter(a => a.id !== id);
       saveLocal();
       pushToCloud("Attendance", { id, deletedAt: new Date().toISOString() }, "delete");
-      logAudit("Attendance Deleted", `${rec.userName} - ${rec.type}`, reason);
+      logActivity("Delete", "Attendance", `${rec.userName} - ${rec.type}`, id, "Present", reason);
       renderAll();
     }
 
     function adminResetAttendance(phone, eventType, empName) {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      if (!isAdmin()) return alert("Administrative permission required.");
       const today = getTodayDateKey();
       const label = eventType === "Login (Punch In)" ? "Login" : "Logout";
-      if (!confirm(`Reset today's ${label} punch for ${empName || phone}? They will be able to punch ${label} again today.`)) return;
+      if (!confirm(`Reset today's ${label} punch for ${empName || phone}?`)) return;
       const cleanPhone = String(phone || "").trim();
-      state.attendance = state.attendance.filter(a => {
-        const samePhone = String(a.phone || "").trim() === cleanPhone;
-        const sameType = a.type === eventType;
-        const isToday = (a.dateKey && a.dateKey === today) || (a.createdAt && String(a.createdAt).slice(0, 10) === today);
-        return !(samePhone && sameType && isToday);
-      });
+      state.attendance = state.attendance.filter(a => !(String(a.phone || "").trim() === cleanPhone && a.type === eventType && ((a.dateKey && a.dateKey === today) || (a.createdAt && String(a.createdAt).slice(0, 10) === today))));
       saveLocal();
       pushToCloud("Attendance", { phone: cleanPhone, type: eventType, dateKey: today, resetAt: new Date().toISOString() }, "resetPunch");
       renderAll();
-      alert(`Today's ${label} has been reset for ${empName || phone}.`);
     }
 
     function submitShiftEvent(eventType) {
       if (!isAdmin() && hasEmployeePunchedToday(state.currentUser.phone, eventType)) {
         const label = eventType === "Login (Punch In)" ? "Login" : "Logout";
         alert(`You have already used your ${label} limit (1 per day). Ask Admin to reset it if a change is required.`);
-  
-      // Admin Leave Tracking Details
-      const lvBody = document.getElementById("adminLeaveDetailsBody");
-      if (lvBody) {
-        const leaves = state.attendance.filter(a => a.type === "Leave" || a.type === "Loss of Pay (LOP)");
-        lvBody.innerHTML = leaves.map(a => `
-          <tr>
-            <td><strong>${a.userName}</strong></td>
-            <td>${a.dateKey || a.dateTime}</td>
-            <td><span class="badge ${a.type.includes('LOP') ? 'badge-inactive' : 'badge-partial'}">${a.type}</span></td>
-            <td>${a.location || "-"}</td>
-            <td>${isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${a.id}')">Delete</button>` : "-"}</td>
-          </tr>
-        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No leave records found.</td></tr>`;
-      }
-
-      // Admin-Only Analytics
-      const anBody = document.getElementById("adminAnalyticsBody");
-      if (anBody && isAdmin()) {
-        const period = state.analyticsPeriod || "daily";
-        const pLabel = period === "daily" ? "Daily" : (period === "weekly" ? "Weekly" : "Monthly");
-        document.getElementById("anSalesLabel").textContent = `Total Number of Sales (${pLabel})`;
-        document.getElementById("anRevLabel").textContent = `Total Business Revenue (${pLabel})`;
-        const groupMap = {};
-        state.bills.forEach(b => {
-          const dk = getBillDateKey(b);
-          let key = dk;
-          if (period === "monthly") key = dk.slice(0, 7);
-          else if (period === "weekly") {
-            const dt = new Date(dk + "T00:00:00");
-            if (!isNaN(dt)) {
-              const day = dt.getDay();
-              const diff = dt.getDate() - day + (day === 0 ? -6 : 1);
-              const mon = new Date(dt.setDate(diff));
-              key = "Week of " + `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,"0")}-${String(mon.getDate()).padStart(2,"0")}`;
-            }
-          }
-          if (!groupMap[key]) groupMap[key] = { count: 0, cash: 0, online: 0, total: 0 };
-          const amt = Number(b.grandTotal || 0);
-          groupMap[key].count += 1;
-          groupMap[key].total += amt;
-          if (isOnlineMode(b.paymentMode)) groupMap[key].online += amt;
-          else groupMap[key].cash += amt;
-        });
-        const totalCount = state.bills.length;
-        const totalRev = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-        document.getElementById("anSalesCount").textContent = totalCount;
-        document.getElementById("anRevenue").textContent = "₹" + totalRev.toLocaleString("en-IN");
-        anBody.innerHTML = Object.entries(groupMap).sort((a,b) => b[0].localeCompare(a[0])).map(([k, v]) => `
-          <tr>
-            <td><strong>${k}</strong></td>
-            <td>${v.count}</td>
-            <td>₹${v.cash.toLocaleString("en-IN")}</td>
-            <td>₹${v.online.toLocaleString("en-IN")}</td>
-            <td><strong>₹${v.total.toLocaleString("en-IN")}</strong></td>
-          </tr>
-        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No Business</td></tr>`;
-      }
-
-      populateBillingRxDropdown(document.getElementById("bPhone")?.value || "");
-      updateAttendanceButtons();
         return;
       }
       const now = new Date();
@@ -1603,21 +1324,14 @@
       const playableSrc = state.recordedClipDataUrl || state.recordedClipUrl || null;
       if (playableSrc) clipStore[id] = playableSrc;
       const row = {
-        id,
-        userName: state.currentUser.name,
-        phone: state.currentUser.phone,
-        type: eventType,
-        dateKey: getTodayDateKey(),
-        dateTime: now.toLocaleString("en-IN"),
-        location: state.lastGps,
-        videoStatus: playableSrc ? "Clip Ready" : "No Video",
-        videoDataUrl: state.recordedClipDataUrl || "",
-        createdAt: now.toISOString()
+        id, userName: state.currentUser.name, phone: state.currentUser.phone, type: eventType,
+        dateKey: getTodayDateKey(), dateTime: now.toLocaleString("en-IN"), location: state.lastGps,
+        videoStatus: playableSrc ? "Clip Ready" : "No Video", videoDataUrl: state.recordedClipDataUrl || "", createdAt: now.toISOString()
       };
       state.attendance.unshift(row);
       saveLocal();
-      const cloudRow = Object.assign({}, row, { videoDataUrl: row.videoDataUrl ? "[stored-locally]" : "" });
-      pushToCloud("Attendance", cloudRow);
+      pushToCloud("Attendance", { ...row, videoDataUrl: row.videoDataUrl ? "[stored-locally]" : "" });
+      logActivity(eventType.includes("Login") ? "Login" : "Logout", "Attendance", `${row.userName} - ${eventType}`, id, "-", row.dateTime);
       renderAll();
       const msg = document.getElementById("attMsg");
       msg.textContent = `${eventType} saved at ${row.dateTime}`;
@@ -1627,33 +1341,19 @@
     function viewAttendanceClip(id) {
       const rec = state.attendance.find(a => a.id === id);
       const src = clipStore[id] || (rec && rec.videoDataUrl) || null;
-      if (!src) {
-        alert("No playable video file attached to this log.");
-        return;
-      }
+      if (!src) return alert("No playable video file attached to this log.");
       document.getElementById("clipModalTitle").textContent = `${rec ? rec.type : "Login"} Video — ${rec ? rec.userName : ""}`;
-      document.getElementById("clipModalMeta").innerHTML = `<strong>Timestamp:</strong> ${rec ? rec.dateTime : "-"}<br/><strong>GPS:</strong> ${rec ? rec.location : "-"}`;
+      document.getElementById("clipModalMeta").innerHTML = `<strong>Timestamp:</strong> ${escapeHtml(rec ? rec.dateTime : "-")}<br/><strong>GPS:</strong> ${escapeHtml(rec ? rec.location : "-")}`;
       const v = document.getElementById("modalClipVideo");
-      v.src = src;
-      v.load();
-      v.play().catch(() => {});
+      v.src = src; v.load(); v.play().catch(() => {});
       document.getElementById("clipModal").classList.remove("hidden");
     }
+    function closeClipModal() { const v = document.getElementById("modalClipVideo"); v.pause(); v.src = ""; document.getElementById("clipModal").classList.add("hidden"); }
 
-    function closeClipModal() {
-      const v = document.getElementById("modalClipVideo");
-      v.pause();
-      v.src = "";
-      document.getElementById("clipModal").classList.add("hidden");
-    }
-
-    /* PRESCRIPTIONS (ADMIN ONLY + EDIT + DELETE WITH REASON) */
     function resetRxForm() {
       document.getElementById("rxEditId").value = "";
       document.getElementById("rxFormTitle").textContent = "Add Eye Prescription (Rx)";
-      ["rxName","rxPhone","rxAddress","odSph","odCyl","odAxis","odAdd","odPd","osSph","osCyl","osAxis","osAdd","osPd","rxLens","rxFrame"].forEach(id => {
-        document.getElementById(id).value = "";
-      });
+      ["rxName","rxPhone","rxAddress","odSph","odCyl","odAxis","odAdd","odPd","osSph","osCyl","osAxis","osAdd","osPd","rxLens","rxFrame"].forEach(id => { document.getElementById(id).value = ""; });
       document.getElementById("rxDoctor").value = "Dr. G.N. Patil";
     }
 
@@ -1662,22 +1362,10 @@
       if (!r) return;
       document.getElementById("rxEditId").value = r.id;
       document.getElementById("rxFormTitle").textContent = "Edit Eye Prescription (Rx)";
-      document.getElementById("rxName").value = r.customerName || "";
-      document.getElementById("rxPhone").value = r.phone || "";
-      document.getElementById("rxAddress").value = r.address || "";
-      document.getElementById("odSph").value = r.odSph || "";
-      document.getElementById("odCyl").value = r.odCyl || "";
-      document.getElementById("odAxis").value = r.odAxis || "";
-      document.getElementById("odAdd").value = r.odAdd || "";
-      document.getElementById("odPd").value = r.odPd || "";
-      document.getElementById("osSph").value = r.osSph || "";
-      document.getElementById("osCyl").value = r.osCyl || "";
-      document.getElementById("osAxis").value = r.osAxis || "";
-      document.getElementById("osAdd").value = r.osAdd || "";
-      document.getElementById("osPd").value = r.osPd || "";
-      document.getElementById("rxLens").value = r.lensType || "";
-      document.getElementById("rxFrame").value = r.frameDetails || "";
-      document.getElementById("rxDoctor").value = r.doctor || "Dr. G.N. Patil";
+      ["rxName","rxPhone","rxAddress","odSph","odCyl","odAxis","odAdd","odPd","osSph","osCyl","osAxis","osAdd","osPd","rxLens","rxFrame","rxDoctor"].forEach(k => {
+        const map = { rxName:"customerName", rxPhone:"phone", rxAddress:"address", odSph:"odSph", odCyl:"odCyl", odAxis:"odAxis", odAdd:"odAdd", odPd:"odPd", osSph:"osSph", osCyl:"osCyl", osAxis:"osAxis", osAdd:"osAdd", osPd:"osPd", rxLens:"lensType", rxFrame:"frameDetails", rxDoctor:"doctor" };
+        document.getElementById(k).value = r[map[k]] || (k === "rxDoctor" ? "Dr. G.N. Patil" : "");
+      });
       switchTab("rx");
     }
 
@@ -1689,41 +1377,29 @@
       state.prescriptions = state.prescriptions.filter(x => x.id !== id);
       saveLocal();
       pushToCloud("Prescriptions", { id, deletedAt: new Date().toISOString() }, "delete");
-      logAudit("Prescription Deleted", r.customerName, reason);
+      logActivity("Delete", "Prescriptions", r.customerName, id, "Saved", reason);
       renderAll();
     }
 
     function saveRx() {
-      
       const editId = document.getElementById("rxEditId").value;
       const row = {
         id: editId || ("RX-" + Date.now()),
         customerName: document.getElementById("rxName").value.trim() || "Walk-in",
         phone: document.getElementById("rxPhone").value.trim(),
         address: document.getElementById("rxAddress").value.trim(),
-        odSph: document.getElementById("odSph").value.trim(),
-        odCyl: document.getElementById("odCyl").value.trim(),
-        odAxis: document.getElementById("odAxis").value.trim(),
-        odAdd: document.getElementById("odAdd").value.trim(),
-        odPd: document.getElementById("odPd").value.trim(),
-        osSph: document.getElementById("osSph").value.trim(),
-        osCyl: document.getElementById("osCyl").value.trim(),
-        osAxis: document.getElementById("osAxis").value.trim(),
-        osAdd: document.getElementById("osAdd").value.trim(),
-        osPd: document.getElementById("osPd").value.trim(),
+        odSph: document.getElementById("odSph").value.trim(), odCyl: document.getElementById("odCyl").value.trim(), odAxis: document.getElementById("odAxis").value.trim(), odAdd: document.getElementById("odAdd").value.trim(), odPd: document.getElementById("odPd").value.trim(),
+        osSph: document.getElementById("osSph").value.trim(), osCyl: document.getElementById("osCyl").value.trim(), osAxis: document.getElementById("osAxis").value.trim(), osAdd: document.getElementById("osAdd").value.trim(), osPd: document.getElementById("osPd").value.trim(),
         lensType: document.getElementById("rxLens").value.trim() || "Standard",
         frameDetails: document.getElementById("rxFrame").value.trim(),
         doctor: document.getElementById("rxDoctor").value.trim() || "Dr. G.N. Patil",
         createdAt: new Date().toISOString()
       };
-      if (editId) {
-        const idx = state.prescriptions.findIndex(x => x.id === editId);
-        if (idx >= 0) state.prescriptions[idx] = row;
-      } else {
-        state.prescriptions.unshift(row);
-      }
+      if (editId) { const i = state.prescriptions.findIndex(x => x.id === editId); if (i >= 0) state.prescriptions[i] = row; }
+      else state.prescriptions.unshift(row);
       saveLocal();
       pushToCloud("Prescriptions", row);
+      logActivity(editId ? "Edit" : "Create", "Prescriptions", row.customerName, row.id, "-", row.lensType);
       resetRxForm();
       renderAll();
       const msg = document.getElementById("rxMsg");
@@ -1731,7 +1407,38 @@
       msg.classList.remove("hidden");
     }
 
-    /* BILLING (FRAME & LENS TABS, 2 TRACKING TABS, MANDATORY DELETE REASON) */
+    function populateBillingRxDropdown(phoneFilter = "") {
+      const sel = document.getElementById("bRxSelect");
+      if (!sel) return;
+      const cleanPhone = String(phoneFilter || "").replace(/\D/g, "");
+      const currentVal = document.getElementById("bLinkedRxId")?.value || sel.value || "";
+      const list = cleanPhone.length === 10 ? state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") === cleanPhone) : state.prescriptions;
+      const others = cleanPhone.length === 10 ? state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") !== cleanPhone) : [];
+      let opts = '<option value="">-- Select Customer Prescription --</option>';
+      opts += list.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.customerName)} (${escapeHtml(r.phone || "-")})</option>`).join("");
+      opts += others.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.customerName)} (${escapeHtml(r.phone || "-")})</option>`).join("");
+      sel.innerHTML = opts;
+      if (currentVal && sel.querySelector(`option[value="${currentVal}"]`)) sel.value = currentVal;
+    }
+
+    function onBillingPhoneLookup() {
+      const phone = document.getElementById("bPhone").value.replace(/\D/g, "");
+      populateBillingRxDropdown(phone);
+      const panel = document.getElementById("custHistoryPanel");
+      if (!panel) return;
+      if (phone.length < 10) { panel.classList.add("hidden"); return; }
+      const prevBills = state.bills.filter(b => String(b.phone || "").replace(/\D/g, "") === phone);
+      const prevRx = state.prescriptions.filter(r => String(r.phone || "").replace(/\D/g, "") === phone);
+      if (!prevBills.length && !prevRx.length) { panel.classList.add("hidden"); return; }
+      const latestBill = prevBills[0], latestRx = prevRx[0];
+      if (!document.getElementById("bName").value.trim()) document.getElementById("bName").value = latestBill?.customerName || latestRx?.customerName || "";
+      if (!document.getElementById("bAddress").value.trim()) document.getElementById("bAddress").value = latestBill?.address || latestRx?.address || "";
+      document.getElementById("custHistorySummary").innerHTML = `<strong>Name:</strong> ${escapeHtml(latestBill?.customerName || latestRx?.customerName || "-")} | <strong>Phone:</strong> ${escapeHtml(phone)}`;
+      document.getElementById("custHistoryBills").innerHTML = prevBills.slice(0, 3).map(b => `<div>• Bill #${escapeHtml(b.billNo)} — ₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</div>`).join("");
+      document.getElementById("custHistoryRx").innerHTML = prevRx.slice(0, 2).map(r => `<div>• OD ${escapeHtml(r.odSph || "-")} / OS ${escapeHtml(r.osSph || "-")} (${escapeHtml(r.lensType || "Standard")})</div>`).join("");
+      panel.classList.remove("hidden");
+    }
+
     function setBillingItemTab(tab) {
       document.getElementById("tabFrameOpt").classList.toggle("active", tab === "frame");
       document.getElementById("tabLensOpt").classList.toggle("active", tab === "lens");
@@ -1777,36 +1484,35 @@
 
     function resetBillForm() {
       document.getElementById("bEditBillNo").value = "";
-      const _lrx = document.getElementById("bLinkedRxId"); if (_lrx) _lrx.value = "";
-      const _chp = document.getElementById("custHistoryPanel"); if (_chp) _chp.classList.add("hidden");
+      document.getElementById("bLinkedRxId").value = "";
+      document.getElementById("custHistoryPanel")?.classList.add("hidden");
       document.getElementById("billFormTitle").textContent = "Create GST Bill — Frame & Lens Separate";
-      ["bName","bPhone","bAddress","bOrderDate","bDueDate","bFrameName","bLensName"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
-      const od = document.getElementById("bOrderDate"); if (od) od.value = getTodayDateKey();
-      const rp = document.getElementById("bRemPaid"); if (rp) rp.value = "0";
-      const gb = document.getElementById("btnGenerateBill"); if (gb) gb.disabled = false;
+      ["bName","bPhone","bAddress","bDueDate","bFrameName","bLensName"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      document.getElementById("bOrderDate").value = getTodayDateKey();
+      document.getElementById("bRemPaid").value = "0";
+      document.getElementById("btnGenerateBill").disabled = false;
       document.getElementById("bFrameCharge").value = "1500";
       document.getElementById("bLensCharge").value = "1000";
       document.getElementById("bDisc").value = "0";
       document.getElementById("bGst").value = "12";
       document.getElementById("bAdvance").value = "1000";
       document.getElementById("billErr").classList.add("hidden");
-      const _od = document.getElementById('bOrderDate'); if (_od) _od.value = getTodayDateKey();
-    calcBillTotals();
+      calcBillTotals();
     }
 
     function editBill(billNo) {
       const b = state.bills.find(x => String(x.billNo) === String(billNo));
       if (!b) return;
       document.getElementById("bEditBillNo").value = b.billNo;
-      const _lrx = document.getElementById("bLinkedRxId"); if (_lrx) _lrx.value = b.rxId || "";
+      document.getElementById("bLinkedRxId").value = b.rxId || "";
       populateBillingRxDropdown(b.phone || "");
       document.getElementById("billFormTitle").textContent = `Edit Bill #${b.billNo}`;
       document.getElementById("bName").value = b.customerName || "";
       document.getElementById("bPhone").value = b.phone || "";
       document.getElementById("bAddress").value = b.address || "";
-      const od = document.getElementById("bOrderDate"); if (od) od.value = b.orderDate || b.dateKey || getTodayDateKey();
+      document.getElementById("bOrderDate").value = b.orderDate || b.dateKey || getTodayDateKey();
       document.getElementById("bDueDate").value = b.dueDate || "";
-      const rp = document.getElementById("bRemPaid"); if (rp) rp.value = b.remPaid ?? 0;
+      document.getElementById("bRemPaid").value = b.remPaid ?? 0;
       document.getElementById("bFrameName").value = b.frameName || "";
       document.getElementById("bFrameCharge").value = b.frameCharge ?? 0;
       document.getElementById("bLensName").value = b.lensName || "";
@@ -1814,8 +1520,7 @@
       document.getElementById("bDisc").value = b.discount ?? 0;
       document.getElementById("bAdvance").value = b.advance ?? 0;
       document.getElementById("bMode").value = b.paymentMode || "PhonePe QR (App)";
-      const _od = document.getElementById('bOrderDate'); if (_od) _od.value = getTodayDateKey();
-    calcBillTotals();
+      calcBillTotals();
       switchTab("billing");
     }
 
@@ -1830,83 +1535,33 @@
       const lensName = document.getElementById("bLensName").value.trim() || "Lens";
       const errEl = document.getElementById("billErr");
       errEl.classList.add("hidden");
-
-      const missing = [];
-      if (!customerName) missing.push("Name");
-      if (!phone) missing.push("Contact Number");
-      if (!orderDate) missing.push("Billing Date (Order Date)");
-      if (!dueDate) missing.push("Due Date (Expected Delivery Date)");
-      if (missing.length > 0) {
-        errEl.textContent = `Please fill mandatory fields: ${missing.join(", ")}.`;
+      if (!customerName || !/^\d{10}$/.test(phone) || !orderDate || !dueDate) {
+        errEl.textContent = "Fill Name, valid 10-digit Contact Number, Billing Date, and Due Date.";
         errEl.classList.remove("hidden");
         return;
       }
-      if (!/^\d{10}$/.test(phone)) {
-        errEl.textContent = "Invalid Mobile Number: Please enter a valid 10-digit contact number.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      if (!editNo) {
-        const dup = state.bills.find(b =>
-          String(b.phone || "") === phone &&
-          String(b.orderDate || b.dateKey || "") === orderDate &&
-          String(b.frameName || "") === frameName &&
-          String(b.lensName || "") === lensName &&
-          Number(b.grandTotal || 0) === t.grandTotal
-        );
-        if (dup) {
-          errEl.textContent = `Duplicate bill blocked: Bill #${dup.billNo} was already generated for this purchase.`;
-          errEl.classList.remove("hidden");
-          return;
-        }
-      }
-
-      const genBtn = document.getElementById("btnGenerateBill");
-      if (genBtn) genBtn.disabled = true;
-
+      document.getElementById("btnGenerateBill").disabled = true;
       const billNo = editNo || nextBillNumber();
       const existing = editNo ? state.bills.find(b => String(b.billNo) === String(editNo)) : null;
       const row = {
-        billNo,
-        dateKey: orderDate,
-        orderDate: orderDate,
-        dateTime: existing ? existing.dateTime : new Date().toLocaleString("en-IN"),
-        dueDate: dueDate,
-        customerName,
-        phone,
-        address: document.getElementById("bAddress").value.trim() || "Bengaluru",
-        billedBy: existing ? existing.billedBy : (state.currentUser ? state.currentUser.name : "Staff"),
-        frameName,
-        frameCharge: t.frameCharge,
-        lensName,
-        lensCharge: t.lensCharge,
-        itemsJson: `Frame: ${frameName} (₹${t.frameCharge}) + Lens: ${lensName} (₹${t.lensCharge})`,
-        subtotal: t.subtotal,
-        discount: t.disc,
-        gst: t.gst,
-        grandTotal: t.grandTotal,
-        advance: t.advance,
-        remPaid: t.remPaid,
-        totalPaid: t.totalPaid,
-        balanceDue: t.rem,
-        refunded: existing ? Number(existing.refunded || 0) : 0,
-        paymentMode: document.getElementById("bMode").value,
-        rxId: document.getElementById("bLinkedRxId")?.value || document.getElementById("bRxSelect")?.value || (state.prescriptions.find(r => String(r.phone || "").replace(/\D/g, "") === phone.replace(/\D/g, ""))?.id || ""),
+        billNo, dateKey: orderDate, orderDate, dateTime: existing?.dateTime || new Date().toLocaleString("en-IN"),
+        dueDate, customerName, phone, address: document.getElementById("bAddress").value.trim() || "Bengaluru",
+        billedBy: existing?.billedBy || state.currentUser?.name || "Staff",
+        frameName, frameCharge: t.frameCharge, lensName, lensCharge: t.lensCharge,
+        subtotal: t.subtotal, discount: t.disc, gst: t.gst, grandTotal: t.grandTotal,
+        advance: t.advance, remPaid: t.remPaid, totalPaid: t.totalPaid, balanceDue: t.rem,
+        refunded: existing?.refunded || 0, paymentMode: document.getElementById("bMode").value,
+        rxId: document.getElementById("bLinkedRxId")?.value || document.getElementById("bRxSelect")?.value || "",
         status: t.rem === 0 ? "No Due / 0 Balance" : "Partially Paid"
       };
-
-      if (editNo) {
-        const idx = state.bills.findIndex(b => String(b.billNo) === String(editNo));
-        if (idx >= 0) state.bills[idx] = row;
-      } else {
-        state.bills.unshift(row);
-      }
-
+      if (editNo) { const i = state.bills.findIndex(b => String(b.billNo) === String(editNo)); if (i >= 0) state.bills[i] = row; }
+      else state.bills.unshift(row);
       saveLocal();
       pushToCloud("Bills", row);
+      logActivity(editNo ? "Edit" : "Create", "Billing", `Bill #${billNo} - ${customerName}`, billNo, existing ? `₹${existing.grandTotal}` : "-", `₹${row.grandTotal}`);
       resetBillForm();
       renderAll();
+      renderFinanceModule();
       const msg = document.getElementById("billMsg");
       msg.textContent = `Bill #${billNo} saved (Initial Paid: ₹${row.advance}, Balance: ₹${row.balanceDue})`;
       msg.classList.remove("hidden");
@@ -1916,267 +1571,98 @@
     function payPendingAmount(billNo) {
       const idx = state.bills.findIndex(b => String(b.billNo) === String(billNo));
       if (idx === -1) return;
-      const b = state.bills[idx];
-      const rem = Number(b.balanceDue || 0);
-      if (rem <= 0) { alert("No Balance remaining on this bill."); return; }
+      const b = state.bills[idx], rem = Number(b.balanceDue || 0);
+      if (rem <= 0) return alert("No Balance remaining on this bill.");
       const input = prompt(`Pending Balance: ₹${rem}. Enter amount paid now:`, String(rem));
       if (input === null) return;
       const paidNow = Number(input);
-      if (!Number.isFinite(paidNow) || paidNow <= 0 || paidNow > rem) {
-        alert("Enter a valid amount up to the pending balance.");
-        return;
-      }
+      if (!Number.isFinite(paidNow) || paidNow <= 0 || paidNow > rem) return alert("Enter a valid amount.");
       b.advance = Number(b.advance || 0) + paidNow;
       b.balanceDue = Math.max(0, rem - paidNow);
       b.remPaid = Number(b.remPaid || 0) + paidNow;
-      b.totalPaid = Number(b.advance || 0) + b.remPaid;
+      b.totalPaid = b.advance + b.remPaid;
       b.status = b.balanceDue === 0 ? "No Due / 0 Balance" : "Partially Paid";
-      state.bills[idx] = b;
       saveLocal();
       pushToCloud("Bills", b);
+      logActivity("Update", "Billing", `Payment ₹${paidNow} for Bill #${billNo}`, billNo, `Due ₹${rem}`, `Due ₹${b.balanceDue}`);
       renderAll();
+      renderFinanceModule();
     }
 
     function requestDeleteBill(billNo) {
-      if (!isAdmin()) {
-        const adminPhone = prompt("Employee delete requires Admin approval. Enter Admin Mobile:");
-        const adminPw = prompt("Enter Admin Password:");
-        const ok = state.users.some(u =>
-          u.role === "owner" &&
-          String(u.phone).trim() === String(adminPhone || "").trim() &&
-          String(u.password).trim() === String(adminPw || "").trim()
-        );
-        if (!ok) { alert("Admin permission denied. Bill was NOT deleted."); return; }
-      }
+      if (!isAdmin()) return alert("Administrative permission required.");
       const b = state.bills.find(x => String(x.billNo) === String(billNo));
-      const reason = prompt(`Mandatory: Enter reason / comment for deleting Bill #${billNo}:`);
-      if (reason === null || !reason.trim()) {
-        alert("Deletion cancelled. A reason is required in comments.");
-        return;
-      }
+      const reason = prompt(`Mandatory: Enter reason for deleting Bill #${billNo}:`);
+      if (reason === null || !reason.trim()) return alert("Deletion cancelled. Reason required.");
       state.bills = state.bills.filter(x => String(x.billNo) !== String(billNo));
       saveLocal();
       pushToCloud("Bills", { billNo, deletedAt: new Date().toISOString(), comment: reason.trim() }, "delete");
-      logAudit("Bill Deleted", `Bill #${billNo} (${b ? b.customerName : ''})`, reason.trim());
+      logActivity("Delete", "Billing", `Bill #${billNo} (${b?.customerName || ""})`, billNo, "Active", reason.trim());
       renderAll();
+      renderFinanceModule();
     }
 
     function clearAllBillingDetails() {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
+      if (!isAdmin()) return alert("Administrative permission required.");
       const reason = prompt("Mandatory: Enter reason for clearing ALL billing details:");
       if (reason === null || !reason.trim()) return;
       state.bills = [];
       saveLocal();
       pushToCloud("Bills", { clearedAt: new Date().toISOString(), comment: reason.trim() }, "clear");
-      logAudit("All Bills Cleared", "All Billing Data", reason.trim());
+      logActivity("Delete", "Billing", "Cleared ALL billing data", "ALL", "Active", reason.trim());
       renderAll();
+      renderFinanceModule();
     }
 
     function openInvoice(billNo) {
       const b = state.bills.find(x => String(x.billNo) === String(billNo));
       if (!b) return;
       state.activeBill = b;
-      const cleanPhone = String(b.phone || "").replace(/\D/g, "");
-      const linkedRx = (b.rxId ? state.prescriptions.find(r => r.id === b.rxId) : null) ||
-                       state.prescriptions.find(r => String(r.phone || "").replace(/\D/g, "") === cleanPhone);
       const gstTotal = Number(b.gst || 0);
-      const cgst = (gstTotal / 2).toFixed(2);
-      const sgst = (gstTotal / 2).toFixed(2);
       const totalPaid = Number(b.totalPaid ?? (Number(b.advance || 0) + Number(b.remPaid || 0)));
       const balAmt = Number(b.balanceDue || 0);
-      const balText = balAmt === 0 ? "No Due / ₹0" : `₹${balAmt}`;
       const billDate = b.orderDate || b.dateKey || b.dateTime;
-      const frameAmt = Number(b.frameCharge ?? 0);
-      const lensAmt = Number(b.lensCharge ?? 0);
-      const discAmt = Number(b.discount ?? 0);
-
-      const rxTableHtml = linkedRx ? `
-        <table class="inv-table">
-          <thead>
-            <tr>
-              <th>Eye</th>
-              <th>SPH</th>
-              <th>CYL</th>
-              <th>AXIS</th>
-              <th>ADD</th>
-              <th>P.D. (mm)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Right (O.D.)</strong></td>
-              <td>${linkedRx.odSph || "-"}</td>
-              <td>${linkedRx.odCyl || "-"}</td>
-              <td>${linkedRx.odAxis || "-"}</td>
-              <td>${linkedRx.odAdd || "-"}</td>
-              <td>${linkedRx.odPd || "-"}</td>
-            </tr>
-            <tr>
-              <td><strong>Left (O.S.)</strong></td>
-              <td>${linkedRx.osSph || "-"}</td>
-              <td>${linkedRx.osCyl || "-"}</td>
-              <td>${linkedRx.osAxis || "-"}</td>
-              <td>${linkedRx.osAdd || "-"}</td>
-              <td>${linkedRx.osPd || "-"}</td>
-            </tr>
-          </tbody>
-        </table>` : "";
-
-      const termsRowsHtml = TERMS_AND_CONDITIONS.map((t, idx) => {
-        const clean = t.replace(/^\d+\.\s*/, "");
-        return `<tr><td style="width:36px; text-align:center;">${idx + 1}</td><td>${clean}</td></tr>`;
-      }).join("");
-
       document.getElementById("invoiceContent").innerHTML = `<div id="printBillSection">
         <div class="inv-head">
-          <div style="display:flex; align-items:flex-start; gap:10px; max-width:65%;">
-            <img src="guram-logo.png" alt="GURAM OPTICS Logo" style="width:62px; height:62px; border-radius:50%; border:2px solid #B8892D; object-fit:cover; flex-shrink:0;" />
-            <div>
-              <div class="inv-title">GURAM OPTICS</div>
-              <div style="font-size:11px; color:var(--gold); font-weight:700;">See Better Live Brighter</div>
-              <div style="font-size:11px; color:#334155; margin-top:3px; line-height:1.35;">No 34/165, Chikkegowdanapalya, BSK 6th Stage, 4th Block, Near RV College of Architecture, Bengaluru - 560062</div>
-            </div>
-          </div>
-          <div class="inv-meta" style="min-width:30%; white-space:nowrap;">
-            <strong>Bill No: ${b.billNo}</strong><br/>
-            Billed By: ${b.billedBy || "-"}
-          </div>
+          <div><div class="inv-title">GURAM OPTICS</div><div style="font-size:11px; color:var(--gold); font-weight:700;">See Better Live Brighter</div><div style="font-size:11px;">No 34/165, Chikkegowdanapalya, BSK 6th Stage, 4th Block, Bengaluru - 560062</div></div>
+          <div class="inv-meta"><strong>Bill No: ${escapeHtml(b.billNo)}</strong><br/>Billed By: ${escapeHtml(b.billedBy || "-")}</div>
         </div>
-
-        <table class="inv-table">
-          <colgroup>
-            <col style="width:19%;" />
-            <col style="width:31%;" />
-            <col style="width:19%;" />
-            <col style="width:31%;" />
-          </colgroup>
-          <tbody>
-            <tr>
-              <th>Customer Name</th>
-              <td>${b.customerName || "-"}</td>
-              <th>Phone Number</th>
-              <td>${b.phone || "-"}</td>
-            </tr>
-            <tr>
-              <th>Order Date</th>
-              <td>${billDate || "-"}</td>
-              <th>Delivery Date</th>
-              <td>${b.dueDate || "-"}</td>
-            </tr>
-            <tr>
-              <th>Address</th>
-              <td colspan="3">${b.address || "-"}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div id="printRxSection" class="hide-on-print">${rxTableHtml}</div>
-
-        <table class="inv-table">
-          <thead>
-            <tr>
-              <th style="width:8%;">S.No</th>
-              <th>Item Description</th>
-              <th style="width:18%; text-align:right;">Amount (₹)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>1</td>
-              <td>Frame: ${b.frameName || "-"}</td>
-              <td style="text-align:right;">₹${frameAmt.toLocaleString("en-IN")}</td>
-            </tr>
-            <tr>
-              <td>2</td>
-              <td>Lens: ${b.lensName || "-"}</td>
-              <td style="text-align:right;">₹${lensAmt.toLocaleString("en-IN")}</td>
-            </tr>
-            <tr>
-              <td>3</td>
-              <td>Discount</td>
-              <td style="text-align:right;">-₹${discAmt.toLocaleString("en-IN")}</td>
-            </tr>
-            <tr>
-              <td>4</td>
-              <td>CGST (${(Number(b.gst || 12) / 2)}%)</td>
-              <td style="text-align:right;">₹${cgst}</td>
-            </tr>
-            <tr>
-              <td>5</td>
-              <td>SGST (${(Number(b.gst || 12) / 2)}%)</td>
-              <td style="text-align:right;">₹${sgst}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <table class="inv-table">
-          <tbody>
-            <tr>
-              <th>Total Bill Amount</th>
-              <td style="text-align:right;"><strong>₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</strong></td>
-              <th>Amount Paid</th>
-              <td style="text-align:right;"><strong>₹${totalPaid.toLocaleString("en-IN")}</strong></td>
-            </tr>
-            <tr>
-              <th>Balance Amount</th>
-              <td style="text-align:right;"><strong>${balText}</strong></td>
-              <th>Payment Mode</th>
-              <td style="text-align:right;">${b.paymentMode || "-"}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="inv-terms-plain">
-          <h4>Terms and Conditions</h4>
-          <ol>
-            ${TERMS_AND_CONDITIONS.map(t => `<li>${t.replace(/^\d+\.\s*/, "")}</li>`).join("")}
-          </ol>
-        </div>
-
-        <div style="text-align:center; font-weight:800; color:var(--navy); font-size:12px; margin-top:6px;">
-          THANK YOU FOR CHOOSING GURAM OPTICS!
-        </div></div>
-      `;
+        <table class="inv-table"><tbody>
+          <tr><th>Customer Name</th><td>${escapeHtml(b.customerName || "-")}</td><th>Phone Number</th><td>${escapeHtml(b.phone || "-")}</td></tr>
+          <tr><th>Order Date</th><td>${escapeHtml(billDate || "-")}</td><th>Delivery Date</th><td>${escapeHtml(b.dueDate || "-")}</td></tr>
+          <tr><th>Address</th><td colspan="3">${escapeHtml(b.address || "-")}</td></tr>
+        </tbody></table>
+        <table class="inv-table"><thead><tr><th style="width:8%;">S.No</th><th>Item Description</th><th style="width:18%; text-align:right;">Amount (₹)</th></tr></thead><tbody>
+          <tr><td>1</td><td>Frame: ${escapeHtml(b.frameName || "-")}</td><td style="text-align:right;">₹${Number(b.frameCharge || 0).toLocaleString("en-IN")}</td></tr>
+          <tr><td>2</td><td>Lens: ${escapeHtml(b.lensName || "-")}</td><td style="text-align:right;">₹${Number(b.lensCharge || 0).toLocaleString("en-IN")}</td></tr>
+          <tr><td>3</td><td>Discount</td><td style="text-align:right;">-₹${Number(b.discount || 0).toLocaleString("en-IN")}</td></tr>
+          <tr><td>4</td><td>CGST / SGST</td><td style="text-align:right;">₹${(gstTotal/2).toFixed(2)} / ₹${(gstTotal/2).toFixed(2)}</td></tr>
+        </tbody></table>
+        <table class="inv-table"><tbody>
+          <tr><th>Total Bill Amount</th><td style="text-align:right;"><strong>₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</strong></td><th>Amount Paid</th><td style="text-align:right;"><strong>₹${totalPaid.toLocaleString("en-IN")}</strong></td></tr>
+          <tr><th>Balance Amount</th><td style="text-align:right;"><strong>${balAmt === 0 ? "No Due / ₹0" : "₹" + balAmt}</strong></td><th>Payment Mode</th><td style="text-align:right;">${escapeHtml(b.paymentMode || "-")}</td></tr>
+        </tbody></table>
+        <div class="inv-terms-plain"><h4>Terms and Conditions</h4><ol>${TERMS_AND_CONDITIONS.map(t => `<li>${escapeHtml(t.replace(/^\d+\.\s*/, ""))}</li>`).join("")}</ol></div>
+      </div>`;
       document.getElementById("invoiceModal").classList.remove("hidden");
     }
     function closeInvoice() { document.getElementById("invoiceModal").classList.add("hidden"); }
+    function editActiveBillFromInvoice() { if (!state.activeBill) return; const no = state.activeBill.billNo; closeInvoice(); editBill(no); }
 
     function shareWhatsApp() {
       const b = state.activeBill;
       if (!b) return;
-      const billDate = b.orderDate || b.dateKey || b.dateTime;
-      const totalPaid = Number(b.totalPaid ?? (Number(b.advance || 0) + Number(b.remPaid || 0)));
-      const balAmt = Number(b.balanceDue || 0);
-      const balText = balAmt === 0 ? "No Due / Rs. 0" : `Rs. ${balAmt}`;
-      const lines = [
-        "*GURAM OPTICS*",
-        "See Better Live Brighter",
-        "------------------------",
-        `Bill Number: ${b.billNo}`,
-        `Bill Date: ${billDate}`,
-        `Customer Name: ${b.customerName}`,
-        `Phone Number: ${b.phone || "-"}`,
-        `Customer Address: ${b.address || "-"}`,
-        `Total Bill Amount: Rs. ${b.grandTotal}`,
-        `Amount Paid: Rs. ${totalPaid}`,
-        `Balance Amount: ${balText}`,
-        "------------------------",
-        "*TERMS & CONDITIONS*",
-        ...TERMS_AND_CONDITIONS,
-        "",
-        "*THANK YOU FOR CHOOSING GURAM OPTICS!*"
-      ];
-      const text = encodeURIComponent(lines.join("\n"));
-      const phone = String(b.phone || "").replace(/\D/g, "");
-      window.open(`https://wa.me/91${phone}?text=${text}`, "_blank");
+      const digits = String(b.phone || "").replace(/\D/g, "");
+      const phone10 = digits.length > 10 ? digits.slice(-10) : digits;
+      const lines = ["*GURAM OPTICS*", `Bill No: ${b.billNo}`, `Customer: ${b.customerName}`, `Total: Rs. ${b.grandTotal}`, `Balance: Rs. ${b.balanceDue || 0}`, "", "*THANK YOU FOR CHOOSING GURAM OPTICS!*"];
+      window.open(`https://wa.me/91${phone10}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
     }
 
-    /* REFUND */
     function openRefundModal(billNo) {
       const b = state.bills.find(x => String(x.billNo) === String(billNo));
       if (!b) return;
       document.getElementById("refundBillNo").value = billNo;
-      document.getElementById("refundInfo").innerHTML = `<strong>Bill:</strong> #${billNo} | <strong>Customer:</strong> ${b.customerName}`;
+      document.getElementById("refundInfo").innerHTML = `<strong>Bill:</strong> #${escapeHtml(billNo)} | <strong>Customer:</strong> ${escapeHtml(b.customerName)}`;
       document.getElementById("refundAmount").value = b.advance || "";
       document.getElementById("refundReason").value = "";
       document.getElementById("refundModal").classList.remove("hidden");
@@ -2192,742 +1678,221 @@
       b.refunded = Number(b.refunded || 0) + amt;
       b.grandTotal = Math.max(0, Number(b.grandTotal || 0) - amt);
       b.status = "Refunded";
-      state.bills[idx] = b;
       saveLocal();
-      pushToCloud("Refunds", { billNo, customerName: b.customerName, amount: amt, reason, dateTime: new Date().toLocaleString("en-IN") });
-      logAudit("Refund Issued", `Bill #${billNo}`, reason);
+      pushToCloud("Bills", b);
+      logActivity("Update", "Billing", `Refund ₹${amt} on Bill #${billNo}`, billNo, "-", reason);
       closeRefundModal();
       renderAll();
+      renderFinanceModule();
     }
 
-    /* STAFF CONTROL */
-    function toggleStaffPasswords() {
-      state.showPasswords = !state.showPasswords;
-      document.getElementById("togglePwDirBtn").textContent = state.showPasswords ? "Hide Passwords" : "Show Passwords";
-      renderAll();
-    }
+    function toggleStaffPasswords() { state.showPasswords = !state.showPasswords; document.getElementById("togglePwDirBtn").textContent = state.showPasswords ? "Hide Passwords" : "Show Passwords"; renderAll(); }
     function addEmployee() {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
-      const name = document.getElementById("empName").value.trim();
-      const phone = document.getElementById("empPhone").value.trim();
-      const password = document.getElementById("empPass").value.trim();
-      if (!name || !phone || !password) { alert("Fill name, mobile, and password."); return; }
+      if (!isAdmin()) return alert("Administrative permission required.");
+      const name = document.getElementById("empName").value.trim(), phone = document.getElementById("empPhone").value.trim(), password = document.getElementById("empPass").value.trim();
+      if (!name || !phone || !password) return alert("Fill name, mobile, and password.");
       const row = { id: "EMP-" + Date.now(), name, phone, password, role: "employee", active: true };
-      state.users.push(row);
-      saveLocal();
-      pushToCloud("Users", row);
-      document.getElementById("empName").value = "";
-      document.getElementById("empPhone").value = "";
-      document.getElementById("empPass").value = "";
+      state.users.push(row); saveLocal(); pushToCloud("Users", row);
+      document.getElementById("empName").value = ""; document.getElementById("empPhone").value = ""; document.getElementById("empPass").value = "";
       renderAll();
     }
-    function openEditEmp(id) {
-      const u = state.users.find(x => x.id === id);
-      if (!u) return;
-      document.getElementById("editEmpId").value = u.id;
-      document.getElementById("editEmpName").value = u.name;
-      document.getElementById("editEmpPhone").value = u.phone;
-      document.getElementById("editEmpPass").value = u.password;
-      document.getElementById("editEmpActive").value = String(u.active !== false);
-      document.getElementById("editEmpModal").classList.remove("hidden");
-    }
+    function openEditEmp(id) { const u = state.users.find(x => x.id === id); if (!u) return; document.getElementById("editEmpId").value = u.id; document.getElementById("editEmpName").value = u.name; document.getElementById("editEmpPhone").value = u.phone; document.getElementById("editEmpPass").value = u.password; document.getElementById("editEmpActive").value = String(u.active !== false); document.getElementById("editEmpModal").classList.remove("hidden"); }
     function closeEditEmp() { document.getElementById("editEmpModal").classList.add("hidden"); }
     function saveEditEmp() {
-      const id = document.getElementById("editEmpId").value;
-      const idx = state.users.findIndex(u => u.id === id);
+      const idx = state.users.findIndex(u => u.id === document.getElementById("editEmpId").value);
       if (idx === -1) return;
-      state.users[idx] = Object.assign({}, state.users[idx], {
-        name: document.getElementById("editEmpName").value.trim(),
-        phone: document.getElementById("editEmpPhone").value.trim(),
-        password: document.getElementById("editEmpPass").value.trim(),
-        active: document.getElementById("editEmpActive").value === "true"
-      });
-      saveLocal();
-      pushToCloud("Users", state.users[idx]);
-      closeEditEmp();
-      renderAll();
+      state.users[idx] = { ...state.users[idx], name: document.getElementById("editEmpName").value.trim(), phone: document.getElementById("editEmpPhone").value.trim(), password: document.getElementById("editEmpPass").value.trim(), active: document.getElementById("editEmpActive").value === "true" };
+      saveLocal(); pushToCloud("Users", state.users[idx]); closeEditEmp(); renderAll();
     }
-    function adminResetEmpPassword(id) {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
-      const u = state.users.find(x => x.id === id);
-      if (!u) return;
-      const nextPw = prompt(`New password for ${u.name}:`, u.password);
-      if (!nextPw || !nextPw.trim()) return;
-      u.password = nextPw.trim();
-      saveLocal();
-      pushToCloud("Users", u);
-      renderAll();
-    }
-    function toggleEmpStatus(id) {
-      const idx = state.users.findIndex(u => u.id === id);
-      if (idx === -1) return;
-      state.users[idx].active = !(state.users[idx].active !== false);
-      saveLocal();
-      renderAll();
-    }
-    function removeEmployee(id) {
-      if (!isAdmin()) { alert("Administrative permission required."); return; }
-      const u = state.users.find(x => x.id === id);
-      if (!u || !confirm(`Remove employee "${u.name}"?`)) return;
-      state.users = state.users.filter(x => x.id !== id);
-      saveLocal();
-      renderAll();
-    }
+    function adminResetEmpPassword(id) { if (!isAdmin()) return; const u = state.users.find(x => x.id === id); const nextPw = prompt(`New password for ${u?.name || ""}:`, u?.password || ""); if (u && nextPw?.trim()) { u.password = nextPw.trim(); saveLocal(); pushToCloud("Users", u); renderAll(); } }
+    function toggleEmpStatus(id) { const idx = state.users.findIndex(u => u.id === id); if (idx === -1) return; state.users[idx].active = !(state.users[idx].active !== false); saveLocal(); pushToCloud("Users", state.users[idx]); renderAll(); }
+    function removeEmployee(id) { if (!isAdmin()) return; const u = state.users.find(x => x.id === id); if (!u || !confirm(`Remove employee "${u.name}"?`)) return; state.users = state.users.filter(x => x.id !== id); saveLocal(); pushToCloud("Users", { id, deletedAt: new Date().toISOString() }, "delete"); renderAll(); }
 
     function setAnalyticsPeriod(period) {
       state.analyticsPeriod = period;
       ["daily", "weekly", "monthly"].forEach(p => {
-        const el = document.getElementById("anTab" + p.charAt(0).toUpperCase() + p.slice(1));
-        if (el) {
-          el.classList.toggle("btn-primary", p === period);
-          el.classList.toggle("btn-outline", p !== period);
-        }
+        const el = document.getElementById("anTab" + p[0].toUpperCase() + p.slice(1));
+        if (el) { el.classList.toggle("btn-primary", p === period); el.classList.toggle("btn-outline", p !== period); }
       });
       renderAll();
     }
-
-    function getBillDateKey(b) {
-      if (b.orderDate) return b.orderDate;
-      if (b.dateKey) return b.dateKey;
-      if (b.dateTime) {
-        const parts = String(b.dateTime).split(",")[0].split("/");
-        if (parts.length === 3) return `${parts[2].trim()}-${parts[1].padStart(2,"0")}-${parts[0].padStart(2,"0")}`;
-      }
-      return getTodayDateKey();
-    }
-
-    function isOnlineMode(mode) {
-      const m = String(mode || "").toLowerCase();
-      return !m.includes("cash");
-    }
+    function getBillDateKey(b) { return b.orderDate || b.dateKey || getTodayDateKey(); }
+    function isOnlineMode(mode) { return !String(mode || "").toLowerCase().includes("cash"); }
 
     function renderAll() {
       const dashDateEl = document.getElementById("dashDate");
       if (dashDateEl && !dashDateEl.value) dashDateEl.value = getTodayDateKey();
       const selectedDate = dashDateEl ? dashDateEl.value : getTodayDateKey();
       const dayBills = state.bills.filter(b => getBillDateKey(b) === selectedDate);
-
-      const noBizEl = document.getElementById("noBusinessBanner");
-      if (noBizEl) noBizEl.classList.toggle("hidden", dayBills.length > 0);
-
+      document.getElementById("noBusinessBanner")?.classList.toggle("hidden", dayBills.length > 0);
       const daySales = dayBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
       const dayCash = dayBills.filter(b => !isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
       const dayOnline = dayBills.filter(b => isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
       const dayDue = dayBills.reduce((s, b) => s + Number(b.balanceDue || 0), 0);
-
       document.getElementById("kpiSales").textContent = dayBills.length === 0 ? "No Business" : "₹" + daySales.toLocaleString("en-IN");
       document.getElementById("kpiCash").textContent = "₹" + dayCash.toLocaleString("en-IN");
       document.getElementById("kpiOnline").textContent = "₹" + dayOnline.toLocaleString("en-IN");
       document.getElementById("kpiDue").textContent = "₹" + dayDue.toLocaleString("en-IN");
 
       const perfMap = {};
-      dayBills.forEach(b => {
-        const staff = b.billedBy || "Staff";
-        if (!perfMap[staff]) perfMap[staff] = { count: 0, gross: 0, refunds: 0, due: 0 };
-        const ref = Number(b.refunded || 0);
-        perfMap[staff].count += 1;
-        perfMap[staff].gross += Number(b.grandTotal || 0) + ref;
-        perfMap[staff].refunds += ref;
-        perfMap[staff].due += Number(b.balanceDue || 0);
-      });
-      document.getElementById("perfBody").innerHTML = Object.entries(perfMap).map(([staff, p]) => `
-        <tr>
-          <td><strong>${staff}</strong></td><td>${p.count}</td>
-          <td>₹${p.gross.toLocaleString("en-IN")}</td><td>₹${p.refunds.toLocaleString("en-IN")}</td>
-          <td><strong>₹${Math.max(0, p.gross - p.refunds).toLocaleString("en-IN")}</strong></td>
-          <td>₹${p.due.toLocaleString("en-IN")}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No employee sales yet.</td></tr>`;
-
-      const billRowHtml = (b, mode) => {
-        const rem = Number(b.balanceDue || 0);
-        const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
-        if (mode === "initial") {
-          return `
-          <tr>
-            <td><a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;" title="Click to view / edit bill">${b.billNo}</a></td>
-            <td>${b.customerName}</td>
-            <td>₹${b.advance}</td>
-            <td>₹${b.grandTotal}</td>
-            <td>${b.paymentMode || "-"}</td>
-            <td>
-              <div class="action-group">
-                <button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button>
-                <button class="btn btn-outline btn-sm" onclick="editBill('${b.billNo}')">Edit</button>
-                <button class="btn btn-danger btn-sm" onclick="requestDeleteBill('${b.billNo}')">Delete</button>
-              </div>
-            </td>
-          </tr>`;
-        }
-        return `
-        <tr>
-          <td><a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;" title="Click to view / edit bill">${b.billNo}</a></td>
-          <td>${b.customerName}</td>
-          <td>₹${b.grandTotal}</td>
-          <td>₹${b.advance}</td>
-          <td><span class="badge ${rem > 0 ? 'badge-partial' : 'badge-paid'}">${rem === 0 ? 'No Balance' : '₹' + rem}</span></td>
-          <td>
-            <div class="action-group">
-              ${rem > 0 ? `<button class="btn btn-success btn-sm" onclick="payPendingAmount('${b.billNo}')">Pay Pending</button>` : ""}
-              <button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button>
-              <button class="btn btn-danger btn-sm" onclick="requestDeleteBill('${b.billNo}')">Delete</button>
-            </div>
-          </td>
-        </tr>`;
-      };
+      dayBills.forEach(b => { const k = b.billedBy || "Staff"; perfMap[k] = perfMap[k] || { count: 0, gross: 0, refunds: 0, due: 0 }; const ref = Number(b.refunded || 0); perfMap[k].count++; perfMap[k].gross += Number(b.grandTotal || 0) + ref; perfMap[k].refunds += ref; perfMap[k].due += Number(b.balanceDue || 0); });
+      document.getElementById("perfBody").innerHTML = Object.entries(perfMap).map(([staff, p]) => `<tr><td><strong>${escapeHtml(staff)}</strong></td><td>${p.count}</td><td>₹${p.gross.toLocaleString("en-IN")}</td><td>₹${p.refunds.toLocaleString("en-IN")}</td><td><strong>₹${Math.max(0, p.gross - p.refunds).toLocaleString("en-IN")}</strong></td><td>₹${p.due.toLocaleString("en-IN")}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No employee sales yet.</td></tr>`;
 
       document.getElementById("recentBillsBody").innerHTML = dayBills.map(b => {
         const rem = Number(b.balanceDue || 0);
         const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
-        return `
-        <tr>
-          <td class="admin-bulk-col ${isAdmin() ? '' : 'hidden'}"><input type="checkbox" class="chk-bill-row" value="${b.billNo}" /></td>
-          <td><a href="javascript:void(0)" onclick="openInvoice('${b.billNo}')" style="color:var(--navy); font-weight:700; text-decoration:underline;" title="Click to view / edit bill">${b.billNo}</a></td>
-          <td>${b.customerName}</td>
-          <td>${b.billedBy || "-"}</td>
-          <td>₹${b.grandTotal} <span style="font-size:11px; color:var(--muted);">(Rem: ₹${rem})</span></td>
-          <td><span class="badge ${rem > 0 ? 'badge-partial' : 'badge-paid'}">${statusLabel}</span></td>
-          <td>
-            <div class="action-group">
-              <button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button>
-              <button class="btn btn-outline btn-sm" onclick="editBill('${b.billNo}')">Edit</button>
-              ${rem > 0 ? `<button class="btn btn-success btn-sm" onclick="payPendingAmount('${b.billNo}')">Pay Pending</button>` : ""}
-              <button class="btn btn-gold btn-sm" onclick="openRefundModal('${b.billNo}')">Refund</button>
-              <button class="btn btn-danger btn-sm" onclick="requestDeleteBill('${b.billNo}')">Delete</button>
-            </div>
-          </td>
-        </tr>`;
-      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No Business on selected date.</td></tr>`;
+        return `<tr><td class="admin-bulk-col ${isAdmin() ? "" : "hidden"}"><input type="checkbox" class="chk-bill-row" value="${escapeHtml(b.billNo)}" /></td><td><a href="javascript:void(0)" onclick="openInvoice('${escapeHtml(b.billNo)}')" style="color:var(--navy); font-weight:700; text-decoration:underline;">${escapeHtml(b.billNo)}</a></td><td>${escapeHtml(b.customerName)}</td><td>${escapeHtml(b.billedBy || "-")}</td><td>₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</td><td><span class="badge ${rem > 0 ? "badge-partial" : "badge-paid"}">${escapeHtml(statusLabel)}</span></td><td><div class="action-group"><button type="button" class="btn btn-outline btn-sm" onclick="openInvoice('${escapeHtml(b.billNo)}')">View</button><button type="button" class="btn btn-outline btn-sm" onclick="editBill('${escapeHtml(b.billNo)}')">Edit</button>${rem > 0 ? `<button type="button" class="btn btn-success btn-sm" onclick="payPendingAmount('${escapeHtml(b.billNo)}')">Pay Pending</button>` : ""}<button type="button" class="btn btn-gold btn-sm" onclick="openRefundModal('${escapeHtml(b.billNo)}')">Refund</button><button type="button" class="btn btn-danger btn-sm" onclick="requestDeleteBill('${escapeHtml(b.billNo)}')">Delete</button></div></td></tr>`;
+      }).join("") || `<tr><td colspan="7" style="color:var(--muted);">No Business on selected date.</td></tr>`;
 
-      document.getElementById("billInitialBody").innerHTML = state.bills.map(b => billRowHtml(b, "initial")).join("") || `<tr><td colspan="6" style="color:var(--muted);">No saved bills yet.</td></tr>`;
-      document.getElementById("billBalanceBody").innerHTML = state.bills.filter(b => Number(b.balanceDue || 0) > 0).map(b => billRowHtml(b, "balance")).join("") || `<tr><td colspan="6" style="color:var(--muted);">No pending balance bills.</td></tr>`;
+      document.getElementById("billInitialBody").innerHTML = state.bills.map(b => `<tr><td>${escapeHtml(b.billNo)}</td><td>${escapeHtml(b.customerName)}</td><td>₹${Number(b.advance || 0).toLocaleString("en-IN")}</td><td>₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</td><td>${escapeHtml(b.paymentMode || "-")}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="openInvoice('${escapeHtml(b.billNo)}')">View</button></td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No saved bills yet.</td></tr>`;
+      document.getElementById("billBalanceBody").innerHTML = state.bills.filter(b => Number(b.balanceDue || 0) > 0).map(b => `<tr><td>${escapeHtml(b.billNo)}</td><td>${escapeHtml(b.customerName)}</td><td>₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</td><td>₹${Number(b.advance || 0).toLocaleString("en-IN")}</td><td>₹${Number(b.balanceDue || 0).toLocaleString("en-IN")}</td><td><button type="button" class="btn btn-success btn-sm" onclick="payPendingAmount('${escapeHtml(b.billNo)}')">Pay Pending</button></td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No pending balance bills.</td></tr>`;
 
       const custMap = {};
-      state.bills.forEach(b => {
-        const key = `${b.customerName || 'Customer'}|${b.phone || ''}`;
-        if (!custMap[key]) custMap[key] = { name: b.customerName || "Customer", phone: b.phone || "-", address: b.address || "-", count: 0 };
-        custMap[key].count += 1;
-      });
-      document.getElementById("customerBody").innerHTML = Object.values(custMap).map(c => `
-        <tr><td><strong>${c.name}</strong></td><td>${c.phone}</td><td>${c.address}</td><td>${c.count}</td></tr>
-      `).join("") || `<tr><td colspan="4" style="color:var(--muted);">No customer records.</td></tr>`;
+      state.bills.forEach(b => { const k = `${b.customerName}|${b.phone}`; custMap[k] = custMap[k] || { name: b.customerName, phone: b.phone, address: b.address, count: 0 }; custMap[k].count++; });
+      document.getElementById("customerBody").innerHTML = Object.values(custMap).map(c => `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${escapeHtml(c.phone)}</td><td>${escapeHtml(c.address)}</td><td>${c.count}</td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted);">No customer records.</td></tr>`;
 
-      if (document.getElementById("auditBody")) document.getElementById("auditBody").innerHTML = state.auditLogs.map(log => `
-        <tr><td><strong>${log.type}</strong></td><td>${log.refName}</td><td>${log.reason}</td><td>${log.deletedBy}</td><td>${log.dateTime}</td></tr>
-      `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No deletion/audit comments recorded.</td></tr>`;
+      const selMonth = document.getElementById("attMonthFilter")?.value || "all", sumMap = {};
+      state.attendance.forEach(a => { const dk = a.dateKey || String(a.createdAt || "").slice(0, 10); if (selMonth !== "all" && dk.slice(5, 7) !== selMonth) return; const n = a.userName || "Staff"; sumMap[n] = sumMap[n] || { present: new Set(), leaves: new Set() }; if (a.type.includes("Leave") || a.type.includes("LOP")) sumMap[n].leaves.add(dk); else if (a.type === "Login (Punch In)") sumMap[n].present.add(dk); });
+      document.getElementById("attSummaryBody").innerHTML = Object.entries(sumMap).map(([n, s]) => `<tr><td><strong>${escapeHtml(n)}</strong></td><td>${s.present.size}</td><td>${s.leaves.size}</td><td>${selMonth === "all" ? "Jan 1 - Dec 31" : "Month " + escapeHtml(selMonth)}</td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted);">No records.</td></tr>`;
 
-      // Monthly Attendance Summary (Jan 1 to month end)
-      const monthFilterEl = document.getElementById("attMonthFilter");
-      const selMonth = monthFilterEl ? monthFilterEl.value : "all";
-      const sumMap = {};
-      state.attendance.forEach(a => {
-        const dKey = a.dateKey || (a.createdAt ? String(a.createdAt).slice(0, 10) : "");
-        const m = dKey ? dKey.slice(5, 7) : "";
-        if (selMonth !== "all" && m !== selMonth) return;
-        const name = a.userName || "Staff";
-        if (!sumMap[name]) sumMap[name] = { presentDays: new Set(), leaveDays: new Set() };
-        if (a.type === "Leave" || a.type === "Loss of Pay (LOP)") sumMap[name].leaveDays.add(dKey || a.id);
-        else if (a.type === "Login (Punch In)") sumMap[name].presentDays.add(dKey || a.id);
-      });
-      const periodLabel = selMonth === "all" ? "Jan 1 - Dec 31" : `Month ${selMonth}`;
-      document.getElementById("attSummaryBody").innerHTML = Object.entries(sumMap).map(([name, s]) => `
-        <tr><td><strong>${name}</strong></td><td>${s.presentDays.size}</td><td>${s.leaveDays.size}</td><td>${periodLabel}</td></tr>
-      `).join("") || `<tr><td colspan="4" style="color:var(--muted);">No attendance/leave records for selected period.</td></tr>`;
+      document.getElementById("adminLeaveDetailsBody").innerHTML = state.attendance.filter(a => a.type.includes("Leave") || a.type.includes("LOP")).map(a => `<tr><td><strong>${escapeHtml(a.userName)}</strong></td><td>${escapeHtml(a.dateKey || a.dateTime)}</td><td>${escapeHtml(a.type)}</td><td>${escapeHtml(a.location || "-")}</td><td>${isAdmin() ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${escapeHtml(a.id)}')">Delete</button>` : "-"}</td></tr>`).join("") || `<tr><td colspan="5" style="color:var(--muted);">No leave records found.</td></tr>`;
+      document.getElementById("attBody").innerHTML = state.attendance.map(a => { const hasVideo = Boolean(clipStore[a.id] || a.videoDataUrl); return `<tr><td><strong>${escapeHtml(a.userName)}</strong></td><td>${escapeHtml(a.type)}</td><td>${escapeHtml(a.dateTime)}</td><td>${escapeHtml(a.location)}</td><td>${hasVideo ? `<button type="button" class="btn btn-primary btn-sm" onclick="viewAttendanceClip('${escapeHtml(a.id)}')">▶ Play Video</button>` : `<span style="font-size:11px; color:var(--muted);">${escapeHtml(a.videoStatus || "No Video")}</span>`}</td><td>${isAdmin() ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${escapeHtml(a.id)}')">Delete</button>` : "-"}</td></tr>`; }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No logs.</td></tr>`;
+      document.getElementById("rxBody").innerHTML = state.prescriptions.map(r => `<tr><td class="admin-bulk-col ${isAdmin() ? "" : "hidden"}"><input type="checkbox" class="chk-rx-row" value="${escapeHtml(r.id)}" /></td><td><strong>${escapeHtml(r.customerName)}</strong></td><td>${escapeHtml(r.phone || "-")}</td><td>${escapeHtml(r.odSph || "-")} / ${escapeHtml(r.odCyl || "-")}</td><td>${escapeHtml(r.osSph || "-")} / ${escapeHtml(r.osCyl || "-")}</td><td>${escapeHtml(r.lensType || "-")}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="editRx('${escapeHtml(r.id)}')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteRx('${escapeHtml(r.id)}')">Delete</button></td></tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted);">No prescriptions saved yet.</td></tr>`;
+      document.getElementById("staffBody").innerHTML = state.users.map(u => { const active = u.active !== false; return `<tr><td><strong>${escapeHtml(u.name)}</strong></td><td>${escapeHtml(u.phone)}</td><td><span class="badge ${u.role === "owner" ? "badge-owner" : "badge-emp"}">${escapeHtml(u.role)}</span></td><td>${state.showPasswords ? escapeHtml(u.password) : "••••••"}</td><td><span class="badge ${active ? "badge-paid" : "badge-inactive"}">${active ? "Active" : "Inactive"}</span></td><td>${u.role === "owner" ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button>` : `<div class="action-group"><button type="button" class="btn btn-outline btn-sm" onclick="openEditEmp('${escapeHtml(u.id)}')">Edit</button><button type="button" class="btn btn-gold btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Login (Punch In)','${escapeHtml(u.name)}')">Reset Login</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Logout (Punch Out)','${escapeHtml(u.name)}')">Reset Logout</button><button type="button" class="btn ${active ? "btn-outline" : "btn-success"} btn-sm" onclick="toggleEmpStatus('${escapeHtml(u.id)}')">${active ? "Disable" : "Enable"}</button><button type="button" class="btn btn-danger btn-sm" onclick="removeEmployee('${escapeHtml(u.id)}')">Remove</button></div>`}</td></tr>`; }).join("");
 
-      document.getElementById("attBody").innerHTML = state.attendance.map(a => {
-        const hasVideo = Boolean(clipStore[a.id] || a.videoDataUrl);
-        return `
-        <tr>
-          <td><strong>${a.userName}</strong></td>
-          <td>${a.type}</td>
-          <td>${a.dateTime}</td>
-          <td>${a.location}</td>
-          <td>
-            ${hasVideo
-              ? `<button class="btn btn-primary btn-sm" onclick="viewAttendanceClip('${a.id}')">▶ Play Video</button>`
-              : `<span style="font-size:11px; color:var(--muted);">${a.videoStatus || "No Video"}</span>`}
-          </td>
-          <td>
-            ${isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${a.id}')">Delete</button>` : "-"}
-          </td>
-        </tr>`;
-      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No login/logout/leave logs yet.</td></tr>`;
-
-      document.getElementById("rxBody").innerHTML = state.prescriptions.map(r => `
-        <tr>
-          <td class="admin-bulk-col ${isAdmin() ? '' : 'hidden'}"><input type="checkbox" class="chk-rx-row" value="${r.id}" /></td>
-          <td><strong>${r.customerName}</strong></td>
-          <td>${r.phone || "-"}</td>
-          <td>${r.odSph || "-"} / ${r.odCyl || "-"} (${r.odAxis || "-"})</td>
-          <td>${r.osSph || "-"} / ${r.osCyl || "-"} (${r.osAxis || "-"})</td>
-          <td>${r.lensType || "-"}</td>
-          <td>
-            <div class="action-group">
-              <button class="btn btn-outline btn-sm" onclick="editRx('${r.id}')">Edit</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteRx('${r.id}')">Delete</button>
-            </div>
-          </td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No prescriptions saved yet.</td></tr>`;
-
-      document.getElementById("staffBody").innerHTML = state.users.map(u => {
-        const isActive = u.active !== false;
-        const pwDisplay = state.showPasswords ? u.password : "••••••";
-        return `
-        <tr>
-          <td><strong>${u.name}</strong></td>
-          <td>${u.phone}</td>
-          <td><span class="badge ${u.role === 'owner' ? 'badge-owner' : 'badge-emp'}">${u.role}</span></td>
-          <td>${pwDisplay}</td>
-          <td><span class="badge ${isActive ? 'badge-paid' : 'badge-inactive'}">${isActive ? 'Active' : 'Inactive'}</span></td>
-          <td>
-            ${u.role === 'owner'
-              ? `<button class="btn btn-outline btn-sm" onclick="adminResetEmpPassword('${u.id}')">Reset PW</button>`
-              : `<div class="action-group">
-                   <button class="btn btn-outline btn-sm" onclick="openEditEmp('${u.id}')">Edit</button>
-                   <button class="btn btn-gold btn-sm" onclick="adminResetEmpPassword('${u.id}')">Reset PW</button>
-                   <button class="btn btn-outline btn-sm" onclick="adminResetAttendance('${u.phone}', 'Login (Punch In)', '${u.name}')">Reset Login</button>
-                   <button class="btn btn-outline btn-sm" onclick="adminResetAttendance('${u.phone}', 'Logout (Punch Out)', '${u.name}')">Reset Logout</button>
-                   <button class="btn ${isActive ? 'btn-outline' : 'btn-success'} btn-sm" onclick="toggleEmpStatus('${u.id}')">${isActive ? 'Disable' : 'Enable'}</button>
-                   <button class="btn btn-danger btn-sm" onclick="removeEmployee('${u.id}')">Remove</button>
-                 </div>`
-            }
-          </td>
-        </tr>`;
-      }).join("");
-
-      // Admin Leave Tracking Details
-      const lvBody = document.getElementById("adminLeaveDetailsBody");
-      if (lvBody) {
-        const leaves = state.attendance.filter(a => a.type === "Leave" || a.type === "Loss of Pay (LOP)");
-        lvBody.innerHTML = leaves.map(a => `
-          <tr>
-            <td><strong>${a.userName}</strong></td>
-            <td>${a.dateKey || a.dateTime}</td>
-            <td><span class="badge ${a.type.includes('LOP') ? 'badge-inactive' : 'badge-partial'}">${a.type}</span></td>
-            <td>${a.location || "-"}</td>
-            <td>${isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${a.id}')">Delete</button>` : "-"}</td>
-          </tr>
-        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No leave records found.</td></tr>`;
+      if (isAdmin()) {
+        const period = state.analyticsPeriod || "daily", groupMap = {};
+        state.bills.forEach(b => { const dk = getBillDateKey(b), key = period === "monthly" ? dk.slice(0, 7) : dk; groupMap[key] = groupMap[key] || { count: 0, cash: 0, online: 0, total: 0 }; const amt = Number(b.grandTotal || 0); groupMap[key].count++; groupMap[key].total += amt; if (isOnlineMode(b.paymentMode)) groupMap[key].online += amt; else groupMap[key].cash += amt; });
+        document.getElementById("anSalesLabel").textContent = `Total Number of Sales (${period[0].toUpperCase() + period.slice(1)})`;
+        document.getElementById("anRevLabel").textContent = `Total Business Revenue (${period[0].toUpperCase() + period.slice(1)})`;
+        document.getElementById("anSalesCount").textContent = state.bills.length;
+        document.getElementById("anRevenue").textContent = "₹" + state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0).toLocaleString("en-IN");
+        document.getElementById("adminAnalyticsBody").innerHTML = Object.entries(groupMap).sort((a, b) => b[0].localeCompare(a[0])).map(([k, v]) => `<tr><td><strong>${escapeHtml(k)}</strong></td><td>${v.count}</td><td>₹${v.cash.toLocaleString("en-IN")}</td><td>₹${v.online.toLocaleString("en-IN")}</td><td><strong>₹${v.total.toLocaleString("en-IN")}</strong></td></tr>`).join("") || `<tr><td colspan="5" style="color:var(--muted);">No Business</td></tr>`;
       }
-
-      // Admin-Only Analytics
-      const anBody = document.getElementById("adminAnalyticsBody");
-      if (anBody && isAdmin()) {
-        const period = state.analyticsPeriod || "daily";
-        const pLabel = period === "daily" ? "Daily" : (period === "weekly" ? "Weekly" : "Monthly");
-        document.getElementById("anSalesLabel").textContent = `Total Number of Sales (${pLabel})`;
-        document.getElementById("anRevLabel").textContent = `Total Business Revenue (${pLabel})`;
-        const groupMap = {};
-        state.bills.forEach(b => {
-          const dk = getBillDateKey(b);
-          let key = dk;
-          if (period === "monthly") key = dk.slice(0, 7);
-          else if (period === "weekly") {
-            const dt = new Date(dk + "T00:00:00");
-            if (!isNaN(dt)) {
-              const day = dt.getDay();
-              const diff = dt.getDate() - day + (day === 0 ? -6 : 1);
-              const mon = new Date(dt.setDate(diff));
-              key = "Week of " + `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,"0")}-${String(mon.getDate()).padStart(2,"0")}`;
-            }
-          }
-          if (!groupMap[key]) groupMap[key] = { count: 0, cash: 0, online: 0, total: 0 };
-          const amt = Number(b.grandTotal || 0);
-          groupMap[key].count += 1;
-          groupMap[key].total += amt;
-          if (isOnlineMode(b.paymentMode)) groupMap[key].online += amt;
-          else groupMap[key].cash += amt;
-        });
-        const totalCount = state.bills.length;
-        const totalRev = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-        document.getElementById("anSalesCount").textContent = totalCount;
-        document.getElementById("anRevenue").textContent = "₹" + totalRev.toLocaleString("en-IN");
-        anBody.innerHTML = Object.entries(groupMap).sort((a,b) => b[0].localeCompare(a[0])).map(([k, v]) => `
-          <tr>
-            <td><strong>${k}</strong></td>
-            <td>${v.count}</td>
-            <td>₹${v.cash.toLocaleString("en-IN")}</td>
-            <td>₹${v.online.toLocaleString("en-IN")}</td>
-            <td><strong>₹${v.total.toLocaleString("en-IN")}</strong></td>
-          </tr>
-        `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No Business</td></tr>`;
-      }
-
       populateBillingRxDropdown(document.getElementById("bPhone")?.value || "");
       updateAttendanceButtons();
     }
 
-
     function syncPrintCheckboxes(changed) {
-      const cbBill = document.getElementById("chkPrintBill");
-      const cbRx = document.getElementById("chkPrintRx");
-      const cbBoth = document.getElementById("chkPrintBoth");
+      const cbBill = document.getElementById("chkPrintBill"), cbRx = document.getElementById("chkPrintRx"), cbBoth = document.getElementById("chkPrintBoth");
       if (!cbBill || !cbRx || !cbBoth) return;
-      if (changed === "both") {
-        cbBill.checked = cbBoth.checked;
-        cbRx.checked = cbBoth.checked;
-      } else {
-        cbBoth.checked = cbBill.checked && cbRx.checked;
-      }
-      const billSec = document.getElementById("printBillSection");
-      const rxSec = document.getElementById("printRxSection");
-      if (billSec) billSec.classList.toggle("hide-on-print", !cbBill.checked);
-      if (rxSec) rxSec.classList.toggle("hide-on-print", !cbRx.checked);
+      if (changed === "both") { cbBill.checked = cbBoth.checked; cbRx.checked = cbBoth.checked; }
+      else { cbBoth.checked = cbBill.checked && cbRx.checked; }
+      document.getElementById("printBillSection")?.classList.toggle("hide-on-print", !cbBill.checked);
+      document.getElementById("printRxSection")?.classList.toggle("hide-on-print", !cbRx.checked);
     }
-
     function printSelectedDocs() {
-      const cbBill = document.getElementById("chkPrintBill");
-      const cbRx = document.getElementById("chkPrintRx");
-      if ((!cbBill || !cbBill.checked) && (!cbRx || !cbRx.checked)) {
-        alert("Please tick at least one document (Customer Bill or Eye Prescription) to print.");
-        return;
-      }
-      const mode = document.getElementById("printPaperMode")?.value || "a4";
-      document.body.classList.toggle("thermal-print", mode === "thermal");
+      const cbBill = document.getElementById("chkPrintBill"), cbRx = document.getElementById("chkPrintRx");
+      if (!cbBill?.checked && !cbRx?.checked) return alert("Please tick at least one document to print.");
+      document.body.classList.toggle("thermal-print", document.getElementById("printPaperMode")?.value === "thermal");
       syncPrintCheckboxes();
       window.print();
       setTimeout(() => document.body.classList.remove("thermal-print"), 500);
     }
 
-    function logActivity(actionType, moduleName, activityDesc, refName, prevVal, newVal) {
-      const entry = {
-        id: "ACT-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-        user: state.currentUser ? state.currentUser.name : "System",
-        phone: state.currentUser ? state.currentUser.phone : "",
-        actionType: actionType || "Update",
-        module: moduleName || "App",
-        activity: activityDesc || "",
-        refName: refName || "-",
-        prevVal: prevVal || "-",
-        newVal: newVal || "-",
-        dateKey: getTodayDateKey(),
-        dateTime: new Date().toLocaleString("en-IN")
-      };
-      if (!Array.isArray(state.auditLogs)) state.auditLogs = [];
-      state.auditLogs.unshift(entry);
-      saveLocal();
-      pushToCloud("AuditLogs", entry);
-    }
-
-    function filterByActivityUser(username) {
-      const sel = document.getElementById("actUser");
-      if (sel) sel.value = username || "";
-      renderActivityLog();
-    }
-
-    function clearActivityFilters() {
-      if (document.getElementById("actSearch")) document.getElementById("actSearch").value = "";
-      if (document.getElementById("actDate")) document.getElementById("actDate").value = "";
-      if (document.getElementById("actType")) document.getElementById("actType").value = "";
-      if (document.getElementById("actUser")) document.getElementById("actUser").value = "";
-      renderActivityLog();
-    }
-
+    function filterByActivityUser(username) { const sel = document.getElementById("actUser"); if (sel) sel.value = username || ""; renderActivityLog(); }
+    function clearActivityFilters() { ["actSearch","actDate","actType","actUser"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; }); renderActivityLog(); }
     function renderActivityLog() {
-      const body = document.getElementById("activityLogBody");
-      const userSel = document.getElementById("actUser");
+      const body = document.getElementById("activityLogBody"), userSel = document.getElementById("actUser");
       if (!body || !isAdmin()) return;
       const logs = Array.isArray(state.auditLogs) ? state.auditLogs : [];
-      if (userSel) {
-        const cur = userSel.value;
-        const users = Array.from(new Set(logs.map(l => l.user || l.deletedBy || "System")));
-        userSel.innerHTML = '<option value="">All Employees / Users</option>' +
-          users.map(u => `<option value="${u}">${u}</option>`).join("");
-        userSel.value = cur;
-      }
-      const q = (document.getElementById("actSearch")?.value || "").trim().toLowerCase();
-      const d = document.getElementById("actDate")?.value || "";
-      const t = document.getElementById("actType")?.value || "";
-      const u = document.getElementById("actUser")?.value || "";
-
-      const filtered = logs.filter(l => {
-        const lUser = l.user || l.deletedBy || "System";
-        const lType = l.actionType || l.type || "";
-        const lDate = l.dateKey || "";
-        if (d && lDate !== d) return false;
-        if (t && !lType.toLowerCase().includes(t.toLowerCase())) return false;
-        if (u && lUser !== u) return false;
-        if (q) {
-          const blob = `${lUser} ${l.module||""} ${lType} ${l.activity||""} ${l.refName||""} ${l.reason||""} ${l.prevVal||""} ${l.newVal||""}`.toLowerCase();
-          if (!blob.includes(q)) return false;
-        }
-        return true;
-      });
-
-      body.innerHTML = filtered.map(l => {
-        const lUser = l.user || l.deletedBy || "System";
-        const lType = l.actionType || l.type || "Update";
-        const lMod = l.module || (lType.includes("Bill") ? "Billing" : lType.includes("Rx") ? "Prescriptions" : "General");
-        const lDesc = l.activity || l.reason || l.refName || "-";
-        const changeTxt = (l.prevVal && l.prevVal !== "-") || (l.newVal && l.newVal !== "-")
-          ? `${l.prevVal || "-"} → ${l.newVal || "-"}`
-          : (l.reason || "-");
-        return `
-          <tr>
-            <td style="white-space:nowrap;">${l.dateTime || "-"}</td>
-            <td><a href="javascript:void(0)" onclick="filterByActivityUser('${lUser}')" style="color:var(--navy); font-weight:700; text-decoration:underline;">${lUser}</a></td>
-            <td>${lMod}</td>
-            <td><span class="badge badge-emp">${lType}</span></td>
-            <td>${lDesc}</td>
-            <td style="font-size:11px;">${changeTxt}</td>
-          </tr>`;
-      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No activity logs match the current filters.</td></tr>`;
+      if (userSel) { const cur = userSel.value; const users = [...new Set(logs.map(l => l.user || l.deletedBy || "System"))]; userSel.innerHTML = '<option value="">All Employees / Users</option>' + users.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join(""); userSel.value = cur; }
+      const q = (document.getElementById("actSearch")?.value || "").trim().toLowerCase(), d = document.getElementById("actDate")?.value || "", t = document.getElementById("actType")?.value || "", u = document.getElementById("actUser")?.value || "";
+      const filtered = logs.filter(l => { const lu = l.user || l.deletedBy || "System", lt = l.actionType || l.type || "", ld = l.dateKey || ""; if (d && ld !== d) return false; if (t && !lt.toLowerCase().includes(t.toLowerCase())) return false; if (u && lu !== u) return false; if (q && !JSON.stringify(l).toLowerCase().includes(q)) return false; return true; });
+      body.innerHTML = filtered.map(l => `<tr><td style="white-space:nowrap;">${escapeHtml(l.dateTime || "-")}</td><td><a href="javascript:void(0)" onclick="filterByActivityUser('${escapeHtml(l.user || l.deletedBy || "System")}')">${escapeHtml(l.user || l.deletedBy || "System")}</a></td><td>${escapeHtml(l.module || "General")}</td><td><span class="badge badge-emp">${escapeHtml(l.actionType || l.type || "Update")}</span></td><td>${escapeHtml(l.activity || l.reason || l.refName || "-")}</td><td style="font-size:11px;">${escapeHtml(l.prevVal || "-")} → ${escapeHtml(l.newVal || "-")}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No activity logs match the current filters.</td></tr>`;
     }
 
-    function toggleSelectAllBills(master) {
-      document.querySelectorAll(".chk-bill-row").forEach(cb => cb.checked = master.checked);
-    }
-    function toggleSelectAllRx(master) {
-      document.querySelectorAll(".chk-rx-row").forEach(cb => cb.checked = master.checked);
-    }
+    function toggleSelectAllBills(m) { document.querySelectorAll(".chk-bill-row").forEach(cb => cb.checked = m.checked); }
+    function toggleSelectAllRx(m) { document.querySelectorAll(".chk-rx-row").forEach(cb => cb.checked = m.checked); }
+    function bulkDeleteBills() { if (!isAdmin()) return; const sel = [...document.querySelectorAll(".chk-bill-row:checked")].map(cb => cb.value); if (!sel.length || !confirm(`Delete ${sel.length} selected bill(s)?`)) return; state.bills = state.bills.filter(b => !sel.includes(String(b.billNo))); saveLocal(); logActivity("Delete", "Billing", `Bulk deleted ${sel.length} bills`, sel.join(", "), `${sel.length} bills`, "Deleted"); renderAll(); renderFinanceModule(); }
+    function bulkDeleteRx() { if (!isAdmin()) return; const sel = [...document.querySelectorAll(".chk-rx-row:checked")].map(cb => cb.value); if (!sel.length || !confirm(`Delete ${sel.length} selected prescription(s)?`)) return; state.prescriptions = state.prescriptions.filter(r => !sel.includes(String(r.id))); saveLocal(); logActivity("Delete", "Prescriptions", `Bulk deleted ${sel.length} prescriptions`, sel.join(", "), `${sel.length} Rx`, "Deleted"); renderAll(); }
 
-    function bulkDeleteBills() {
-      if (!isAdmin()) { alert("Admin permission required."); return; }
-      const selected = Array.from(document.querySelectorAll(".chk-bill-row:checked")).map(cb => cb.value);
-      if (selected.length === 0) { alert("Select at least one bill to delete."); return; }
-      if (!confirm(`Permanently delete ${selected.length} selected bill(s)?`)) return;
-      state.bills = state.bills.filter(b => !selected.includes(String(b.billNo)));
-      saveLocal();
-      logActivity("Delete", "Billing", `Bulk deleted ${selected.length} bills`, selected.join(", "), `${selected.length} bills`, "Deleted");
-      renderAll();
-    }
-
-    function bulkDeleteRx() {
-      if (!isAdmin()) { alert("Admin permission required."); return; }
-      const selected = Array.from(document.querySelectorAll(".chk-rx-row:checked")).map(cb => cb.value);
-      if (selected.length === 0) { alert("Select at least one prescription to delete."); return; }
-      if (!confirm(`Permanently delete ${selected.length} selected prescription(s)?`)) return;
-      state.prescriptions = state.prescriptions.filter(r => !selected.includes(String(r.id)));
-      saveLocal();
-      logActivity("Delete", "Prescriptions", `Bulk deleted ${selected.length} prescriptions`, selected.join(", "), `${selected.length} Rx`, "Deleted");
-      renderAll();
+    function finFmtINR(n) { return "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
+    function loadFinFund() { const raw = localStorage.getItem(FIN_KEY_FUND); return raw !== null ? (parseFloat(raw) || 0) : 100000; }
+    function loadFinExpenses() { try { return JSON.parse(localStorage.getItem(FIN_KEY_TX)) || []; } catch (e) { return []; } }
+    function saveFinOpening() { if (!isAdmin()) return; const val = parseFloat(document.getElementById("finOpeningInput").value) || 0; localStorage.setItem(FIN_KEY_FUND, String(val)); pushToCloud("BusinessAccounts", { id: "OPENING_BALANCE", type: "Opening Balance", date: getTodayDateKey(), amount: val, updatedBy: state.currentUser.name }); renderFinanceModule(); }
+    function saveFinExpense(e) { e.preventDefault(); if (!isAdmin()) return; const date = document.getElementById("finDate").value, particulars = document.getElementById("finParticulars").value.trim(), amount = parseFloat(document.getElementById("finAmount").value) || 0, mode = document.getElementById("finMode").value, editId = document.getElementById("finEditId").value; if (!date || !particulars || amount <= 0) return; let list = loadFinExpenses(), saved; if (editId) list = list.map(x => String(x.id) === String(editId) ? (saved = { ...x, date, particulars, amount, mode }) : x); else { saved = { id: "EXP-" + Date.now(), date, particulars, amount, mode, createdBy: state.currentUser.name }; list.push(saved); } localStorage.setItem(FIN_KEY_TX, JSON.stringify(list)); if (saved) pushToCloud("Expenses", { ...saved, paymentMode: saved.mode }); cancelFinEdit(); renderFinanceModule(); }
+    function editFinExpense(id) { const item = loadFinExpenses().find(x => String(x.id) === String(id)); if (!item) return; document.getElementById("finEditId").value = item.id; document.getElementById("finDate").value = item.date; document.getElementById("finParticulars").value = item.particulars; document.getElementById("finAmount").value = item.amount; document.getElementById("finMode").value = item.mode; document.getElementById("finSubmitBtn").textContent = "Update Expense"; document.getElementById("finCancelBtn").classList.remove("hidden"); }
+    function cancelFinEdit() { document.getElementById("finEditId").value = ""; document.getElementById("finParticulars").value = ""; document.getElementById("finAmount").value = ""; document.getElementById("finSubmitBtn").textContent = "+ Add Expense"; document.getElementById("finCancelBtn").classList.add("hidden"); }
+    function deleteFinExpense(id) { if (!isAdmin() || !confirm("Delete this expense record?")) return; localStorage.setItem(FIN_KEY_TX, JSON.stringify(loadFinExpenses().filter(x => String(x.id) !== String(id)))); pushToCloud("Expenses", { id, deletedAt: new Date().toISOString() }, "delete"); renderFinanceModule(); }
+    function setFinReport(v) { finReportView = v; ["total","daily","weekly","monthly"].forEach(x => document.getElementById("finTab-" + x)?.classList.toggle("active", x === v)); renderFinanceModule(); }
+    function renderFinanceModule() {
+      const denied = document.getElementById("finAccessDenied"), content = document.getElementById("finContent");
+      if (!denied || !content) return;
+      const admin = isAdmin(); denied.classList.toggle("hidden", admin); content.classList.toggle("hidden", !admin);
+      if (!admin) return;
+      const opening = loadFinFund(); document.getElementById("finOpeningInput").value = opening;
+      const dateEl = document.getElementById("finDate"); if (dateEl && !dateEl.value) dateEl.value = getTodayDateKey();
+      const bizMap = {};
+      state.bills.forEach(b => { const dk = getBillDateKey(b); bizMap[dk] = bizMap[dk] || { count: 0, gross: 0, cash: 0, online: 0, due: 0 }; const amt = Number(b.grandTotal || 0); bizMap[dk].count++; bizMap[dk].gross += amt; if (isOnlineMode(b.paymentMode)) bizMap[dk].online += amt; else bizMap[dk].cash += amt; bizMap[dk].due += Number(b.balanceDue || 0); });
+      document.getElementById("finBusinessBody").innerHTML = Object.entries(bizMap).sort((a, b) => b[0].localeCompare(a[0])).map(([dk, v]) => `<tr><td>${escapeHtml(dk)}</td><td>${v.count}</td><td>${finFmtINR(v.gross)}</td><td>${finFmtINR(v.cash)}</td><td>${finFmtINR(v.online)}</td><td>${finFmtINR(v.due)}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No business records in the Bills sheet.</td></tr>`;
+      const businessTotal = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0), cashTotal = state.bills.filter(b => !isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0), onlineTotal = businessTotal - cashTotal;
+      const sorted = loadFinExpenses().slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      let running = opening + businessTotal, spent = 0;
+      const enriched = sorted.map(e => { spent += Number(e.amount); running -= Number(e.amount); return { ...e, balance: running }; });
+      const today = getTodayDateKey(), weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10), monthKey = today.slice(0, 7);
+      const filtered = enriched.filter(e => finReportView === "daily" ? e.date === today : finReportView === "weekly" ? e.date >= weekAgo : finReportView === "monthly" ? String(e.date).startsWith(monthKey) : true);
+      document.getElementById("finKpiTotal").textContent = finFmtINR(opening); document.getElementById("finKpiBusiness").textContent = finFmtINR(businessTotal); document.getElementById("finKpiFunds").textContent = finFmtINR(opening + businessTotal); document.getElementById("finKpiSpent").textContent = finFmtINR(spent); document.getElementById("finKpiBalance").textContent = finFmtINR(running); document.getElementById("finKpiSplit").textContent = `${finFmtINR(cashTotal)} / ${finFmtINR(onlineTotal)}`;
+      document.getElementById("finTableHead").innerHTML = "<tr><th>Date</th><th>Particulars</th><th style='text-align:right;'>Amount Spent</th><th>Payment Mode</th><th style='text-align:right;'>Remaining Balance</th><th>Actions</th></tr>";
+      document.getElementById("finTableBody").innerHTML = filtered.map(e => `<tr><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.particulars)}</td><td style="text-align:right;">${finFmtINR(e.amount)}</td><td>${escapeHtml(e.mode)}</td><td style="text-align:right;font-weight:700;">${finFmtINR(e.balance)}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="editFinExpense('${escapeHtml(e.id)}')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteFinExpense('${escapeHtml(e.id)}')">Delete</button></td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No expenses.</td></tr>`;
     }
 
     loadLocal();
     startClock();
-    const _od = document.getElementById('bOrderDate'); if (_od) _od.value = getTodayDateKey();
+    const _od = document.getElementById("bOrderDate"); if (_od) _od.value = getTodayDateKey();
+    const _fd = document.getElementById("finDate"); if (_fd) _fd.value = getTodayDateKey();
     calcBillTotals();
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
+  </script>
 
-    /* === FINANCIAL MANAGEMENT MODULE (ADMIN ONLY) === */
-    const FIN_KEY_FUND = 'guram_optics_fin_opening_v1';
-    const FIN_KEY_TX = 'guram_optics_fin_expenses_v1';
-    let finReportView = 'total';
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    function isFinAdmin() {
-      return state && state.currentUser && state.currentUser.role === 'owner';
-    }
-    function loadFinFund() {
-      const raw = localStorage.getItem(FIN_KEY_FUND);
-      return raw !== null ? (parseFloat(raw) || 0) : 100000;
-    }
-    function loadFinExpenses() {
-      try {
-        const raw = localStorage.getItem(FIN_KEY_TX);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      const seed = [
-        { id: 1, date: '2027-01-01', particulars: 'Shop Maintenance', amount: 2000, mode: 'Cash' },
-        { id: 2, date: '2027-01-02', particulars: 'Electricity Bill', amount: 1500, mode: 'Online' },
-        { id: 3, date: '2027-01-03', particulars: 'Staff Expenses', amount: 3000, mode: 'Cash' }
-      ];
-      localStorage.setItem(FIN_KEY_TX, JSON.stringify(seed));
-      return seed;
-    }
-    function finEscapeHtml(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[char]));
-    }
-    function finFmtINR(n) {
-      return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-    }
-    function finFmtDMY(iso) {
-      if (!iso) return '';
-      const match = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      return match ? `${match[3]}-${match[2]}-${match[1]}` : String(iso);
-    }
-    function finWeekKey(iso) {
-      const d = new Date(iso + 'T00:00:00');
-      const jan1 = new Date(d.getFullYear(), 0, 1);
-      const w = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
-      return `${d.getFullYear()}-W${String(w).padStart(2, '0')}`;
-    }
-    function saveFinOpening() {
-      if (!isFinAdmin()) return;
-      const val = parseFloat(document.getElementById('finOpeningInput').value) || 0;
-      localStorage.setItem(FIN_KEY_FUND, String(val));
-      pushToCloud("BusinessAccounts", {
-        id: "OPENING_BALANCE",
-        type: "Opening Balance",
-        date: getTodayDateKey(),
-        amount: val,
-        updatedAt: new Date().toISOString(),
-        updatedBy: state.currentUser.name
-      });
-      renderFinanceModule();
-    }
-    function saveFinExpense(e) {
-      e.preventDefault();
-      if (!isFinAdmin()) return;
-      const date = document.getElementById('finDate').value;
-      const particulars = document.getElementById('finParticulars').value.trim();
-      const amount = parseFloat(document.getElementById('finAmount').value) || 0;
-      const mode = document.getElementById('finMode').value;
-      const editId = document.getElementById('finEditId').value;
-      if (!date || !particulars || amount <= 0) return;
-      let list = loadFinExpenses();
-      let savedExpense;
-      if (editId) {
-        list = list.map(x => {
-          if (String(x.id) !== String(editId)) return x;
-          savedExpense = { ...x, date, particulars, amount, mode, updatedAt: new Date().toISOString() };
-          return savedExpense;
-        });
-      } else {
-        const dup = list.some(x => x.date === date && x.particulars.toLowerCase() === particulars.toLowerCase() && Number(x.amount) === amount);
-        if (dup && !confirm('Duplicate entry detected for this date. Add anyway?')) return;
-        savedExpense = { id: 'EXP-' + Date.now(), date, particulars, amount, mode, createdBy: state.currentUser.name, updatedAt: new Date().toISOString() };
-        list.push(savedExpense);
+    const firebaseConfig = {
+      apiKey: "AIzaSyB0rqN_wpi-4zFyu0wg6cRiidS12r_ypC4",
+      authDomain: "guram-optics.firebaseapp.com",
+      projectId: "guram-optics",
+      storageBucket: "guram-optics.firebasestorage.app",
+      messagingSenderId: "773100096197",
+      appId: "1:773100096197:web:ca73348d7c486be1d6beac",
+      measurementId: "G-JP53FYZ7VN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.saveAttendanceLog = async function (payload) {
+      return addDoc(collection(db, "attendance_logs"), { ...payload, createdAt: serverTimestamp() });
+    };
+  </script>
+
+  <script>
+    (function () {
+      function hookAttendancePush() {
+        if (typeof window.pushToCloud !== "function" || window.pushToCloud.__guramFirestoreHooked) return false;
+        const origPushToCloud = window.pushToCloud;
+        const wrappedPushToCloud = async function (sheetName, row, action = "append") {
+          const result = await origPushToCloud.apply(this, arguments);
+          if (sheetName === "Attendance" && action === "append" && row && row.id && typeof window.saveAttendanceLog === "function") {
+            window.saveAttendanceLog({
+              id: row.id, staff: row.userName || "", phone: row.phone || "", status: row.type || "",
+              date: row.dateKey || "", dateTime: row.dateTime || "", location: row.location || "", source: "web_app"
+            }).catch(err => console.error("Firestore save error:", err));
+          }
+          return result;
+        };
+        wrappedPushToCloud.__guramFirestoreHooked = true;
+        window.pushToCloud = wrappedPushToCloud;
+        return true;
       }
-      localStorage.setItem(FIN_KEY_TX, JSON.stringify(list));
-      if (savedExpense) {
-        const cloudExpense = { ...savedExpense, paymentMode: savedExpense.mode };
-        delete cloudExpense.mode;
-        pushToCloud("Expenses", cloudExpense);
+      if (!hookAttendancePush()) {
+        window.addEventListener("DOMContentLoaded", hookAttendancePush);
+        setTimeout(hookAttendancePush, 500);
       }
-      cancelFinEdit();
-      renderFinanceModule();
-    }
-    function editFinExpense(id) {
-      if (!isFinAdmin()) return;
-      const item = loadFinExpenses().find(x => String(x.id) === String(id));
-      if (!item) return;
-      document.getElementById('finEditId').value = item.id;
-      document.getElementById('finDate').value = item.date;
-      document.getElementById('finParticulars').value = item.particulars;
-      document.getElementById('finAmount').value = item.amount;
-      document.getElementById('finMode').value = item.mode;
-      document.getElementById('finSubmitBtn').textContent = 'Update Expense';
-      document.getElementById('finCancelBtn').classList.remove('hidden');
-    }
-    function cancelFinEdit() {
-      document.getElementById('finEditId').value = '';
-      document.getElementById('finParticulars').value = '';
-      document.getElementById('finAmount').value = '';
-      document.getElementById('finSubmitBtn').textContent = '+ Add Expense';
-      document.getElementById('finCancelBtn').classList.add('hidden');
-    }
-    function deleteFinExpense(id) {
-      if (!isFinAdmin()) return;
-      if (!confirm('Delete this expense record? Running balances will recalculate automatically.')) return;
-      const list = loadFinExpenses();
-      const removed = list.find(x => String(x.id) === String(id));
-      const remaining = list.filter(x => String(x.id) !== String(id));
-      localStorage.setItem(FIN_KEY_TX, JSON.stringify(remaining));
-      if (removed) pushToCloud("Expenses", { id: removed.id, deletedAt: new Date().toISOString() }, "delete");
-      renderFinanceModule();
-    }
-    function setFinReport(view) {
-      finReportView = view;
-      ['total', 'daily', 'weekly', 'monthly'].forEach(v => {
-        const btn = document.getElementById('finTab-' + v);
-        if (btn) btn.classList.toggle('active', v === view);
-      });
-      renderFinanceModule();
-    }
-    function renderFinanceModule() {
-      const denied = document.getElementById('finAccessDenied');
-      const content = document.getElementById('finContent');
-      if (!denied || !content) return;
-      const admin = isFinAdmin();
-      denied.classList.toggle('hidden', admin);
-      content.classList.toggle('hidden', !admin);
-      if (!admin) return;
-
-      const opening = loadFinFund();
-      const openingEl = document.getElementById('finOpeningInput');
-      if (openingEl) openingEl.value = opening;
-      const dateEl = document.getElementById('finDate');
-      if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().split('T')[0];
-
-      const bills = Array.isArray(state.bills) ? state.bills : [];
-      const businessByDay = new Map();
-      bills.forEach(bill => {
-        const date = getBillDateKey(bill);
-        const row = businessByDay.get(date) || { date, count: 0, gross: 0, cash: 0, online: 0, due: 0 };
-        const gross = Number(bill.grandTotal || 0);
-        row.count += 1;
-        row.gross += gross;
-        row[isOnlineMode(bill.paymentMode) ? "online" : "cash"] += gross;
-        row.due += Number(bill.balanceDue || 0);
-        businessByDay.set(date, row);
-      });
-      const businessRows = [...businessByDay.values()].sort((a, b) => b.date.localeCompare(a.date));
-      const businessTotal = businessRows.reduce((sum, row) => sum + row.gross, 0);
-      const cashTotal = businessRows.reduce((sum, row) => sum + row.cash, 0);
-      const onlineTotal = businessRows.reduce((sum, row) => sum + row.online, 0);
-      const businessBody = document.getElementById("finBusinessBody");
-      if (businessBody) {
-        businessBody.innerHTML = businessRows.map(row => `
-          <tr><td>${finEscapeHtml(finFmtDMY(row.date))}</td><td>${row.count}</td>
-          <td>${finFmtINR(row.gross)}</td><td>${finFmtINR(row.cash)}</td>
-          <td>${finFmtINR(row.online)}</td><td>${finFmtINR(row.due)}</td></tr>
-        `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No business records in the Bills sheet.</td></tr>`;
-      }
-      const sorted = loadFinExpenses().slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)));
-      let running = opening + businessTotal, totalSpent = 0;
-      const enriched = sorted.map(e => {
-        totalSpent += Number(e.amount);
-        running -= Number(e.amount);
-        return { ...e, balance: running };
-      });
-      document.getElementById('finKpiTotal').textContent = finFmtINR(opening);
-      document.getElementById('finKpiBusiness').textContent = finFmtINR(businessTotal);
-      document.getElementById('finKpiFunds').textContent = finFmtINR(opening + businessTotal);
-      document.getElementById('finKpiSpent').textContent = finFmtINR(totalSpent);
-      document.getElementById('finKpiBalance').textContent = finFmtINR(running);
-      document.getElementById('finKpiSplit').textContent = `${finFmtINR(cashTotal)} / ${finFmtINR(onlineTotal)}`;
-
-      const head = document.getElementById('finTableHead');
-      const body = document.getElementById('finTableBody');
-      body.innerHTML = '';
-
-      if (finReportView === 'total' || finReportView === 'daily') {
-        head.innerHTML = '<tr><th>Date</th><th>Particulars</th><th style="text-align:right;">Amount Spent</th><th>Payment Mode</th><th style="text-align:right;">Remaining Balance</th><th>Actions</th></tr>';
-        enriched.forEach(e => {
-          const tr = body.insertRow();
-          tr.innerHTML = `<td>${finFmtDMY(e.date)}</td><td>${e.particulars}</td><td style="text-align:right;">${finFmtINR(e.amount)}</td><td>${e.mode}</td><td style="text-align:right;font-weight:700;">${finFmtINR(e.balance)}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="editFinExpense(${e.id})">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteFinExpense(${e.id})">Delete</button></td>`;
-        });
-      } else {
-        const lbl = finReportView === 'weekly' ? 'Week' : 'Month';
-        head.innerHTML = `<tr><th>${lbl}</th><th style="text-align:right;">Total Spent</th><th style="text-align:right;">Remaining Balance</th></tr>`;
-        const groups = {};
-        enriched.forEach(e => {
-          const k = finReportView === 'weekly' ? finWeekKey(e.date) : e.date.slice(0, 7);
-          if (!groups[k]) groups[k] = { spent: 0, balance: e.balance };
-          groups[k].spent += Number(e.amount);
-          groups[k].balance = e.balance;
-        });
-        Object.keys(groups).forEach(k => {
-          const tr = body.insertRow();
-          tr.innerHTML = `<td>${k}</td><td style="text-align:right;">${finFmtINR(groups[k].spent)}</td><td style="text-align:right;font-weight:700;">${finFmtINR(groups[k].balance)}</td>`;
-        });
-      }
-    }
-    const _origSwitchTab = typeof switchTab === 'function' ? switchTab : null;
-    if (_origSwitchTab) {
-      window.switchTab = function(tab) {
-        _origSwitchTab(tab);
-        if (tab === 'finance') renderFinanceModule();
-      };
-    }
-
+    })();
   </script>
 <!-- Firebase Firestore helper + Attendance submit hook -->
 <script type="module">
