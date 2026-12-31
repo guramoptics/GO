@@ -1,4 +1,4 @@
-const CACHE_NAME = "guram-optics-2026-12-30-v3";
+const CACHE_NAME = "guram-optics-2026-12-31-v4";
 const CORE_ASSETS = [
   "./index.html",
   "./manifest.json",
