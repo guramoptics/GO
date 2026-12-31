@@ -130,6 +130,11 @@
     .inv-title { font-size: 18px; font-weight: 800; color: var(--navy); }
     .inv-meta { font-size: 12px; text-align: right; line-height: 1.5; }
     .video-preview { width: 100%; max-width: 320px; border-radius: 10px; border: 2px solid var(--gold); background: #000; display: block; margin-top: 8px; }
+    .pdf-preview { width: 100%; height: 70vh; min-height: 480px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(54px, 1fr)); gap: 4px; }
+    .calendar-day { min-height: 68px; border: 1px solid var(--border); border-radius: 8px; padding: 6px; font-size: 11px; background: #fff; }
+    .calendar-day.outside { opacity: 0.42; }
+    .calendar-day.today { border: 2px solid var(--navy); }
     .action-group { display: flex; gap: 4px; flex-wrap: wrap; }
     button:disabled, .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; filter: grayscale(100%); }
     .meta-box { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--navy); margin-bottom: 10px; }
@@ -237,6 +242,9 @@
       <button type="button" class="nav-btn" data-tab="attendance" onclick="switchTab('attendance')">📍 Attendance</button>
       <button type="button" class="nav-btn" data-tab="rx" onclick="switchTab('rx')">👓 Prescriptions</button>
       <button type="button" class="nav-btn" data-tab="billing" onclick="switchTab('billing')">🧾 Billing</button>
+      <button type="button" class="nav-btn" data-tab="leave" onclick="switchTab('leave')">🗓️ Leave</button>
+      <button type="button" class="nav-btn hidden" id="navNoBusiness" data-tab="no-business" onclick="switchTab('no-business')">🚫 No Business Days</button>
+      <button type="button" class="nav-btn hidden" id="navSalary" data-tab="salary" onclick="switchTab('salary')">💵 Salary</button>
       <button type="button" class="nav-btn hidden" id="navFinance" data-tab="finance" onclick="switchTab('finance')">💰 Financial Management</button>
       <button type="button" class="nav-btn hidden" id="navActivity" data-tab="activity" onclick="switchTab('activity')">📋 Activity Log</button>
       <button type="button" class="nav-btn hidden" id="navStaff" data-tab="staff" onclick="switchTab('staff')">👥 Staff</button>
@@ -338,6 +346,7 @@
               <input type="file" id="attVideoUpload" accept="video/*" class="hidden" onchange="handleVideoUpload(event)" />
             </label>
             <button type="button" class="btn btn-outline btn-sm" onclick="stopCamera()">Stop Camera</button>
+            <input type="text" id="attendanceDriveFileId" class="form-control hidden" style="width:auto; max-width:220px;" placeholder="Restricted Drive file ID" />
           </div>
 
           <div class="row-2" style="align-items:start;">
@@ -579,6 +588,104 @@
         </div>
       </section>
 
+      <!-- LEAVE MANAGEMENT -->
+      <section id="view-leave" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Leave Calendar</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="changeLeaveMonth(-1)">‹</button>
+              <strong id="leaveMonthLabel" style="color:var(--navy);"></strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="changeLeaveMonth(1)">›</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="changeLeaveMonth(0)">Today</button>
+            </div>
+          </div>
+          <div class="calendar-grid" id="leaveCalendar"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Leave &amp; Attendance Correction Request</span></div>
+          <div class="row-3">
+            <div class="form-group"><label>Request Type</label><select id="leaveRequestType" class="form-control"><option>Future Leave</option><option>Past Leave</option><option>Attendance Correction</option></select></div>
+            <div class="form-group"><label>Start Date</label><input id="leaveStartDate" type="date" class="form-control" /></div>
+            <div class="form-group"><label>End Date</label><input id="leaveEndDate" type="date" class="form-control" /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>Leave / Correction Type</label><select id="leaveRequestCategory" class="form-control"><option>Paid Leave</option><option>Loss of Pay (LOP)</option><option>Half-day</option><option>Weekly Off</option><option>Attendance Mark Correction</option></select></div>
+            <div class="form-group"><label>Reason *</label><input id="leaveRequestReason" class="form-control" placeholder="Reason for approval" /></div>
+          </div>
+          <button type="button" class="btn btn-gold" onclick="submitLeaveRequest()">Submit for Approval</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Paid Leave Balance</div><div class="kpi-val" id="leaveBalancePaid">0</div></div>
+          <div class="kpi"><div class="kpi-label">Pending Requests</div><div class="kpi-val" id="leaveBalancePending">0</div></div>
+          <div class="kpi"><div class="kpi-label">Approved</div><div class="kpi-val" id="leaveBalanceApproved">0</div></div>
+          <div class="kpi"><div class="kpi-label">Rejected</div><div class="kpi-val" id="leaveBalanceRejected">0</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Leave Requests</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Dates</th><th>Type</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody id="leaveRequestsBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- NO BUSINESS DAYS -->
+      <section id="view-no-business" class="hidden">
+        <div class="card">
+          <div class="card-title"><span>NO BUSINESS DAYS — Branches with 0 Bills</span></div>
+          <div class="row-3">
+            <div class="form-group"><label>Select Date</label><input id="noBusinessDate" type="date" class="form-control" onchange="renderNoBusinessDays()" /></div>
+            <div class="form-group"><label>Branch</label><input id="noBusinessBranch" class="form-control" placeholder="Main Branch" /></div>
+            <div class="form-group"><label>Reason</label><input id="noBusinessReason" class="form-control" placeholder="Optional" /></div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveNoBusinessDay()">Mark / Confirm 0-Bill Day</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>0-Bill Branch Report</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Date</th><th>Branch</th><th>Bills</th><th>Status</th><th>Reason</th><th>Action</th></tr></thead><tbody id="noBusinessBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- SALARY MANAGEMENT -->
+      <section id="view-salary" class="hidden">
+        <div class="card">
+          <div class="card-title"><span>Salary Management</span></div>
+          <input type="hidden" id="salaryEditExpenseId" />
+          <div class="row-3">
+            <div class="form-group"><label>Employee</label><select id="salaryEmployee" class="form-control"></select></div>
+            <div class="form-group"><label>Branch</label><input id="salaryBranch" class="form-control" value="Main Branch" /></div>
+            <div class="form-group"><label>Month</label><input id="salaryMonth" type="month" class="form-control" /></div>
+          </div>
+          <div class="row-3">
+            <div class="form-group"><label>Salary Amount (₹)</label><input id="salaryAmount" type="number" min="0.01" step="0.01" class="form-control" /></div>
+            <div class="form-group"><label>Payment Mode</label><select id="salaryMode" class="form-control"><option>Cash</option><option>GPay</option><option>PhonePe</option><option>Bank transfer</option><option>Card</option></select></div>
+            <div class="form-group"><label>Status</label><select id="salaryStatus" class="form-control"><option>Pending</option><option>Paid</option><option>Rejected</option></select></div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary" id="salarySubmitBtn" onclick="saveSalaryEntry()">Save / Sync Salary</button>
+            <button type="button" class="btn btn-outline hidden" id="salaryCancelBtn" onclick="cancelSalaryEdit()">Cancel</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Monthly Salary</div><div class="kpi-val" id="salaryKpiMonthly">₹0</div></div>
+          <div class="kpi"><div class="kpi-label">Annual Salary</div><div class="kpi-val" id="salaryKpiAnnual">₹0</div></div>
+          <div class="kpi"><div class="kpi-label">Pending</div><div class="kpi-val" id="salaryKpiPending">₹0</div></div>
+          <div class="kpi"><div class="kpi-label">Paid</div><div class="kpi-val" id="salaryKpiPaid">₹0</div></div>
+          <div class="kpi"><div class="kpi-label">Rejected</div><div class="kpi-val" id="salaryKpiRejected">₹0</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Employee / Branch / Monthly / Annual Reports</span></div>
+          <div class="row-3">
+            <div class="form-group"><label>Filter Employee</label><select id="salaryFilterEmployee" class="form-control" onchange="renderSalaryManagement()"><option value="">All Employees</option></select></div>
+            <div class="form-group"><label>Filter Branch</label><input id="salaryFilterBranch" class="form-control" placeholder="All branches" oninput="renderSalaryManagement()" /></div>
+            <div class="form-group"><label>Filter Month</label><input id="salaryFilterMonth" type="month" class="form-control" onchange="renderSalaryManagement()" /></div>
+            <div class="form-group"><label>Filter Year</label><input id="salaryFilterYear" type="number" min="2020" max="2100" class="form-control" placeholder="YYYY" onchange="renderSalaryManagement()" /></div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>ExpenseID</th><th>Employee</th><th>Branch</th><th>Month</th><th>Amount</th><th>Mode</th><th>Status</th><th>Action</th></tr></thead><tbody id="salaryBody"></tbody></table></div>
+        </div>
+      </section>
+
       <!-- STAFF CONTROL -->
       <section id="view-staff" class="hidden">
         <div class="card">
@@ -754,6 +861,22 @@
       <div class="card-title"><span id="clipModalTitle">Attendance Video Clip</span><button type="button" class="btn btn-outline btn-sm" onclick="closeClipModal()">Close</button></div>
       <div id="clipModalMeta" class="meta-box"></div>
       <video id="modalClipVideo" class="video-preview" style="max-width:100%;" controls autoplay playsinline></video>
+      <iframe id="modalClipIframe" class="video-preview hidden" title="Restricted attendance video" allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+    </div>
+  </div>
+
+  <div id="rxPdfModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="card-title">
+        <span id="rxPdfModalTitle">Prescription PDF Preview</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeRxPdfPreview()">Close</button>
+      </div>
+      <div id="rxPdfLockMeta" class="meta-box"></div>
+      <iframe id="rxPdfPreview" class="pdf-preview" title="Prescription PDF preview"></iframe>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+        <a id="rxPdfDownload" class="btn btn-outline" href="#" download>Download PDF</a>
+        <button type="button" class="btn btn-primary" id="rxPdfShareBtn" onclick="sharePrescriptionPdf()">WhatsApp / Share PDF</button>
+      </div>
     </div>
   </div>
 
@@ -828,6 +951,22 @@
     const FIN_KEY_FUND = "guram_optics_fin_opening_v1";
     const FIN_KEY_TX = "guram_optics_fin_expenses_v1";
     let finReportView = "total";
+    const OWNER_PHONE = "9886030311";
+
+    // Change these action names only if your Apps Script doPost/doGet router changes.
+    const APPS_SCRIPT_ACTIONS = Object.freeze({
+      syncLeave: "syncLeave",
+      upsertLeaveRequest: "upsertLeaveRequest",
+      approveLeave: "approveLeave",
+      rejectLeave: "rejectLeave",
+      syncNoBusiness: "syncNoBusiness",
+      upsertNoBusiness: "upsertNoBusiness",
+      deleteNoBusiness: "deleteNoBusiness",
+      syncSalary: "syncSalary",
+      upsertSalary: "upsertSalary",
+      deleteSalary: "deleteSalary",
+      prescriptionContext: "getPrescriptionContext"
+    });
 
     const DEFAULT_USERS = [
       { id: "OWN-1", name: "Dr. G.N. Patil", phone: "9241008571", password: "0857112345", role: "owner", active: true },
@@ -839,8 +978,9 @@
       users: [], attendance: [], prescriptions: [], bills: [], auditLogs: [],
       currentUser: null, loginRole: "owner", activeBill: null,
       lastGps: "Not captured", videoStream: null,
-      recordedClipUrl: null, recordedClipDataUrl: null,
-      recordedClipLabel: "No clip recorded yet", showPasswords: false, analyticsPeriod: "daily"
+      lastGpsRaw: "", lastGpsArea: "", recordedClipUrl: null, recordedClipDataUrl: null,
+      recordedClipLabel: "No clip recorded yet", showPasswords: false, analyticsPeriod: "daily",
+      leaveRequests: [], noBusinessDays: [], salaryEntries: [], leaveMonth: new Date()
     };
     let cloudSyncTimer = null;
     let cloudSyncInProgress = false;
@@ -870,7 +1010,10 @@
     }
 
     function isAdmin() {
-      return Boolean(state.currentUser && state.currentUser.role === "owner");
+      return Boolean(
+        state.currentUser &&
+        String(state.currentUser.phone).replace(/\D/g, "").slice(-10) === OWNER_PHONE
+      );
     }
 
     function getTodayDateKey() {
@@ -906,6 +1049,9 @@
       state.prescriptions = safeParseJson("guram_rx_v9", []);
       state.bills = safeParseJson("guram_bills_v9", []);
       state.auditLogs = safeParseJson("guram_audit_v9", []);
+      state.leaveRequests = safeParseJson("guram_leave_requests_v4", []);
+      state.noBusinessDays = safeParseJson("guram_no_business_v4", []);
+      state.salaryEntries = safeParseJson("guram_salary_entries_v4", []);
 
       DEFAULT_USERS.slice(0, 2).forEach(owner => {
         const idx = state.users.findIndex(u => u.id === owner.id);
@@ -922,6 +1068,9 @@
         localStorage.setItem("guram_rx_v9", JSON.stringify(state.prescriptions));
         localStorage.setItem("guram_bills_v9", JSON.stringify(state.bills));
         localStorage.setItem("guram_audit_v9", JSON.stringify(state.auditLogs));
+        localStorage.setItem("guram_leave_requests_v4", JSON.stringify(state.leaveRequests));
+        localStorage.setItem("guram_no_business_v4", JSON.stringify(state.noBusinessDays));
+        localStorage.setItem("guram_salary_entries_v4", JSON.stringify(state.salaryEntries));
       } catch (e) {}
     }
 
@@ -943,6 +1092,21 @@
           badge.textContent = "Saved locally — cloud send failed";
           badge.title = err instanceof Error ? err.message : String(err);
         }
+      }
+
+      async function callAppsScriptAction(actionName, payload = {}, method = "POST") {
+        if (!actionName) throw new Error("Apps Script action name is required.");
+        const body = { action: actionName, ...payload };
+        const request = method === "GET"
+          ? fetch(`${CLOUD_SYNC_URL}?action=${encodeURIComponent(actionName)}&payload=${encodeURIComponent(JSON.stringify(payload))}`, { cache: "no-store" })
+          : fetch(CLOUD_SYNC_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=UTF-8" },
+              body: JSON.stringify(body)
+            });
+        await request;
+        return { sent: true, action: actionName };
       }
     }
 
@@ -969,6 +1133,11 @@
         if (data && Array.isArray(data.attendance)) state.attendance = data.attendance;
         if (data && Array.isArray(data.prescriptions)) state.prescriptions = data.prescriptions;
         if (data && Array.isArray(data.bills)) state.bills = data.bills;
+        if (data && Array.isArray(data.leaveRequests)) state.leaveRequests = data.leaveRequests;
+        if (data && Array.isArray(data.leave)) state.leaveRequests = data.leave;
+        if (data && Array.isArray(data.noBusinessDays)) state.noBusinessDays = data.noBusinessDays;
+        if (data && Array.isArray(data.salaryEntries)) state.salaryEntries = data.salaryEntries;
+        if (data && Array.isArray(data.salary)) state.salaryEntries = data.salary;
         const cloudExpenses = data && (data.expenses || data.Expenses);
         if (Array.isArray(cloudExpenses)) {
           const latestExpenses = new Map();
@@ -992,6 +1161,9 @@
         saveLocal();
         renderAll();
         renderFinanceModule();
+        if (document.getElementById("view-leave") && !document.getElementById("view-leave").className.includes("hidden")) renderLeaveManagement();
+        if (document.getElementById("view-no-business") && !document.getElementById("view-no-business").className.includes("hidden")) renderNoBusinessDays();
+        if (document.getElementById("view-salary") && !document.getElementById("view-salary").className.includes("hidden")) renderSalaryManagement();
         if (badge) {
           badge.textContent = "☁ Cloud Synced";
           badge.title = `Last synced ${new Date().toLocaleTimeString("en-IN")}`;
@@ -1064,11 +1236,11 @@
       }
       err.classList.add("hidden");
       state.currentUser = user;
-      const owner = user.role === "owner";
+      const owner = isAdmin();
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("userGreeting").textContent = owner ? "Administrative" : `${user.name} (Employee)`;
-      ["navStaff", "navActivity", "navFinance", "btnBulkDeleteBills", "btnBulkDeleteRx", "customerRecordsCard", "btnClearAllBills", "adminAnalyticsCard", "adminLeaveDetailsCard"].forEach(id => {
+      ["navStaff", "navActivity", "navFinance", "navNoBusiness", "navSalary", "attendanceDriveFileId", "btnBulkDeleteBills", "btnBulkDeleteRx", "customerRecordsCard", "btnClearAllBills", "adminAnalyticsCard", "adminLeaveDetailsCard"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle("hidden", !owner);
       });
@@ -1095,8 +1267,8 @@
     }
 
     function switchTab(tab) {
-      if (["finance", "activity", "staff"].includes(tab) && !isAdmin()) return;
-      ["dashboard", "attendance", "rx", "billing", "finance", "activity", "staff"].forEach(t => {
+      if (["finance", "activity", "staff", "no-business", "salary"].includes(tab) && !isAdmin()) return;
+      ["dashboard", "attendance", "rx", "billing", "leave", "no-business", "salary", "finance", "activity", "staff"].forEach(t => {
         const el = document.getElementById("view-" + t);
         if (el) el.classList.toggle("hidden", t !== tab);
       });
@@ -1106,6 +1278,9 @@
       if (tab === "billing") calcBillTotals();
       if (tab === "activity") renderActivityLog();
       if (tab === "finance") renderFinanceModule();
+      if (tab === "leave") renderLeaveManagement();
+      if (tab === "no-business") renderNoBusinessDays();
+      if (tab === "salary") renderSalaryManagement();
     }
 
     function openQrModal() { document.getElementById("qrModal").classList.remove("hidden"); }
@@ -1172,7 +1347,29 @@
       if (!navigator.geolocation) { out.textContent = "GPS not supported"; return; }
       out.textContent = "Fetching GPS...";
       navigator.geolocation.getCurrentPosition(
-        pos => { state.lastGps = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`; out.textContent = state.lastGps; },
+        async pos => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lon = pos.coords.longitude.toFixed(6);
+          state.lastGpsRaw = `${lat}, ${lon}`;
+          state.lastGpsArea = "";
+          out.textContent = `${state.lastGpsRaw} — resolving area...`;
+          try {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=16&addressdetails=1`;
+            const res = await fetch(url, { headers: { "Accept": "application/json" } });
+            if (!res.ok) throw new Error(`Nominatim HTTP ${res.status}`);
+            const data = await res.json();
+            const a = data.address || {};
+            const area = [a.neighbourhood, a.suburb, a.city_district, a.city || a.town || a.village, a.state]
+              .filter(Boolean).join(", ");
+            state.lastGpsArea = area || data.display_name || "";
+            state.lastGps = state.lastGpsArea
+              ? `${state.lastGpsArea} (${state.lastGpsRaw})`
+              : state.lastGpsRaw;
+          } catch (err) {
+            state.lastGps = state.lastGpsRaw;
+          }
+          out.textContent = state.lastGps;
+        },
         () => { state.lastGps = "GPS permission denied"; out.textContent = state.lastGps; },
         { enableHighAccuracy: true, timeout: 10000 }
       );
@@ -1326,6 +1523,7 @@
       const row = {
         id, userName: state.currentUser.name, phone: state.currentUser.phone, type: eventType,
         dateKey: getTodayDateKey(), dateTime: now.toLocaleString("en-IN"), location: state.lastGps,
+        driveFileId: isAdmin() ? (document.getElementById("attendanceDriveFileId")?.value.trim() || "") : "",
         videoStatus: playableSrc ? "Clip Ready" : "No Video", videoDataUrl: state.recordedClipDataUrl || "", createdAt: now.toISOString()
       };
       state.attendance.unshift(row);
@@ -1339,16 +1537,141 @@
     }
 
     function viewAttendanceClip(id) {
+      if (!isAdmin()) return alert("Attendance video access is restricted to the Administrator.");
       const rec = state.attendance.find(a => a.id === id);
-      const src = clipStore[id] || (rec && rec.videoDataUrl) || null;
-      if (!src) return alert("No playable video file attached to this log.");
       document.getElementById("clipModalTitle").textContent = `${rec ? rec.type : "Login"} Video — ${rec ? rec.userName : ""}`;
       document.getElementById("clipModalMeta").innerHTML = `<strong>Timestamp:</strong> ${escapeHtml(rec ? rec.dateTime : "-")}<br/><strong>GPS:</strong> ${escapeHtml(rec ? rec.location : "-")}`;
       const v = document.getElementById("modalClipVideo");
-      v.src = src; v.load(); v.play().catch(() => {});
+      const frame = document.getElementById("modalClipIframe");
+      v.pause(); v.classList.add("hidden"); v.removeAttribute("src");
+      frame.classList.add("hidden"); frame.removeAttribute("src");
+      const driveId = rec?.driveFileId || rec?.googleDriveFileId || "";
+      const safeDriveId = /^[A-Za-z0-9_-]{10,}$/.test(driveId) ? driveId : "";
+      if (safeDriveId) {
+        frame.src = `https://drive.google.com/file/d/${encodeURIComponent(safeDriveId)}/preview`;
+        frame.classList.remove("hidden");
+      } else {
+        const src = clipStore[id] || (rec && rec.videoDataUrl) || null;
+        if (!src) return alert("No authorized Google Drive file ID or local admin clip is attached.");
+        v.src = src; v.classList.remove("hidden"); v.load(); v.play().catch(() => {});
+      }
       document.getElementById("clipModal").classList.remove("hidden");
     }
-    function closeClipModal() { const v = document.getElementById("modalClipVideo"); v.pause(); v.src = ""; document.getElementById("clipModal").classList.add("hidden"); }
+    function closeClipModal() {
+      const v = document.getElementById("modalClipVideo");
+      v.pause(); v.removeAttribute("src"); v.classList.add("hidden");
+      const frame = document.getElementById("modalClipIframe");
+      frame.removeAttribute("src"); frame.classList.add("hidden");
+      document.getElementById("clipModal").classList.add("hidden");
+    }
+
+    function pdfText(value) {
+      return String(value ?? "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    }
+
+    function generatePrescriptionPdf(r, customerId, rxId) {
+      const lines = [
+        "GURAM OPTICS",
+        "Prescription",
+        "",
+        `Customer: ${r.customerName || "Walk-in"}`,
+        `CustomerID: ${customerId}`,
+        `RxID: ${rxId}`,
+        `Mobile: ${r.phone || "-"}`,
+        `Address: ${r.address || "-"}`,
+        "",
+        "RIGHT EYE (O.D.)",
+        `SPH ${r.odSph || "-"}  CYL ${r.odCyl || "-"}  AXIS ${r.odAxis || "-"}  ADD ${r.odAdd || "-"}  PD ${r.odPd || "-"} mm`,
+        "",
+        "LEFT EYE (O.S.)",
+        `SPH ${r.osSph || "-"}  CYL ${r.osCyl || "-"}  AXIS ${r.osAxis || "-"}  ADD ${r.osAdd || "-"}  PD ${r.osPd || "-"} mm`,
+        "",
+        `Lens: ${r.lensType || "Standard"}`,
+        `Frame: ${r.frameDetails || "-"}`,
+        `Doctor: ${r.doctor || "Dr. G.N. Patil"}`,
+        "",
+        `Locked to CustomerID ${customerId} / RxID ${rxId}`
+      ];
+      let y = 790;
+      const commands = ["BT", "/F1 11 Tf"];
+      lines.forEach((line, index) => {
+        if (index === 0) commands.push("/F1 18 Tf");
+        else if (index === 1) commands.push("/F1 12 Tf");
+        else if (index > 1 && index < 8) commands.push("/F1 11 Tf");
+        else commands.push("/F1 10 Tf");
+        commands.push(`1 0 0 1 50 ${y} Tm (${pdfText(line)}) Tj`);
+        y -= 26;
+      });
+      commands.push("ET");
+      const stream = commands.join("\n");
+      const objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`
+      ];
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      objects.forEach((obj, i) => {
+        offsets.push(pdf.length);
+        pdf += `${i + 1} 0 obj\n${obj}\nendobj\n`;
+      });
+      const xref = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += "0000000000 65535 f \n";
+      offsets.slice(1).forEach(offset => { pdf += `${String(offset).padStart(10, "0")} 00000 n \n`; });
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+      return new Blob([pdf], { type: "application/pdf" });
+    }
+
+    async function openPrescriptionPdf(id) {
+      const r = state.prescriptions.find(x => String(x.id) === String(id));
+      if (!r) return alert("Prescription not found.");
+      const customerId = r.customerId || r.phone || `CUST-${String(r.id).replace(/[^A-Za-z0-9]/g, "")}`;
+      const rxId = r.id;
+
+      try {
+        await callAppsScriptAction(APPS_SCRIPT_ACTIONS.prescriptionContext, { customerId, rxId, phone: r.phone || "" });
+      } catch (err) {}
+
+      const blob = generatePrescriptionPdf(r, customerId, rxId);
+      if (state.rxPdf?.url) URL.revokeObjectURL(state.rxPdf.url);
+      const url = URL.createObjectURL(blob);
+      state.rxPdf = { blob, url, customerId, rxId, phone: r.phone || "", customerName: r.customerName || "Walk-in" };
+      document.getElementById("rxPdfModalTitle").textContent = `Prescription PDF — ${r.customerName || "Customer"}`;
+      document.getElementById("rxPdfLockMeta").innerHTML =
+        `<strong>CustomerID:</strong> ${escapeHtml(customerId)}<br/><strong>RxID:</strong> ${escapeHtml(rxId)}`;
+      document.getElementById("rxPdfPreview").src = url;
+      const download = document.getElementById("rxPdfDownload");
+      download.href = url;
+      download.download = `Guram-Optics-Rx-${rxId}.pdf`;
+      document.getElementById("rxPdfModal").classList.remove("hidden");
+    }
+
+    async function sharePrescriptionPdf() {
+      if (!state.rxPdf) return;
+      const file = new File([state.rxPdf.blob], `Guram-Optics-Rx-${state.rxPdf.rxId}.pdf`, { type: "application/pdf" });
+      const text = `Guram Optics Prescription\nCustomerID: ${state.rxPdf.customerId}\nRxID: ${state.rxPdf.rxId}\nCustomer: ${state.rxPdf.customerName}`;
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ title: "Guram Optics Prescription", text, files: [file] });
+          return;
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+      }
+      const download = document.getElementById("rxPdfDownload");
+      download.click();
+      const digits = String(state.rxPdf.phone || "").replace(/\D/g, "");
+      const phone10 = digits.length > 10 ? digits.slice(-10) : digits;
+      window.open(`https://wa.me/${phone10 ? "91" + phone10 : ""}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    function closeRxPdfPreview() {
+      document.getElementById("rxPdfModal").classList.add("hidden");
+      document.getElementById("rxPdfPreview").removeAttribute("src");
+    }
 
     function resetRxForm() {
       document.getElementById("rxEditId").value = "";
@@ -1385,6 +1708,7 @@
       const editId = document.getElementById("rxEditId").value;
       const row = {
         id: editId || ("RX-" + Date.now()),
+        customerId: editId ? (state.prescriptions.find(x => x.id === editId)?.customerId || document.getElementById("rxPhone").value.trim() || "CUST-" + (editId || Date.now())) : (document.getElementById("rxPhone").value.trim() || "CUST-" + Date.now()),
         customerName: document.getElementById("rxName").value.trim() || "Walk-in",
         phone: document.getElementById("rxPhone").value.trim(),
         address: document.getElementById("rxAddress").value.trim(),
@@ -1719,6 +2043,340 @@
     function getBillDateKey(b) { return b.orderDate || b.dateKey || getTodayDateKey(); }
     function isOnlineMode(mode) { return !String(mode || "").toLowerCase().includes("cash"); }
 
+    function currentUserName() {
+      return state.currentUser ? state.currentUser.name : "System";
+    }
+
+    function leaveDayCount(start, end) {
+      const s = new Date(`${start}T00:00:00`);
+      const e = new Date(`${end || start}T00:00:00`);
+      if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime()) || e < s) return 0;
+      return Math.round((e - s) / 86400000) + 1;
+    }
+
+    function submitLeaveRequest() {
+      if (!state.currentUser) return;
+      const start = document.getElementById("leaveStartDate").value;
+      const end = document.getElementById("leaveEndDate").value || start;
+      const reason = document.getElementById("leaveRequestReason").value.trim();
+      if (!start || !reason) return alert("Select a start date and enter a reason.");
+      if (end < start) return alert("End date cannot be before start date.");
+      const row = {
+        id: "LR-" + Date.now(),
+        employeeId: state.currentUser.id,
+        employeeName: currentUserName(),
+        phone: state.currentUser.phone,
+        requestType: document.getElementById("leaveRequestType").value,
+        startDate: start,
+        endDate: end,
+        category: document.getElementById("leaveRequestCategory").value,
+        reason,
+        status: "Pending",
+        createdAt: new Date().toISOString()
+      };
+      state.leaveRequests.unshift(row);
+      saveLocal();
+      callAppsScriptAction(APPS_SCRIPT_ACTIONS.upsertLeaveRequest, { row }).catch(() => {});
+      logActivity("Create", "Leave", `Leave request ${row.id}`, row.id, "-", "Pending");
+      document.getElementById("leaveRequestReason").value = "";
+      renderLeaveManagement();
+    }
+
+    function approveLeaveRequest(id) {
+      if (!isAdmin()) return alert("Only the Administrator can approve leave.");
+      const row = state.leaveRequests.find(x => x.id === id);
+      if (!row) return;
+      row.status = "Approved";
+      row.approvedBy = state.currentUser.phone;
+      row.approvedAt = new Date().toISOString();
+      saveLocal();
+      callAppsScriptAction(APPS_SCRIPT_ACTIONS.approveLeave, { id, row }).catch(() => {});
+      logActivity("Approve", "Leave", `${row.employeeName} - ${row.startDate}`, id, "Pending", "Approved");
+      renderLeaveManagement();
+    }
+
+    function rejectLeaveRequest(id) {
+      if (!isAdmin()) return alert("Only the Administrator can reject leave.");
+      const reason = prompt("Reason for rejection:");
+      if (reason === null) return;
+      const row = state.leaveRequests.find(x => x.id === id);
+      if (!row) return;
+      row.status = "Rejected";
+      row.rejectedBy = state.currentUser.phone;
+      row.rejectionReason = reason.trim();
+      row.rejectedAt = new Date().toISOString();
+      saveLocal();
+      callAppsScriptAction(APPS_SCRIPT_ACTIONS.rejectLeave, { id, row }).catch(() => {});
+      logActivity("Reject", "Leave", `${row.employeeName} - ${row.startDate}`, id, "Pending", "Rejected");
+      renderLeaveManagement();
+    }
+
+    function changeLeaveMonth(delta) {
+      if (delta === 0) state.leaveMonth = new Date();
+      else state.leaveMonth = new Date(state.leaveMonth.getFullYear(), state.leaveMonth.getMonth() + delta, 1);
+      renderLeaveManagement();
+    }
+
+    function renderLeaveManagement() {
+      const month = state.leaveMonth || new Date();
+      document.getElementById("leaveMonthLabel").textContent = month.toLocaleString("en-IN", { month: "long", year: "numeric" });
+      const first = new Date(month.getFullYear(), month.getMonth(), 1);
+      const gridStart = new Date(first);
+      gridStart.setDate(first.getDate() - first.getDay());
+      const today = getTodayDateKey();
+      const parts = [];
+      parts.push(...["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d => `<div style="font-size:11px;text-align:center;font-weight:700;color:var(--navy);">${d}</div>`));
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(gridStart);
+        d.setDate(gridStart.getDate() + i);
+        const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+        const matches = state.leaveRequests.filter(r => key >= r.startDate && key <= r.endDate);
+        const labels = matches.map(r => `${escapeHtml(r.category)} · ${escapeHtml(r.status)}`).join("<br>");
+        parts.push(`<div class="calendar-day ${d.getMonth() !== month.getMonth() ? "outside" : ""} ${key === today ? "today" : ""}"><strong>${d.getDate()}</strong>${labels ? `<div style="margin-top:4px;color:var(--muted);">${labels}</div>` : ""}</div>`);
+      }
+      document.getElementById("leaveCalendar").innerHTML = parts.join("");
+
+      const mine = state.leaveRequests.filter(r => isAdmin() || r.phone === state.currentUser?.phone);
+      const approvedPaid = mine.filter(r => r.status === "Approved" && r.category === "Paid Leave")
+        .reduce((sum, r) => sum + leaveDayCount(r.startDate, r.endDate), 0);
+      const pending = mine.filter(r => r.status === "Pending").length;
+      const approved = mine.filter(r => r.status === "Approved").length;
+      const rejected = mine.filter(r => r.status === "Rejected").length;
+      document.getElementById("leaveBalancePaid").textContent = String(approvedPaid);
+      document.getElementById("leaveBalancePending").textContent = String(pending);
+      document.getElementById("leaveBalanceApproved").textContent = String(approved);
+      document.getElementById("leaveBalanceRejected").textContent = String(rejected);
+
+      document.getElementById("leaveRequestsBody").innerHTML = mine.map(r =>
+        `<tr><td><strong>${escapeHtml(r.employeeName)}</strong></td><td>${escapeHtml(r.startDate)} → ${escapeHtml(r.endDate)}</td><td>${escapeHtml(r.category)}</td><td>${escapeHtml(r.reason)}</td><td>${escapeHtml(r.status)}</td><td>${isAdmin() && r.status === "Pending" ? `<button type="button" class="btn btn-success btn-sm" onclick="approveLeaveRequest('${escapeHtml(r.id)}')">Approve</button> <button type="button" class="btn btn-danger btn-sm" onclick="rejectLeaveRequest('${escapeHtml(r.id)}')">Reject</button>` : "-"}</td></tr>`
+      ).join("") || `<tr><td colspan="6" style="color:var(--muted);">No leave requests.</td></tr>`;
+      callAppsScriptAction(APPS_SCRIPT_ACTIONS.syncLeave, { phone: state.currentUser?.phone || "" }).catch(() => {});
+    }
+
+    function billBranchCount(date, branch) {
+      return state.bills.filter(b =>
+        getBillDateKey(b) === date &&
+        String(b.branch || b.branchName || "Main Branch").trim() === branch
+      ).length;
+    }
+
+    function saveNoBusinessDay() {
+      if (!isAdmin()) return alert("Only the Administrator can manage No Business Days.");
+      const date = document.getElementById("noBusinessDate").value;
+      const branch = document.getElementById("noBusinessBranch").value.trim() || "Main Branch";
+      if (!date) return alert("Select a date.");
+      if (billBranchCount(date, branch) !== 0) return alert("This branch already has bills on the selected date.");
+      const existing = state.noBusinessDays.find(x => x.date === date && x.branch === branch);
+      const row = {
+        id: existing?.id || `NB-${Date.now()}`,
+        date,
+        branch,
+        billsCount: 0,
+        status: "No Business",
+        reason: document.getElementById("noBusinessReason").value.trim(),
+        markedBy: state.currentUser.phone,
+        updatedAt: new Date().toISOString()
+      };
+      if (existing) Object.assign(existing, row);
+      else state.noBusinessDays.unshift(row);
+      saveLocal();
+      callAppsScriptAction(APPS_SCRIPT_ACTIONS.upsertNoBusiness, { row }).catch(() => {});
+      renderNoBusinessDays();
+    }
+
+    function deleteNoBusinessDay(id) {
+      if (!isAdmin()) return;
+      state.noBusinessDays = state.noBusinessDays.filter(x => x.id !== id);
+      saveLocal();
+      callAppsScriptAction(APPS_SCRIPT_ACTIONS.deleteNoBusiness, { id }).catch(() => {});
+      renderNoBusinessDays();
+    }
+
+    function renderNoBusinessDays() {
+      const dateInput = document.getElementById("noBusinessDate");
+      const date = dateInput?.value || getTodayDateKey();
+      if (dateInput && !dateInput.value) dateInput.value = date;
+      const branches = [...new Set([
+        ...state.noBusinessDays.map(x => x.branch),
+        document.getElementById("noBusinessBranch")?.value.trim(),
+        "Main Branch"
+      ].filter(Boolean))];
+      const report = branches.map(branch => {
+        const count = billBranchCount(date, branch);
+        const row = state.noBusinessDays.find(x => x.date === date && x.branch === branch);
+        if (count > 0 && row) {
+          row.status = "Business Added";
+          row.billsCount = count;
+        }
+        return { branch, count, row };
+      });
+      document.getElementById("noBusinessBody").innerHTML = report.map(x =>
+        `<tr><td>${escapeHtml(date)}</td><td><strong>${escapeHtml(x.branch)}</strong></td><td>${x.count}</td><td>${x.count > 0 ? "Business Added — Employee attendance unchanged" : "0 Bills"}</td><td>${escapeHtml(x.row?.reason || "-")}</td><td>${isAdmin() && x.row ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteNoBusinessDay('${escapeHtml(x.row.id)}')">Remove</button>` : "-"}</td></tr>`
+      ).join("");
+      callAppsScriptAction(APPS_SCRIPT_ACTIONS.syncNoBusiness, { date }).catch(() => {});
+    }
+
+    function populateSalaryFilters() {
+      const employees = [...new Map(
+        state.users.filter(u => u.role === "employee").map(u => [u.id, u])
+      ).values()];
+      const options = `<option value="">All Employees</option>` +
+        employees.map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)}</option>`).join("");
+      const employeeSelect = document.getElementById("salaryEmployee");
+      if (employeeSelect) employeeSelect.innerHTML = employees.map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)}</option>`).join("");
+      const filter = document.getElementById("salaryFilterEmployee");
+      if (filter) {
+        const current = filter.value;
+        filter.innerHTML = options;
+        filter.value = current;
+      }
+    }
+
+    function saveSalaryEntry() {
+      if (!isAdmin()) return alert("Only the Administrator can manage salaries.");
+      const employeeId = document.getElementById("salaryEmployee").value;
+      const employee = state.users.find(u => u.id === employeeId);
+      const branch = document.getElementById("salaryBranch").value.trim();
+      const month = document.getElementById("salaryMonth").value;
+      const amount = Number(document.getElementById("salaryAmount").value);
+      const mode = document.getElementById("salaryMode").value;
+      const status = document.getElementById("salaryStatus").value;
+      if (!employee || !branch || !month || !Number.isFinite(amount) || amount <= 0) return alert("Complete employee, branch, month, and amount.");
+
+      const editExpenseId = document.getElementById("salaryEditExpenseId").value;
+      let existing = editExpenseId
+        ? state.salaryEntries.find(x => String(x.expenseId) === String(editExpenseId))
+        : null;
+      if (!existing) {
+        existing = state.salaryEntries.find(x =>
+          x.employeeId === employeeId &&
+          x.month === month &&
+          x.status !== "Rejected"
+        );
+      }
+      const expenseId = existing?.expenseId || `SAL-${Date.now()}`;
+      const row = {
+        expenseId,
+        employeeId,
+        employeeName: employee.name,
+        branch,
+        month,
+        amount,
+        mode,
+        status,
+        date: `${month}-01`,
+        particulars: `Salary - ${employee.name} - ${month}`,
+        updatedBy: state.currentUser.phone,
+        updatedAt: new Date().toISOString()
+      };
+
+      const idx = state.salaryEntries.findIndex(x => String(x.expenseId) === String(expenseId));
+      if (idx >= 0) state.salaryEntries[idx] = row;
+      else state.salaryEntries.unshift(row);
+
+      let expenses = loadFinExpenses();
+      const expenseRow = {
+        id: expenseId,
+        ExpenseID: expenseId,
+        date: row.date,
+        particulars: row.particulars,
+        amount,
+        mode,
+        paymentMode: mode,
+        salaryStatus: status,
+        employeeId,
+        employeeName: employee.name,
+        branch,
+        month
+      };
+      expenses = expenses.filter(x => String(x.id) !== String(expenseId) && String(x.ExpenseID) !== String(expenseId));
+      expenses.push(expenseRow);
+      localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses));
+
+      saveLocal();
+      pushToCloud("Expenses", expenseRow, "append");
+      callAppsScriptAction(APPS_SCRIPT_ACTIONS.upsertSalary, { row, expenseId }).catch(() => {});
+      cancelSalaryEdit();
+      renderSalaryManagement();
+      renderFinanceModule();
+    }
+
+    function editSalaryEntry(expenseId) {
+      if (!isAdmin()) return;
+      const row = state.salaryEntries.find(x => String(x.expenseId) === String(expenseId));
+      if (!row) return;
+      document.getElementById("salaryEditExpenseId").value = row.expenseId;
+      document.getElementById("salaryEmployee").value = row.employeeId;
+      document.getElementById("salaryBranch").value = row.branch;
+      document.getElementById("salaryMonth").value = row.month;
+      document.getElementById("salaryAmount").value = row.amount;
+      document.getElementById("salaryMode").value = row.mode;
+      document.getElementById("salaryStatus").value = row.status;
+      document.getElementById("salarySubmitBtn").textContent = "Update Salary";
+      document.getElementById("salaryCancelBtn").classList.remove("hidden");
+    }
+
+    function cancelSalaryEdit() {
+      document.getElementById("salaryEditExpenseId").value = "";
+      document.getElementById("salaryAmount").value = "";
+      document.getElementById("salarySubmitBtn").textContent = "Save / Sync Salary";
+      document.getElementById("salaryCancelBtn").classList.add("hidden");
+    }
+
+    function deleteSalaryEntry(expenseId) {
+      if (!isAdmin()) return alert("Only the Administrator can delete salary entries.");
+      if (!confirm("Delete this salary entry and its matching ExpenseID?")) return;
+      state.salaryEntries = state.salaryEntries.filter(x => String(x.expenseId) !== String(expenseId));
+      const expenses = loadFinExpenses().filter(x =>
+        String(x.id) !== String(expenseId) &&
+        String(x.ExpenseID) !== String(expenseId)
+      );
+      localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses));
+      saveLocal();
+      pushToCloud("Expenses", { id: expenseId, ExpenseID: expenseId, deletedAt: new Date().toISOString() }, "delete");
+      callAppsScriptAction(APPS_SCRIPT_ACTIONS.deleteSalary, { expenseId }).catch(() => {});
+      renderSalaryManagement();
+      renderFinanceModule();
+    }
+
+    function renderSalaryManagement() {
+      if (!isAdmin()) return;
+      populateSalaryFilters();
+      const monthInput = document.getElementById("salaryMonth");
+      if (monthInput && !monthInput.value) monthInput.value = getTodayDateKey().slice(0, 7);
+      const employeeId = document.getElementById("salaryFilterEmployee")?.value || "";
+      const branch = document.getElementById("salaryFilterBranch")?.value.trim().toLowerCase() || "";
+      const month = document.getElementById("salaryFilterMonth")?.value || "";
+      const year = document.getElementById("salaryFilterYear")?.value || "";
+      let filtered = state.salaryEntries.filter(r =>
+        (!employeeId || r.employeeId === employeeId) &&
+        (!branch || String(r.branch).toLowerCase().includes(branch)) &&
+        (!month || r.month === month) &&
+        (!year || String(r.month).startsWith(year))
+      );
+
+      const monthlyKey = month || getTodayDateKey().slice(0, 7);
+      const monthly = state.salaryEntries
+        .filter(r => r.month === monthlyKey)
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+      const annualKey = year || getTodayDateKey().slice(0, 4);
+      const annual = state.salaryEntries
+        .filter(r => String(r.month).startsWith(annualKey))
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
+      const pending = filtered.filter(r => r.status === "Pending").reduce((sum, r) => sum + Number(r.amount || 0), 0);
+      const paid = filtered.filter(r => r.status === "Paid").reduce((sum, r) => sum + Number(r.amount || 0), 0);
+      const rejected = filtered.filter(r => r.status === "Rejected").reduce((sum, r) => sum + Number(r.amount || 0), 0);
+      document.getElementById("salaryKpiMonthly").textContent = finFmtINR(monthly);
+      document.getElementById("salaryKpiAnnual").textContent = finFmtINR(annual);
+      document.getElementById("salaryKpiPending").textContent = finFmtINR(pending);
+      document.getElementById("salaryKpiPaid").textContent = finFmtINR(paid);
+      document.getElementById("salaryKpiRejected").textContent = finFmtINR(rejected);
+      document.getElementById("salaryBody").innerHTML = filtered.map(r =>
+        `<tr><td><strong>${escapeHtml(r.expenseId)}</strong></td><td>${escapeHtml(r.employeeName)}</td><td>${escapeHtml(r.branch)}</td><td>${escapeHtml(r.month)}</td><td>${finFmtINR(r.amount)}</td><td>${escapeHtml(r.mode)}</td><td>${escapeHtml(r.status)}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="editSalaryEntry('${escapeHtml(r.expenseId)}')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteSalaryEntry('${escapeHtml(r.expenseId)}')">Delete</button></td></tr>`
+      ).join("") || `<tr><td colspan="8" style="color:var(--muted);">No salary entries.</td></tr>`;
+      callAppsScriptAction(APPS_SCRIPT_ACTIONS.syncSalary, { employeeId, branch, month, year }).catch(() => {});
+    }
+
     function renderAll() {
       const dashDateEl = document.getElementById("dashDate");
       if (dashDateEl && !dashDateEl.value) dashDateEl.value = getTodayDateKey();
@@ -1756,9 +2414,9 @@
       document.getElementById("attSummaryBody").innerHTML = Object.entries(sumMap).map(([n, s]) => `<tr><td><strong>${escapeHtml(n)}</strong></td><td>${s.present.size}</td><td>${s.leaves.size}</td><td>${selMonth === "all" ? "Jan 1 - Dec 31" : "Month " + escapeHtml(selMonth)}</td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--muted);">No records.</td></tr>`;
 
       document.getElementById("adminLeaveDetailsBody").innerHTML = state.attendance.filter(a => a.type.includes("Leave") || a.type.includes("LOP")).map(a => `<tr><td><strong>${escapeHtml(a.userName)}</strong></td><td>${escapeHtml(a.dateKey || a.dateTime)}</td><td>${escapeHtml(a.type)}</td><td>${escapeHtml(a.location || "-")}</td><td>${isAdmin() ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${escapeHtml(a.id)}')">Delete</button>` : "-"}</td></tr>`).join("") || `<tr><td colspan="5" style="color:var(--muted);">No leave records found.</td></tr>`;
-      document.getElementById("attBody").innerHTML = state.attendance.map(a => { const hasVideo = Boolean(clipStore[a.id] || a.videoDataUrl); return `<tr><td><strong>${escapeHtml(a.userName)}</strong></td><td>${escapeHtml(a.type)}</td><td>${escapeHtml(a.dateTime)}</td><td>${escapeHtml(a.location)}</td><td>${hasVideo ? `<button type="button" class="btn btn-primary btn-sm" onclick="viewAttendanceClip('${escapeHtml(a.id)}')">▶ Play Video</button>` : `<span style="font-size:11px; color:var(--muted);">${escapeHtml(a.videoStatus || "No Video")}</span>`}</td><td>${isAdmin() ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${escapeHtml(a.id)}')">Delete</button>` : "-"}</td></tr>`; }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No logs.</td></tr>`;
-      document.getElementById("rxBody").innerHTML = state.prescriptions.map(r => `<tr><td class="admin-bulk-col ${isAdmin() ? "" : "hidden"}"><input type="checkbox" class="chk-rx-row" value="${escapeHtml(r.id)}" /></td><td><strong>${escapeHtml(r.customerName)}</strong></td><td>${escapeHtml(r.phone || "-")}</td><td>${escapeHtml(r.odSph || "-")} / ${escapeHtml(r.odCyl || "-")}</td><td>${escapeHtml(r.osSph || "-")} / ${escapeHtml(r.osCyl || "-")}</td><td>${escapeHtml(r.lensType || "-")}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="editRx('${escapeHtml(r.id)}')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteRx('${escapeHtml(r.id)}')">Delete</button></td></tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted);">No prescriptions saved yet.</td></tr>`;
-      document.getElementById("staffBody").innerHTML = state.users.map(u => { const active = u.active !== false; return `<tr><td><strong>${escapeHtml(u.name)}</strong></td><td>${escapeHtml(u.phone)}</td><td><span class="badge ${u.role === "owner" ? "badge-owner" : "badge-emp"}">${escapeHtml(u.role)}</span></td><td>${state.showPasswords ? escapeHtml(u.password) : "••••••"}</td><td><span class="badge ${active ? "badge-paid" : "badge-inactive"}">${active ? "Active" : "Inactive"}</span></td><td>${u.role === "owner" ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button>` : `<div class="action-group"><button type="button" class="btn btn-outline btn-sm" onclick="openEditEmp('${escapeHtml(u.id)}')">Edit</button><button type="button" class="btn btn-gold btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Login (Punch In)','${escapeHtml(u.name)}')">Reset Login</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Logout (Punch Out)','${escapeHtml(u.name)}')">Reset Logout</button><button type="button" class="btn ${active ? "btn-outline" : "btn-success"} btn-sm" onclick="toggleEmpStatus('${escapeHtml(u.id)}')">${active ? "Disable" : "Enable"}</button><button type="button" class="btn btn-danger btn-sm" onclick="removeEmployee('${escapeHtml(u.id)}')">Remove</button></div>`}</td></tr>`; }).join("");
+      document.getElementById("attBody").innerHTML = state.attendance.map(a => { const hasVideo = Boolean(a.driveFileId || clipStore[a.id] || a.videoDataUrl); return `<tr><td><strong>${escapeHtml(a.userName)}</strong></td><td>${escapeHtml(a.type)}</td><td>${escapeHtml(a.dateTime)}</td><td>${escapeHtml(a.location)}</td><td>${hasVideo && isAdmin() ? `<button type="button" class="btn btn-primary btn-sm" onclick="viewAttendanceClip('${escapeHtml(a.id)}')">▶ Authorized Video</button>` : hasVideo ? `<span style="font-size:11px;color:var(--muted);">Administrator Only</span>` : `<span style="font-size:11px; color:var(--muted);">${escapeHtml(a.videoStatus || "No Video")}</span>`}</td><td>${isAdmin() ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${escapeHtml(a.id)}')">Delete</button>` : "-"}</td></tr>`; }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No logs.</td></tr>`;
+      document.getElementById("rxBody").innerHTML = state.prescriptions.map(r => `<tr><td class="admin-bulk-col ${isAdmin() ? "" : "hidden"}"><input type="checkbox" class="chk-rx-row" value="${escapeHtml(r.id)}" /></td><td><strong>${escapeHtml(r.customerName)}</strong></td><td>${escapeHtml(r.phone || "-")}</td><td>${escapeHtml(r.odSph || "-")} / ${escapeHtml(r.odCyl || "-")}</td><td>${escapeHtml(r.osSph || "-")} / ${escapeHtml(r.osCyl || "-")}</td><td>${escapeHtml(r.lensType || "-")}</td><td><div class="action-group"><button type="button" class="btn btn-gold btn-sm" onclick="openPrescriptionPdf('${escapeHtml(r.id)}')">PDF / WhatsApp</button><button type="button" class="btn btn-outline btn-sm" onclick="editRx('${escapeHtml(r.id)}')">Edit</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteRx('${escapeHtml(r.id)}')">Delete</button></div></td></tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted);">No prescriptions saved yet.</td></tr>`;
+      document.getElementById("staffBody").innerHTML = state.users.map(u => { const active = u.active !== false; const roleLabel = u.role === "owner" ? "Administrator" : "Employee"; return `<tr><td><strong>${escapeHtml(u.name)}</strong></td><td>${escapeHtml(u.phone)}</td><td><span class="badge ${u.role === "owner" ? "badge-owner" : "badge-emp"}">${escapeHtml(roleLabel)}</span></td><td>${state.showPasswords ? escapeHtml(u.password) : "••••••"}</td><td><span class="badge ${active ? "badge-paid" : "badge-inactive"}">${active ? "Active" : "Inactive"}</span></td><td>${u.role === "owner" ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button>` : `<div class="action-group"><button type="button" class="btn btn-outline btn-sm" onclick="openEditEmp('${escapeHtml(u.id)}')">Edit</button><button type="button" class="btn btn-gold btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Login (Punch In)','${escapeHtml(u.name)}')">Reset Login</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Logout (Punch Out)','${escapeHtml(u.name)}')">Reset Logout</button><button type="button" class="btn ${active ? "btn-outline" : "btn-success"} btn-sm" onclick="toggleEmpStatus('${escapeHtml(u.id)}')">${active ? "Disable" : "Enable"}</button><button type="button" class="btn btn-danger btn-sm" onclick="removeEmployee('${escapeHtml(u.id)}')">Remove</button></div>`}</td></tr>`; }).join("");
 
       if (isAdmin()) {
         const period = state.analyticsPeriod || "daily", groupMap = {};
@@ -1841,6 +2499,9 @@
     startClock();
     const _od = document.getElementById("bOrderDate"); if (_od) _od.value = getTodayDateKey();
     const _fd = document.getElementById("finDate"); if (_fd) _fd.value = getTodayDateKey();
+    const _nb = document.getElementById("noBusinessDate"); if (_nb) _nb.value = getTodayDateKey();
+    const _ls = document.getElementById("leaveStartDate"); if (_ls) _ls.value = getTodayDateKey();
+    const _le = document.getElementById("leaveEndDate"); if (_le) _le.value = getTodayDateKey();
     calcBillTotals();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
