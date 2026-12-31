@@ -745,10 +745,18 @@
               <button type="button" class="btn btn-outline btn-sm" onclick="clearActivityFilters()">Reset Filters</button>
             </div>
           </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <span id="activityLogSelectionCount" style="font-size:12px; color:var(--muted);">0 selected</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="clearSelectedActivityLogsBtn" onclick="clearSelectedActivityLogs()" disabled>Clear Selected</button>
+              <button type="button" class="btn btn-outline btn-sm" id="clearAllActivityLogsBtn" onclick="clearAllActivityLogs()">Clear All</button>
+            </div>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
+                  <th><label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="activityLogSelectAll" onchange="toggleSelectAllActivityLogs(this)" /> Select All</label></th>
                   <th>Date &amp; Time</th>
                   <th>Employee / Tech</th>
                   <th>Module</th>
@@ -982,6 +990,8 @@
       recordedClipLabel: "No clip recorded yet", showPasswords: false, analyticsPeriod: "daily",
       leaveRequests: [], noBusinessDays: [], salaryEntries: [], leaveMonth: new Date()
     };
+    let selectedActivityLogIds = new Set();
+    let activityLogClearInProgress = false;
     let cloudSyncTimer = null;
     let cloudSyncInProgress = false;
 
@@ -1260,6 +1270,7 @@
       if (cloudSyncTimer) clearInterval(cloudSyncTimer);
       cloudSyncTimer = null;
       stopCamera();
+      selectedActivityLogIds.clear();
       state.currentUser = null;
       switchTab("dashboard");
       document.getElementById("appShell").classList.add("hidden");
@@ -2454,10 +2465,106 @@
       const body = document.getElementById("activityLogBody"), userSel = document.getElementById("actUser");
       if (!body || !isAdmin()) return;
       const logs = Array.isArray(state.auditLogs) ? state.auditLogs : [];
+      const availableIds = new Set(logs.map(log => String(log.id ?? "")).filter(Boolean));
+      selectedActivityLogIds.forEach(id => { if (!availableIds.has(id)) selectedActivityLogIds.delete(id); });
       if (userSel) { const cur = userSel.value; const users = [...new Set(logs.map(l => l.user || l.deletedBy || "System"))]; userSel.innerHTML = '<option value="">All Employees / Users</option>' + users.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join(""); userSel.value = cur; }
       const q = (document.getElementById("actSearch")?.value || "").trim().toLowerCase(), d = document.getElementById("actDate")?.value || "", t = document.getElementById("actType")?.value || "", u = document.getElementById("actUser")?.value || "";
       const filtered = logs.filter(l => { const lu = l.user || l.deletedBy || "System", lt = l.actionType || l.type || "", ld = l.dateKey || ""; if (d && ld !== d) return false; if (t && !lt.toLowerCase().includes(t.toLowerCase())) return false; if (u && lu !== u) return false; if (q && !JSON.stringify(l).toLowerCase().includes(q)) return false; return true; });
-      body.innerHTML = filtered.map(l => `<tr><td style="white-space:nowrap;">${escapeHtml(l.dateTime || "-")}</td><td><a href="javascript:void(0)" onclick="filterByActivityUser('${escapeHtml(l.user || l.deletedBy || "System")}')">${escapeHtml(l.user || l.deletedBy || "System")}</a></td><td>${escapeHtml(l.module || "General")}</td><td><span class="badge badge-emp">${escapeHtml(l.actionType || l.type || "Update")}</span></td><td>${escapeHtml(l.activity || l.reason || l.refName || "-")}</td><td style="font-size:11px;">${escapeHtml(l.prevVal || "-")} → ${escapeHtml(l.newVal || "-")}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No activity logs match the current filters.</td></tr>`;
+      body.innerHTML = filtered.map(l => {
+        const logId = String(l.id ?? "");
+        return `<tr><td><input type="checkbox" class="chk-activity-row" value="${escapeHtml(logId)}" aria-label="Select activity log" ${logId ? "" : "disabled"} ${selectedActivityLogIds.has(logId) ? "checked" : ""} onchange="toggleActivityLogSelection(this)" /></td><td style="white-space:nowrap;">${escapeHtml(l.dateTime || "-")}</td><td><a href="javascript:void(0)" onclick="filterByActivityUser('${escapeHtml(l.user || l.deletedBy || "System")}')">${escapeHtml(l.user || l.deletedBy || "System")}</a></td><td>${escapeHtml(l.module || "General")}</td><td><span class="badge badge-emp">${escapeHtml(l.actionType || l.type || "Update")}</span></td><td>${escapeHtml(l.activity || l.reason || l.refName || "-")}</td><td style="font-size:11px;">${escapeHtml(l.prevVal || "-")} → ${escapeHtml(l.newVal || "-")}</td></tr>`;
+      }).join("") || `<tr><td colspan="7" style="color:var(--muted);">No activity logs match the current filters.</td></tr>`;
+      updateActivityLogSelectionUI();
+    }
+
+    function updateActivityLogSelectionUI() {
+      const count = document.getElementById("activityLogSelectionCount");
+      const selectAll = document.getElementById("activityLogSelectAll");
+      const selectedButton = document.getElementById("clearSelectedActivityLogsBtn");
+      const clearAllButton = document.getElementById("clearAllActivityLogsBtn");
+      const visibleRows = [...document.querySelectorAll("#activityLogBody .chk-activity-row:not(:disabled)")];
+      const selectedVisible = visibleRows.filter(cb => selectedActivityLogIds.has(cb.value)).length;
+      if (count) count.textContent = `${selectedActivityLogIds.size} selected`;
+      if (selectAll) {
+        selectAll.checked = visibleRows.length > 0 && selectedVisible === visibleRows.length;
+        selectAll.indeterminate = selectedVisible > 0 && selectedVisible < visibleRows.length;
+        selectAll.disabled = activityLogClearInProgress || visibleRows.length === 0;
+      }
+      if (selectedButton) selectedButton.disabled = activityLogClearInProgress || selectedActivityLogIds.size === 0;
+      if (clearAllButton) clearAllButton.disabled = activityLogClearInProgress || !Array.isArray(state.auditLogs) || state.auditLogs.length === 0;
+    }
+
+    function toggleActivityLogSelection(checkbox) {
+      if (!isAdmin() || !checkbox?.value) return;
+      if (checkbox.checked) selectedActivityLogIds.add(checkbox.value);
+      else selectedActivityLogIds.delete(checkbox.value);
+      updateActivityLogSelectionUI();
+    }
+
+    function toggleSelectAllActivityLogs(checkbox) {
+      if (!isAdmin()) return;
+      document.querySelectorAll("#activityLogBody .chk-activity-row:not(:disabled)").forEach(row => {
+        if (checkbox.checked) selectedActivityLogIds.add(row.value);
+        else selectedActivityLogIds.delete(row.value);
+      });
+      updateActivityLogSelectionUI();
+    }
+
+    async function postActivityLogAction(action, payload) {
+      const response = await fetch(CLOUD_SYNC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({ action, actorMobile: OWNER_PHONE, ...payload })
+      });
+      if (!response.ok) throw new Error(`Activity log request failed with HTTP ${response.status}.`);
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("The server returned an invalid activity log response.");
+      }
+      if (!result || result.ok !== true) {
+        throw new Error(result?.error || result?.message || "The server did not confirm the activity log change.");
+      }
+      return result;
+    }
+
+    async function clearSelectedActivityLogs() {
+      if (!isAdmin() || activityLogClearInProgress) return;
+      const logIds = [...selectedActivityLogIds];
+      if (!logIds.length || !confirm(`Clear and archive ${logIds.length} selected activity log(s)?`)) return;
+      activityLogClearInProgress = true;
+      updateActivityLogSelectionUI();
+      try {
+        await postActivityLogAction("clearSelectedLogs", { logIds, archive: true });
+        state.auditLogs = (Array.isArray(state.auditLogs) ? state.auditLogs : []).filter(log => !logIds.includes(String(log.id ?? "")));
+        logIds.forEach(id => selectedActivityLogIds.delete(id));
+        saveLocal();
+        renderActivityLog();
+      } catch (error) {
+        alert(`Could not clear selected activity logs: ${error instanceof Error ? error.message : String(error)}`);
+      } finally {
+        activityLogClearInProgress = false;
+        updateActivityLogSelectionUI();
+      }
+    }
+
+    async function clearAllActivityLogs() {
+      if (!isAdmin() || activityLogClearInProgress || !confirm("Clear and archive all activity logs? This cannot be undone from the Activity Log.")) return;
+      activityLogClearInProgress = true;
+      updateActivityLogSelectionUI();
+      try {
+        await postActivityLogAction("clearAllLogs", { archive: true });
+        state.auditLogs = [];
+        selectedActivityLogIds.clear();
+        saveLocal();
+        renderActivityLog();
+      } catch (error) {
+        alert(`Could not clear activity logs: ${error instanceof Error ? error.message : String(error)}`);
+      } finally {
+        activityLogClearInProgress = false;
+        updateActivityLogSelectionUI();
+      }
     }
 
     function toggleSelectAllBills(m) { document.querySelectorAll(".chk-bill-row").forEach(cb => cb.checked = m.checked); }
