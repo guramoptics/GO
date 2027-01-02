@@ -249,6 +249,7 @@
       <button type="button" class="nav-btn hidden" id="navNoBusiness" data-tab="no-business" onclick="switchTab('no-business')">🚫 No Business Days</button>
       <button type="button" class="nav-btn hidden" id="navSalary" data-tab="salary" onclick="switchTab('salary')">💵 Salary</button>
       <button type="button" class="nav-btn hidden" id="navFinance" data-tab="finance" onclick="switchTab('finance')">💰 Financial Management</button>
+      <button type="button" class="nav-btn hidden" id="navRent" data-tab="rent" onclick="switchTab('rent')">🏠 Rent</button>
       <button type="button" class="nav-btn hidden" id="navActivity" data-tab="activity" onclick="switchTab('activity')">📋 Activity Log</button>
       <button type="button" class="nav-btn hidden" id="navStaff" data-tab="staff" onclick="switchTab('staff')">👥 Staff</button>
     </nav>
@@ -686,6 +687,32 @@
             <div class="form-group"><label>Filter Year</label><input id="salaryFilterYear" type="number" min="2020" max="2100" class="form-control" placeholder="YYYY" onchange="renderSalaryManagement()" /></div>
           </div>
           <div class="table-wrap"><table><thead><tr><th>ExpenseID</th><th>Employee</th><th>Branch</th><th>Month</th><th>Amount</th><th>Mode</th><th>Status</th><th>Action</th></tr></thead><tbody id="salaryBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- RENT MANAGEMENT (ADMIN ONLY) -->
+      <section id="view-rent" class="hidden">
+        <div class="card">
+          <div class="card-title"><span>Rent Management</span></div>
+          <form onsubmit="saveRentEntry(event)">
+            <input type="hidden" id="rentEditId" />
+            <div class="row-3">
+              <div class="form-group"><label for="rentMonth">Rent Month</label><input id="rentMonth" type="month" class="form-control" required /></div>
+              <div class="form-group"><label for="rentPaymentDate">Payment Date</label><input id="rentPaymentDate" type="date" class="form-control" required /></div>
+              <div class="form-group"><label for="rentAmount">Amount (₹)</label><input id="rentAmount" type="number" min="0.01" step="0.01" class="form-control" required /></div>
+            </div>
+            <div class="row-2">
+              <div class="form-group"><label for="rentMode">Payment Mode</label><select id="rentMode" class="form-control" required><option value="Cash">Cash</option><option value="Online">Online</option><option value="Bank transfer">Bank transfer</option><option value="PhonePe">PhonePe</option></select></div>
+              <div style="display:flex; align-items:flex-end; gap:8px; margin-bottom:16px;">
+                <button type="submit" class="btn btn-primary" id="rentSubmitBtn">Save Rent Payment</button>
+                <button type="button" class="btn btn-outline hidden" id="rentCancelBtn" onclick="cancelRentEdit()">Cancel</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Rent Payment History</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Rent Month</th><th>Payment Date</th><th>Amount</th><th>Payment Mode</th><th>Action</th></tr></thead><tbody id="rentBody"></tbody></table></div>
         </div>
       </section>
 
@@ -1219,6 +1246,7 @@
         saveLocal();
         renderAll();
         renderFinanceModule();
+        renderRentManagement();
         if (document.getElementById("view-leave") && !document.getElementById("view-leave").className.includes("hidden")) renderLeaveManagement();
         if (document.getElementById("view-no-business") && !document.getElementById("view-no-business").className.includes("hidden")) renderNoBusinessDays();
         if (document.getElementById("view-salary") && !document.getElementById("view-salary").className.includes("hidden")) renderSalaryManagement();
@@ -1297,6 +1325,7 @@
       err.classList.add("hidden");
       state.currentUser = user;
       const owner = isAdmin();
+      const canSeeRent = isAdmin() || isSuperAdmin();
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("userGreeting").textContent = `${user.name} (${normalizedRoleLabel(user)})`;
@@ -1304,6 +1333,8 @@
         const el = document.getElementById(id);
         if (el) el.classList.toggle("hidden", !owner);
       });
+      const rentNav = document.getElementById("navRent");
+      if (rentNav) rentNav.classList.toggle("hidden", !canSeeRent);
       document.querySelectorAll(".admin-bulk-col").forEach(el => el.classList.toggle("hidden", !owner));
       switchTab("dashboard");
       renderAll();
@@ -1329,9 +1360,11 @@
 
     function switchTab(tab) {
       if (["finance", "activity", "staff", "no-business", "salary"].includes(tab) && !isAdmin()) return;
-      ["dashboard", "attendance", "rx", "billing", "leave", "no-business", "salary", "finance", "activity", "staff"].forEach(t => {
+      if (tab === "rent" && !(isAdmin() || isSuperAdmin())) return;
+      ["dashboard", "attendance", "rx", "billing", "leave", "no-business", "salary", "finance", "rent", "activity", "staff"].forEach(t => {
         const el = document.getElementById("view-" + t);
-        if (el) el.classList.toggle("hidden", t !== tab);
+        const visible = t === tab && (t !== "rent" || isAdmin() || isSuperAdmin());
+        if (el) el.classList.toggle("hidden", !visible);
       });
       document.querySelectorAll(".nav-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.tab === tab);
@@ -1342,6 +1375,7 @@
       if (tab === "leave") renderLeaveManagement();
       if (tab === "no-business") renderNoBusinessDays();
       if (tab === "salary") renderSalaryManagement();
+      if (tab === "rent") renderRentManagement();
     }
 
     function openQrModal() { document.getElementById("qrModal").classList.remove("hidden"); }
@@ -2775,6 +2809,93 @@
     function finFmtINR(n) { return "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
     function loadFinFund() { const raw = localStorage.getItem(FIN_KEY_FUND); return raw !== null ? (parseFloat(raw) || 0) : 100000; }
     function loadFinExpenses() { try { return JSON.parse(localStorage.getItem(FIN_KEY_TX)) || []; } catch (e) { return []; } }
+    function saveRentEntry(event) {
+      event.preventDefault();
+      if (!(isAdmin() || isSuperAdmin())) return alert("Only the Administrator can manage rent payments.");
+      const month = document.getElementById("rentMonth").value;
+      const date = document.getElementById("rentPaymentDate").value;
+      const amount = Number(document.getElementById("rentAmount").value);
+      const mode = document.getElementById("rentMode").value;
+      if (!/^\d{4}-\d{2}$/.test(month) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(amount) || amount <= 0 || !mode) {
+        return alert("Enter a valid rent month, payment date, amount, and payment mode.");
+      }
+
+      const id = document.getElementById("rentEditId").value;
+      const expenses = loadFinExpenses();
+      const index = id ? expenses.findIndex(x => String(x.id) === id && x.category === "Rent") : -1;
+      if (id && index < 0) return alert("This rent payment could not be found. Refresh the Rent tab and try again.");
+      const existing = index >= 0 ? expenses[index] : null;
+      const expenseId = existing?.id || `RENT-${Date.now()}`;
+      const row = {
+        ...existing,
+        id: expenseId,
+        ExpenseID: existing?.ExpenseID || expenseId,
+        category: "Rent",
+        rentMonth: month,
+        date,
+        particulars: `Rent - ${month}`,
+        amount,
+        mode,
+        paymentMode: mode,
+        createdBy: existing?.createdBy || state.currentUser.name,
+        updatedAt: new Date().toISOString()
+      };
+      if (index >= 0) expenses[index] = row;
+      else expenses.unshift(row);
+      localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses));
+      pushToCloud("Expenses", row);
+      cancelRentEdit();
+      renderRentManagement();
+      renderFinanceModule();
+    }
+    function editRentEntry(id) {
+      if (!(isAdmin() || isSuperAdmin())) return;
+      const row = loadFinExpenses().find(x => String(x.id) === String(id) && x.category === "Rent");
+      if (!row) return;
+      document.getElementById("rentEditId").value = row.id;
+      document.getElementById("rentMonth").value = row.rentMonth || String(row.date || "").slice(0, 7);
+      document.getElementById("rentPaymentDate").value = row.date || "";
+      document.getElementById("rentAmount").value = row.amount;
+      document.getElementById("rentMode").value = row.mode || row.paymentMode || "Cash";
+      document.getElementById("rentSubmitBtn").textContent = "Update Rent Payment";
+      document.getElementById("rentCancelBtn").classList.remove("hidden");
+    }
+    function cancelRentEdit() {
+      document.getElementById("rentEditId").value = "";
+      document.getElementById("rentMonth").value = getTodayDateKey().slice(0, 7);
+      document.getElementById("rentPaymentDate").value = getTodayDateKey();
+      document.getElementById("rentAmount").value = "";
+      document.getElementById("rentMode").value = "Cash";
+      document.getElementById("rentSubmitBtn").textContent = "Save Rent Payment";
+      document.getElementById("rentCancelBtn").classList.add("hidden");
+    }
+    function deleteRentEntry(id) {
+      if (!(isAdmin() || isSuperAdmin())) return alert("Only the Administrator can delete rent payments.");
+      if (!confirm("Delete this rent payment?")) return;
+      const expenses = loadFinExpenses();
+      const row = expenses.find(x => String(x.id) === String(id) && x.category === "Rent");
+      if (!row) return alert("This rent payment could not be found.");
+      localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses.filter(x => String(x.id) !== String(id))));
+      pushToCloud("Expenses", { id, ExpenseID: row.ExpenseID || id, deletedAt: new Date().toISOString() }, "delete");
+      cancelRentEdit();
+      renderRentManagement();
+      renderFinanceModule();
+    }
+    function renderRentManagement() {
+      if (!(isAdmin() || isSuperAdmin())) return;
+      const monthInput = document.getElementById("rentMonth");
+      const dateInput = document.getElementById("rentPaymentDate");
+      const body = document.getElementById("rentBody");
+      if (!monthInput || !dateInput || !body) return;
+      if (!monthInput.value) monthInput.value = getTodayDateKey().slice(0, 7);
+      if (!dateInput.value) dateInput.value = getTodayDateKey();
+      const rents = loadFinExpenses()
+        .filter(x => x.category === "Rent")
+        .sort((a, b) => String(b.rentMonth || b.date).localeCompare(String(a.rentMonth || a.date)) || String(b.date).localeCompare(String(a.date)));
+      body.innerHTML = rents.map(row =>
+        `<tr><td>${escapeHtml(row.rentMonth || String(row.date || "").slice(0, 7))}</td><td>${escapeHtml(row.date)}</td><td>${finFmtINR(row.amount)}</td><td>${escapeHtml(row.mode || row.paymentMode || "-")}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="editRentEntry('${escapeHtml(row.id)}')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteRentEntry('${escapeHtml(row.id)}')">Delete</button></td></tr>`
+      ).join("") || `<tr><td colspan="5" style="color:var(--muted);">No rent payments recorded.</td></tr>`;
+    }
     function saveFinOpening() { if (!isAdmin()) return; const val = parseFloat(document.getElementById("finOpeningInput").value) || 0; localStorage.setItem(FIN_KEY_FUND, String(val)); pushToCloud("BusinessAccounts", { id: "OPENING_BALANCE", type: "Opening Balance", date: getTodayDateKey(), amount: val, updatedBy: state.currentUser.name }); renderFinanceModule(); }
     function saveFinExpense(e) { e.preventDefault(); if (!isAdmin()) return; const date = document.getElementById("finDate").value, particulars = document.getElementById("finParticulars").value.trim(), amount = parseFloat(document.getElementById("finAmount").value) || 0, mode = document.getElementById("finMode").value, editId = document.getElementById("finEditId").value; if (!date || !particulars || amount <= 0) return; let list = loadFinExpenses(), saved; if (editId) list = list.map(x => String(x.id) === String(editId) ? (saved = { ...x, date, particulars, amount, mode }) : x); else { saved = { id: "EXP-" + Date.now(), date, particulars, amount, mode, createdBy: state.currentUser.name }; list.push(saved); } localStorage.setItem(FIN_KEY_TX, JSON.stringify(list)); if (saved) pushToCloud("Expenses", { ...saved, paymentMode: saved.mode }); cancelFinEdit(); renderFinanceModule(); }
     function editFinExpense(id) { const item = loadFinExpenses().find(x => String(x.id) === String(id)); if (!item) return; document.getElementById("finEditId").value = item.id; document.getElementById("finDate").value = item.date; document.getElementById("finParticulars").value = item.particulars; document.getElementById("finAmount").value = item.amount; document.getElementById("finMode").value = item.mode; document.getElementById("finSubmitBtn").textContent = "Update Expense"; document.getElementById("finCancelBtn").classList.remove("hidden"); }
