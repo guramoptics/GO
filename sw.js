@@ -25,7 +25,14 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (
+    url.hostname === "script.google.com" ||
+    url.hostname.endsWith(".script.google.com") ||
+    url.hostname === "script.googleusercontent.com" ||
+    url.hostname.endsWith(".script.googleusercontent.com")
+  ) return;
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
     try {
