@@ -1148,9 +1148,31 @@
 
     function filterDeletedRecords(records, kind, getId) {
       const deletedIds = getDeletedRecordIds(kind);
-      return (Array.isArray(records) ? records : []).filter(record =>
-        !deletedIds.has(String(getId(record) ?? ""))
-      );
+      return (Array.isArray(records) ? records : []).filter(record => {
+        if (!record || typeof record !== "object") return false;
+        const id = getId(record);
+        return id == null || !String(id).trim() || !deletedIds.has(String(id));
+      });
+    }
+
+    function getBillBalanceDue(bill) {
+      const storedDue = bill?.balanceDue;
+      const value = storedDue == null || (typeof storedDue === "string" && !storedDue.trim())
+        ? bill?.balance
+        : storedDue;
+      const amount = typeof value === "string" ? Number(value.trim()) : Number(value);
+      return Number.isFinite(amount) ? amount : 0;
+    }
+
+    function reportSaveError(moduleName, error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const badge = document.getElementById("syncBadge");
+      if (badge) {
+        badge.textContent = `⚠ ${moduleName} save failed`;
+        badge.title = message;
+      }
+      console.error(`${moduleName} save failed:`, error);
+      return false;
     }
 
     function expenseRowKey(expense, index) {
@@ -1261,7 +1283,10 @@
         localStorage.setItem("guram_leave_requests_v4", JSON.stringify(state.leaveRequests));
         localStorage.setItem("guram_no_business_v4", JSON.stringify(state.noBusinessDays));
         localStorage.setItem("guram_salary_entries_v4", JSON.stringify(state.salaryEntries));
-      } catch (e) {}
+        return true;
+      } catch (error) {
+        return reportSaveError("Local data", error);
+      }
     }
 
     async function pushToCloud(sheetName, row, action = "append") {
@@ -1287,20 +1312,21 @@
         return { sent: false, error: message };
       }
 
-      async function callAppsScriptAction(actionName, payload = {}, method = "POST") {
-        if (!actionName) throw new Error("Apps Script action name is required.");
-        const body = { action: actionName, ...payload };
-        const request = method === "GET"
-          ? fetch(`${CLOUD_SYNC_URL}?action=${encodeURIComponent(actionName)}&payload=${encodeURIComponent(JSON.stringify(payload))}`, { cache: "no-store" })
-          : fetch(CLOUD_SYNC_URL, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "text/plain;charset=UTF-8" },
-              body: JSON.stringify(body)
-            });
-        await request;
-        return { sent: true, action: actionName };
-      }
+    }
+
+    async function callAppsScriptAction(actionName, payload = {}, method = "POST") {
+      if (!actionName) throw new Error("Apps Script action name is required.");
+      const body = { action: actionName, ...payload };
+      const request = method === "GET"
+        ? fetch(`${CLOUD_SYNC_URL}?action=${encodeURIComponent(actionName)}&payload=${encodeURIComponent(JSON.stringify(payload))}`, { cache: "no-store" })
+        : fetch(CLOUD_SYNC_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: JSON.stringify(body)
+          });
+      await request;
+      return { sent: true, action: actionName };
     }
 
     async function syncFromCloud(showAlert = false) {
@@ -1390,8 +1416,12 @@
         dateTime: new Date().toLocaleString("en-IN")
       };
       state.auditLogs.unshift(entry);
-      saveLocal();
+      if (!saveLocal()) {
+        state.auditLogs.shift();
+        return false;
+      }
       Promise.resolve(pushToCloud("AuditLogs", entry)).catch(() => {});
+      return true;
     }
 
     function logAudit(type, refName, reason) {
@@ -1668,7 +1698,7 @@
       if (noteEl) noteEl.textContent = `Limit: 1 Login (${inDone ? "1/1" : "0/1"}) and 1 Logout (${outDone ? "1/1" : "0/1"}) per day.`;
     }
 
-    function markEmployeeLeave() {
+    async function markEmployeeLeave() {
       const leaveType = document.getElementById("leaveTypeSelect")?.value || "Leave";
       const reasonVal = document.getElementById("leaveReasonInput")?.value.trim() || "";
       const now = new Date();
@@ -1678,12 +1708,17 @@
         location: reasonVal || "No reason provided", videoStatus: "-", videoDataUrl: "", createdAt: now.toISOString()
       };
       state.attendance.unshift(row);
-      saveLocal();
-      pushToCloud("Attendance", row);
+      if (!saveLocal()) {
+        state.attendance = state.attendance.filter(item => item.id !== row.id);
+        return;
+      }
+      const syncResult = await pushToCloud("Attendance", row);
       if (document.getElementById("leaveReasonInput")) document.getElementById("leaveReasonInput").value = "";
       renderAll();
       const msg = document.getElementById("attMsg");
-      msg.textContent = `${leaveType} marked for ${row.userName} (${row.dateKey})`;
+      msg.textContent = syncResult.sent
+        ? `${leaveType} marked for ${row.userName} (${row.dateKey}); cloud send is unconfirmed.`
+        : `${leaveType} saved locally, but cloud sync failed: ${syncResult.error}`;
       msg.classList.remove("hidden");
     }
 
@@ -1752,7 +1787,7 @@
       renderAll();
     }
 
-    function submitShiftEvent(eventType) {
+    async function submitShiftEvent(eventType) {
       if (!isAdmin() && hasEmployeePunchedToday(state.currentUser.phone, eventType)) {
         const label = eventType === "Login (Punch In)" ? "Login" : "Logout";
         alert(`You have already used your ${label} limit (1 per day). Ask Admin to reset it if a change is required.`);
@@ -1769,12 +1804,18 @@
         videoStatus: playableSrc ? "Clip Ready" : "No Video", videoDataUrl: state.recordedClipDataUrl || "", createdAt: now.toISOString()
       };
       state.attendance.unshift(row);
-      saveLocal();
-      pushToCloud("Attendance", { ...row, videoDataUrl: row.videoDataUrl ? "[stored-locally]" : "" });
+      if (!saveLocal()) {
+        state.attendance = state.attendance.filter(item => item.id !== row.id);
+        delete clipStore[id];
+        return;
+      }
+      const syncResult = await pushToCloud("Attendance", { ...row, videoDataUrl: row.videoDataUrl ? "[stored-locally]" : "" });
       logActivity(eventType.includes("Login") ? "Login" : "Logout", "Attendance", `${row.userName} - ${eventType}`, id, "-", row.dateTime);
       renderAll();
       const msg = document.getElementById("attMsg");
-      msg.textContent = `${eventType} saved at ${row.dateTime}`;
+      msg.textContent = syncResult.sent
+        ? `${eventType} saved at ${row.dateTime}; cloud send is unconfirmed.`
+        : `${eventType} saved locally, but cloud sync failed: ${syncResult.error}`;
       msg.classList.remove("hidden");
     }
 
@@ -2191,10 +2232,10 @@
       openInvoice(billNo);
     }
 
-    function payPendingAmount(billNo) {
+    async function payPendingAmount(billNo) {
       const idx = state.bills.findIndex(b => String(b.billNo) === String(billNo));
       if (idx === -1) return;
-      const b = state.bills[idx], rem = Number(b.balanceDue || 0);
+      const b = state.bills[idx], rem = getBillBalanceDue(b), previous = { ...b };
       if (rem <= 0) return alert("No Balance remaining on this bill.");
       const input = prompt(`Pending Balance: ₹${rem}. Enter amount paid now:`, String(rem));
       if (input === null) return;
@@ -2205,8 +2246,11 @@
       b.remPaid = Number(b.remPaid || 0) + paidNow;
       b.totalPaid = b.advance + b.remPaid;
       b.status = b.balanceDue === 0 ? "No Due / 0 Balance" : "Partially Paid";
-      saveLocal();
-      pushToCloud("Bills", b);
+      if (!saveLocal()) {
+        Object.assign(b, previous);
+        return;
+      }
+      await pushToCloud("Bills", b);
       logActivity("Update", "Billing", `Payment ₹${paidNow} for Bill #${billNo}`, billNo, `Due ₹${rem}`, `Due ₹${b.balanceDue}`);
       renderAll();
       renderFinanceModule();
@@ -2727,29 +2771,30 @@
       const dashDateEl = document.getElementById("dashDate");
       if (dashDateEl && !dashDateEl.value) dashDateEl.value = getTodayDateKey();
       const selectedDate = dashDateEl ? dashDateEl.value : getTodayDateKey();
-      const dayBills = state.bills.filter(b => getBillDateKey(b) === selectedDate);
+      const dayBills = filterDeletedRecords(state.bills, "bills", bill => bill?.billNo ?? bill?.id)
+        .filter(bill => getBillDateKey(bill) === selectedDate);
       document.getElementById("noBusinessBanner")?.classList.toggle("hidden", dayBills.length > 0);
       const daySales = dayBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
       const dayCash = dayBills.filter(b => !isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
       const dayOnline = dayBills.filter(b => isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-      const dayDue = dayBills.reduce((s, b) => s + Number(b.balanceDue || 0), 0);
+      const dayDue = dayBills.reduce((sum, bill) => sum + getBillBalanceDue(bill), 0);
       document.getElementById("kpiSales").textContent = dayBills.length === 0 ? "No Business" : "₹" + daySales.toLocaleString("en-IN");
       document.getElementById("kpiCash").textContent = "₹" + dayCash.toLocaleString("en-IN");
       document.getElementById("kpiOnline").textContent = "₹" + dayOnline.toLocaleString("en-IN");
       document.getElementById("kpiDue").textContent = "₹" + dayDue.toLocaleString("en-IN");
 
       const perfMap = {};
-      dayBills.forEach(b => { const k = b.billedBy || "Staff"; perfMap[k] = perfMap[k] || { count: 0, gross: 0, refunds: 0, due: 0 }; const ref = Number(b.refunded || 0); perfMap[k].count++; perfMap[k].gross += Number(b.grandTotal || 0) + ref; perfMap[k].refunds += ref; perfMap[k].due += Number(b.balanceDue || 0); });
+      dayBills.forEach(b => { const k = b.billedBy || "Staff"; perfMap[k] = perfMap[k] || { count: 0, gross: 0, refunds: 0, due: 0 }; const ref = Number(b.refunded || 0); perfMap[k].count++; perfMap[k].gross += Number(b.grandTotal || 0) + ref; perfMap[k].refunds += ref; perfMap[k].due += getBillBalanceDue(b); });
       document.getElementById("perfBody").innerHTML = Object.entries(perfMap).map(([staff, p]) => `<tr><td><strong>${escapeHtml(staff)}</strong></td><td>${p.count}</td><td>₹${p.gross.toLocaleString("en-IN")}</td><td>₹${p.refunds.toLocaleString("en-IN")}</td><td><strong>₹${Math.max(0, p.gross - p.refunds).toLocaleString("en-IN")}</strong></td><td>₹${p.due.toLocaleString("en-IN")}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No employee sales yet.</td></tr>`;
 
       document.getElementById("recentBillsBody").innerHTML = dayBills.map(b => {
-        const rem = Number(b.balanceDue || 0);
+        const rem = getBillBalanceDue(b);
         const statusLabel = rem === 0 && b.status !== "Refunded" ? "No Balance" : b.status;
         return `<tr><td class="admin-bulk-col ${isAdmin() ? "" : "hidden"}"><input type="checkbox" class="chk-bill-row" value="${escapeHtml(b.billNo)}" /></td><td><a href="javascript:void(0)" onclick="openInvoice('${escapeHtml(b.billNo)}')" style="color:var(--navy); font-weight:700; text-decoration:underline;">${escapeHtml(b.billNo)}</a></td><td>${escapeHtml(b.customerName)}</td><td>${escapeHtml(b.billedBy || "-")}</td><td>₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</td><td><span class="badge ${rem > 0 ? "badge-partial" : "badge-paid"}">${escapeHtml(statusLabel)}</span></td><td><div class="action-group"><button type="button" class="btn btn-outline btn-sm" onclick="openInvoice('${escapeHtml(b.billNo)}')">View</button><button type="button" class="btn btn-outline btn-sm" onclick="editBill('${escapeHtml(b.billNo)}')">Edit</button>${rem > 0 ? `<button type="button" class="btn btn-success btn-sm" onclick="payPendingAmount('${escapeHtml(b.billNo)}')">Pay Pending</button>` : ""}<button type="button" class="btn btn-gold btn-sm" onclick="openRefundModal('${escapeHtml(b.billNo)}')">Refund</button><button type="button" class="btn btn-danger btn-sm" onclick="requestDeleteBill('${escapeHtml(b.billNo)}')">Delete</button></div></td></tr>`;
       }).join("") || `<tr><td colspan="7" style="color:var(--muted);">No Business on selected date.</td></tr>`;
 
       document.getElementById("billInitialBody").innerHTML = state.bills.map(b => `<tr><td>${escapeHtml(b.billNo)}</td><td>${escapeHtml(b.customerName)}</td><td>₹${Number(b.advance || 0).toLocaleString("en-IN")}</td><td>₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</td><td>${escapeHtml(b.paymentMode || "-")}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="openInvoice('${escapeHtml(b.billNo)}')">View</button></td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No saved bills yet.</td></tr>`;
-      document.getElementById("billBalanceBody").innerHTML = state.bills.filter(b => Number(b.balanceDue || 0) > 0).map(b => `<tr><td>${escapeHtml(b.billNo)}</td><td>${escapeHtml(b.customerName)}</td><td>₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</td><td>₹${Number(b.advance || 0).toLocaleString("en-IN")}</td><td>₹${Number(b.balanceDue || 0).toLocaleString("en-IN")}</td><td><button type="button" class="btn btn-success btn-sm" onclick="payPendingAmount('${escapeHtml(b.billNo)}')">Pay Pending</button></td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No pending balance bills.</td></tr>`;
+      document.getElementById("billBalanceBody").innerHTML = filterDeletedRecords(state.bills, "bills", bill => bill?.billNo ?? bill?.id).filter(b => getBillBalanceDue(b) > 0).map(b => `<tr><td>${escapeHtml(b.billNo)}</td><td>${escapeHtml(b.customerName)}</td><td>₹${Number(b.grandTotal || 0).toLocaleString("en-IN")}</td><td>₹${Number(b.advance || 0).toLocaleString("en-IN")}</td><td>₹${getBillBalanceDue(b).toLocaleString("en-IN")}</td><td><button type="button" class="btn btn-success btn-sm" onclick="payPendingAmount('${escapeHtml(b.billNo)}')">Pay Pending</button></td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No pending balance bills.</td></tr>`;
 
       const custMap = {};
       state.bills.forEach(b => { const k = `${b.customerName}|${b.phone}`; custMap[k] = custMap[k] || { name: b.customerName, phone: b.phone, address: b.address, count: 0 }; custMap[k].count++; });
@@ -2985,7 +3030,7 @@
       if (filtered.length !== expenses.length) localStorage.setItem(FIN_KEY_TX, JSON.stringify(filtered));
       return filtered;
     }
-    function saveRentEntry(event) {
+    async function saveRentEntry(event) {
       event.preventDefault();
       if (!(isAdmin() || isSuperAdmin())) return alert("Only the Administrator can manage rent payments.");
       const month = document.getElementById("rentMonth").value;
@@ -3017,11 +3062,16 @@
         createdBy: existing?.createdBy || state.currentUser.name,
         updatedAt: new Date().toISOString()
       };
-      clearDeletedExpense(row);
-      if (index >= 0) expenses[index] = row;
-      else expenses.unshift(row);
-      localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses));
-      pushToCloud("Expenses", row);
+      try {
+        clearDeletedExpense(row);
+        if (index >= 0) expenses[index] = row;
+        else expenses.unshift(row);
+        localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses));
+      } catch (error) {
+        reportSaveError("Rent", error);
+        return;
+      }
+      await pushToCloud("Expenses", row);
       cancelRentEdit();
       renderRentManagement();
       renderFinanceModule();
@@ -3084,8 +3134,55 @@
         `<tr><td>${escapeHtml(row.rentMonth || String(row.date || "").slice(0, 7))}</td><td>${escapeHtml(row.date)}</td><td>${finFmtINR(row.amount)}</td><td>${escapeHtml(row.mode || row.paymentMode || "-")}</td><td>${escapeHtml(row.comments || row.comment || "-")}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="editRentEntry('${escapeHtml(row.id)}')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteRentEntry('${escapeHtml(row.id)}')">Delete</button></td></tr>`
       ).join("") || `<tr><td colspan="6" style="color:var(--muted);">No rent payments recorded.</td></tr>`;
     }
-    function saveFinOpening() { if (!isAdmin()) return; const val = parseFloat(document.getElementById("finOpeningInput").value) || 0; localStorage.setItem(FIN_KEY_FUND, String(val)); pushToCloud("BusinessAccounts", { id: "OPENING_BALANCE", type: "Opening Balance", date: getTodayDateKey(), amount: val, updatedBy: state.currentUser.name }); renderFinanceModule(); }
-    function saveFinExpense(e) { e.preventDefault(); if (!isAdmin()) return; const date = document.getElementById("finDate").value, particulars = document.getElementById("finParticulars").value.trim(), amount = parseFloat(document.getElementById("finAmount").value) || 0, mode = document.getElementById("finMode").value, editId = document.getElementById("finEditId").value; if (!date || !particulars || amount <= 0) return; let list = loadFinExpenses(), saved; if (editId) list = list.map(x => String(x.id) === String(editId) ? (saved = { ...x, date, particulars, amount, mode }) : x); else { saved = { id: "EXP-" + Date.now(), date, particulars, amount, mode, createdBy: state.currentUser.name }; list.push(saved); } if (saved) clearDeletedExpense(saved); localStorage.setItem(FIN_KEY_TX, JSON.stringify(list)); if (saved) pushToCloud("Expenses", { ...saved, paymentMode: saved.mode }); cancelFinEdit(); renderFinanceModule(); }
+    async function saveFinOpening() {
+      if (!isAdmin()) return;
+      const val = parseFloat(document.getElementById("finOpeningInput").value) || 0;
+      try {
+        localStorage.setItem(FIN_KEY_FUND, String(val));
+      } catch (error) {
+        reportSaveError("Expenses", error);
+        return;
+      }
+      await pushToCloud("BusinessAccounts", {
+        id: "OPENING_BALANCE", type: "Opening Balance", date: getTodayDateKey(),
+        amount: val, updatedBy: state.currentUser.name
+      });
+      renderFinanceModule();
+    }
+
+    async function saveFinExpense(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const date = document.getElementById("finDate").value;
+      const particulars = document.getElementById("finParticulars").value.trim();
+      const amount = parseFloat(document.getElementById("finAmount").value);
+      const mode = document.getElementById("finMode").value;
+      const editId = document.getElementById("finEditId").value;
+      if (!date || !particulars || !Number.isFinite(amount) || amount <= 0) {
+        return alert("Enter a date, particulars, and an amount greater than zero.");
+      }
+      let list = loadFinExpenses(), saved;
+      if (editId) {
+        list = list.map(x => String(x.id) === String(editId)
+          ? (saved = { ...x, date, particulars, amount, mode })
+          : x
+        );
+        if (!saved) return alert("This expense could not be found. Refresh and try again.");
+      } else {
+        saved = { id: "EXP-" + Date.now(), date, particulars, amount, mode, createdBy: state.currentUser.name };
+        list.push(saved);
+      }
+      try {
+        clearDeletedExpense(saved);
+        localStorage.setItem(FIN_KEY_TX, JSON.stringify(list));
+      } catch (error) {
+        reportSaveError("Expenses", error);
+        return;
+      }
+      await pushToCloud("Expenses", { ...saved, paymentMode: saved.mode });
+      cancelFinEdit();
+      renderFinanceModule();
+    }
     function editFinExpense(id) { const item = loadFinExpenses().find(x => String(x.id) === String(id)); if (!item) return; document.getElementById("finEditId").value = item.id; document.getElementById("finDate").value = item.date; document.getElementById("finParticulars").value = item.particulars; document.getElementById("finAmount").value = item.amount; document.getElementById("finMode").value = item.mode; document.getElementById("finSubmitBtn").textContent = "Update Expense"; document.getElementById("finCancelBtn").classList.remove("hidden"); }
     function cancelFinEdit() { document.getElementById("finEditId").value = ""; document.getElementById("finParticulars").value = ""; document.getElementById("finAmount").value = ""; document.getElementById("finSubmitBtn").textContent = "+ Add Expense"; document.getElementById("finCancelBtn").classList.add("hidden"); }
     async function deleteFinExpense(id) {
@@ -3158,9 +3255,10 @@
       const dateEl = document.getElementById("finDate"); if (dateEl && !dateEl.value) dateEl.value = getTodayDateKey();
       document.getElementById("finFromDate").value = finDateFilter.from;
       document.getElementById("finToDate").value = finDateFilter.to;
-      const filteredBills = state.bills.filter(b => isWithinFinDateFilter(getBillDateKey(b)));
+      const filteredBills = filterDeletedRecords(state.bills, "bills", bill => bill?.billNo ?? bill?.id)
+        .filter(bill => isWithinFinDateFilter(getBillDateKey(bill)));
       const bizMap = {};
-      filteredBills.forEach(b => { const dk = getBillDateKey(b); bizMap[dk] = bizMap[dk] || { count: 0, gross: 0, cash: 0, online: 0, due: 0 }; const amt = Number(b.grandTotal || 0); bizMap[dk].count++; bizMap[dk].gross += amt; if (isOnlineMode(b.paymentMode)) bizMap[dk].online += amt; else bizMap[dk].cash += amt; bizMap[dk].due += Number(b.balanceDue || 0); });
+      filteredBills.forEach(b => { const dk = getBillDateKey(b); bizMap[dk] = bizMap[dk] || { count: 0, gross: 0, cash: 0, online: 0, due: 0 }; const amt = Number(b.grandTotal || 0); bizMap[dk].count++; bizMap[dk].gross += amt; if (isOnlineMode(b.paymentMode)) bizMap[dk].online += amt; else bizMap[dk].cash += amt; bizMap[dk].due += getBillBalanceDue(b); });
       document.getElementById("finBusinessBody").innerHTML = Object.entries(bizMap).sort((a, b) => b[0].localeCompare(a[0])).map(([dk, v]) => `<tr><td>${escapeHtml(dk)}</td><td>${v.count}</td><td>${finFmtINR(v.gross)}</td><td>${finFmtINR(v.cash)}</td><td>${finFmtINR(v.online)}</td><td>${finFmtINR(v.due)}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No business records in the Bills sheet.</td></tr>`;
       const businessTotal = filteredBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0), cashTotal = filteredBills.filter(b => !isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0), onlineTotal = businessTotal - cashTotal;
       const sorted = loadFinExpenses().filter(e => isWithinFinDateFilter(e.date)).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -3233,66 +3331,5 @@
       }
     })();
   </script>
-<!-- Firebase Firestore helper + Attendance submit hook -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyB0rqN_wpi-4zFyu0wg6cRiidS12r_ypC4",
-    authDomain: "guram-optics.firebaseapp.com",
-    projectId: "guram-optics",
-    storageBucket: "guram-optics.firebasestorage.app",
-    messagingSenderId: "773100096197",
-    appId: "1:773100096197:web:ca73348d7c486be1d6beac",
-    measurementId: "G-JP53FYZ7VN"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-
-  window.saveAttendanceLog = async function (payload) {
-    return addDoc(collection(db, "attendance_logs"), {
-      ...payload,
-      createdAt: serverTimestamp()
-    });
-  };
-</script>
-
-<script>
-  (function () {
-    function hookAttendancePush() {
-      if (typeof window.pushToCloud !== "function" || window.pushToCloud.__guramFirestoreHooked) {
-        return false;
-      }
-      const origPushToCloud = window.pushToCloud;
-      const wrappedPushToCloud = async function (sheetName, row, action = "append") {
-        const result = await origPushToCloud.apply(this, arguments);
-        if (sheetName === "Attendance" && action === "append" && row && row.id) {
-          if (typeof window.saveAttendanceLog === "function") {
-            window.saveAttendanceLog({
-              id: row.id,
-              staff: row.userName || "",
-              phone: row.phone || "",
-              status: row.type || "",
-              date: row.dateKey || "",
-              dateTime: row.dateTime || "",
-              location: row.location || "",
-              source: "web_app"
-            }).catch(err => console.error("Firestore save error:", err));
-          }
-        }
-        return result;
-      };
-      wrappedPushToCloud.__guramFirestoreHooked = true;
-      window.pushToCloud = wrappedPushToCloud;
-      return true;
-    }
-    if (!hookAttendancePush()) {
-      window.addEventListener("DOMContentLoaded", hookAttendancePush);
-      setTimeout(hookAttendancePush, 500);
-    }
-  })();
-</script>
 </body>
 </html>
