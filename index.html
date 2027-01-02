@@ -1277,11 +1277,14 @@
           badge.textContent = "☁ Sent (unconfirmed)";
           badge.title = "The browser cannot confirm the Google Sheets write; use Sync Now or wait for the next admin refresh.";
         }
+        return { sent: true };
       } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
         if (badge) {
           badge.textContent = "Saved locally — cloud send failed";
-          badge.title = err instanceof Error ? err.message : String(err);
+          badge.title = message;
         }
+        return { sent: false, error: message };
       }
 
       async function callAppsScriptAction(actionName, payload = {}, method = "POST") {
@@ -2049,11 +2052,23 @@
       const now = new Date();
       const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
       const baseNum = Number(`${ymd}0010`);
+      const deletedBillNos = getDeletedRecordIds("bills");
       const maxExisting = state.bills.reduce((max, b) => {
         const n = Number(String(b.billNo || "").replace(/\D/g, ""));
         return Number.isFinite(n) && n >= baseNum ? Math.max(max, n) : max;
       }, baseNum - 1);
-      return String(Math.max(BILL_BASE_START, maxExisting + 1));
+      let candidate = Math.max(BILL_BASE_START, baseNum, maxExisting + 1);
+      while (deletedBillNos.has(String(candidate))) candidate++;
+      return String(candidate);
+    }
+
+    function showBillError(message) {
+      const errorEl = document.getElementById("billErr");
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.classList.remove("hidden");
+      }
+      document.getElementById("billMsg")?.classList.add("hidden");
     }
 
     function resetBillForm() {
@@ -2098,7 +2113,7 @@
       switchTab("billing");
     }
 
-    function createBill() {
+    async function createBill() {
       const t = calcBillTotals();
       const editNo = document.getElementById("bEditBillNo").value;
       const customerName = document.getElementById("bName").value.trim();
@@ -2109,14 +2124,20 @@
       const lensName = document.getElementById("bLensName").value.trim() || "Lens";
       const errEl = document.getElementById("billErr");
       errEl.classList.add("hidden");
+      document.getElementById("billMsg")?.classList.add("hidden");
       if (!customerName || !/^\d{10}$/.test(phone) || !orderDate || !dueDate) {
-        errEl.textContent = "Fill Name, valid 10-digit Contact Number, Billing Date, and Due Date.";
-        errEl.classList.remove("hidden");
+        showBillError("Fill Name, valid 10-digit Contact Number, Billing Date, and Due Date.");
         return;
       }
-      document.getElementById("btnGenerateBill").disabled = true;
+      const generateButton = document.getElementById("btnGenerateBill");
+      generateButton.disabled = true;
       const billNo = editNo || nextBillNumber();
       const existing = editNo ? state.bills.find(b => String(b.billNo) === String(editNo)) : null;
+      if (!editNo && getDeletedRecordIds("bills").has(String(billNo))) {
+        generateButton.disabled = false;
+        showBillError("Could not generate a unique bill number. Please try again.");
+        return;
+      }
       const row = {
         billNo, dateKey: orderDate, orderDate, dateTime: existing?.dateTime || new Date().toLocaleString("en-IN"),
         dueDate, customerName, phone, address: document.getElementById("bAddress").value.trim() || "Bengaluru",
@@ -2128,17 +2149,45 @@
         rxId: document.getElementById("bLinkedRxId")?.value || document.getElementById("bRxSelect")?.value || "",
         status: t.rem === 0 ? "No Due / 0 Balance" : "Partially Paid"
       };
-      if (editNo) { const i = state.bills.findIndex(b => String(b.billNo) === String(editNo)); if (i >= 0) state.bills[i] = row; }
-      else state.bills.unshift(row);
-      saveLocal();
-      pushToCloud("Bills", row);
+      const previousBills = state.bills;
+      const nextBills = [...previousBills];
+      if (editNo) {
+        const i = nextBills.findIndex(b => String(b.billNo) === String(editNo));
+        if (i < 0) {
+          generateButton.disabled = false;
+          showBillError(`Bill #${editNo} could not be found. Refresh and try again.`);
+          return;
+        }
+        nextBills[i] = row;
+      } else {
+        nextBills.unshift(row);
+      }
+      try {
+        const visibleBills = filterDeletedRecords(nextBills, "bills", bill => bill.billNo ?? bill.id);
+        if (!visibleBills.some(bill => String(bill.billNo) === String(billNo))) {
+          throw new Error("This bill number is marked as deleted. Please generate a new bill number.");
+        }
+        localStorage.setItem("guram_bills_v9", JSON.stringify(visibleBills));
+        state.bills = visibleBills;
+      } catch (error) {
+        state.bills = previousBills;
+        generateButton.disabled = false;
+        const detail = error instanceof Error ? error.message : String(error);
+        showBillError(`Bill #${billNo} was not saved on this device: ${detail}`);
+        return;
+      }
+      const syncResult = await pushToCloud("Bills", row);
       logActivity(editNo ? "Edit" : "Create", "Billing", `Bill #${billNo} - ${customerName}`, billNo, existing ? `₹${existing.grandTotal}` : "-", `₹${row.grandTotal}`);
       resetBillForm();
       renderAll();
       renderFinanceModule();
       const msg = document.getElementById("billMsg");
-      msg.textContent = `Bill #${billNo} saved (Initial Paid: ₹${row.advance}, Balance: ₹${row.balanceDue})`;
-      msg.classList.remove("hidden");
+      if (syncResult.sent) {
+        msg.textContent = `Bill #${billNo} saved (Initial Paid: ₹${row.advance}, Balance: ₹${row.balanceDue}). Cloud sync sent; confirmation is unavailable.`;
+        msg.classList.remove("hidden");
+      } else {
+        showBillError(`Bill #${billNo} was saved on this device, but cloud sync failed: ${syncResult.error}`);
+      }
       openInvoice(billNo);
     }
 
