@@ -697,6 +697,7 @@
             <div class="form-group"><label>Password / PIN</label><input id="empPass" class="form-control" placeholder="e.g. 4321" /></div>
           </div>
           <button type="button" class="btn btn-primary" onclick="addEmployee()">+ Add Employee</button>
+          <button type="button" id="btnAddAdminAccount" class="btn btn-gold hidden" disabled onclick="promptCreateAdminAccount()">+ Create Admin Account</button>
         </div>
 
         <div class="card">
@@ -954,7 +955,7 @@
   </div>
 
   <script>
-    const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycbxZ0QVkliuN7GCIT8woLOmjKx-7JTNqNtdYyylNDz5-KVBXjENIyP-ei4Mcu3ocooFYPQ/exec";
+    const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycbxXuChowbIhSYY-QpvcRz7ScjCh36ozT5B_F9cxGvUVzog_Fa_9hd4-ZFp-MLyIP5f3Cg/exec";
     const BILL_BASE_START = 202612260010;
     const FIN_KEY_FUND = "guram_optics_fin_opening_v1";
     const FIN_KEY_TX = "guram_optics_fin_expenses_v1";
@@ -977,8 +978,8 @@
     });
 
     const DEFAULT_USERS = [
-      { id: "OWN-1", name: "Dr. G.N. Patil", phone: "9241008571", password: "0857112345", role: "owner", active: true },
-      { id: "OWN-2", name: "Suresh", phone: "9886030311", password: "3031112345", role: "owner", active: true },
+      { id: "OWN-1", name: "Dr. G.N. Patil", phone: "9241008571", password: "0857112345", role: "admin", active: true },
+      { id: "OWN-2", name: "Suresh", phone: "9886030311", password: "3031112345", role: "super_admin", active: true },
       { id: "EMP-1", name: "Dhanalakshmi", phone: "9611160251", password: "1234", role: "employee", active: true }
     ];
 
@@ -1020,10 +1021,17 @@
     }
 
     function isAdmin() {
-      return Boolean(
-        state.currentUser &&
-        String(state.currentUser.phone).replace(/\D/g, "").slice(-10) === OWNER_PHONE
-      );
+      return Boolean(state.currentUser && (
+        isSuperAdmin() ||
+        ["admin", "owner"].includes(String(state.currentUser.role || "").toLowerCase())
+      ));
+    }
+
+    function isSuperAdmin() {
+      return Boolean(state.currentUser && (
+        String(state.currentUser.phone).replace(/\D/g, "").slice(-10) === OWNER_PHONE ||
+        String(state.currentUser.role || "").toLowerCase() === "super_admin"
+      ));
     }
 
     function getTodayDateKey() {
@@ -1236,7 +1244,9 @@
       const user = state.users.find(u =>
         String(u.phone).trim() === phone &&
         String(u.password).trim() === pass &&
-        u.role === state.loginRole &&
+        (state.loginRole === "employee"
+          ? u.role === "employee"
+          : ["admin", "owner", "super_admin"].includes(String(u.role || "").toLowerCase())) &&
         u.active !== false
       );
       if (!user) {
@@ -1507,6 +1517,45 @@
       pushToCloud("Attendance", { id, deletedAt: new Date().toISOString() }, "delete");
       logActivity("Delete", "Attendance", `${rec.userName} - ${rec.type}`, id, "Present", reason);
       renderAll();
+    }
+    async function promptCreateAdminAccount() {
+      if (!isSuperAdmin()) return alert("Only the Super Admin can create Admin accounts.");
+      const actorMobile = prompt("Confirm Super Admin mobile number:", state.currentUser.phone);
+      if (actorMobile === null) return;
+      const actorPassword = prompt("Enter your Super Admin password:");
+      if (actorPassword === null) return;
+      await createAdminAccount(actorMobile, actorPassword);
+    }
+    async function createAdminAccount(actorMobile, actorPassword) {
+      if (!isSuperAdmin()) return alert("Only the Super Admin can create Admin accounts.");
+      actorMobile = String(actorMobile || "").replace(/\D/g, "").slice(-10);
+      actorPassword = String(actorPassword || "").trim();
+      if (!actorMobile || !actorPassword) return alert("Super Admin mobile number and password are required.");
+      if (actorMobile !== String(state.currentUser.phone).replace(/\D/g, "").slice(-10)) {
+        return alert("The Super Admin mobile number must match the signed-in account.");
+      }
+      const name = document.getElementById("empName").value.trim();
+      const phone = document.getElementById("empPhone").value.trim();
+      const password = document.getElementById("empPass").value.trim();
+      if (!name || !phone || !password) return alert("Fill name, mobile, and password for the new Admin account.");
+      try {
+        await fetch(CLOUD_SYNC_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({
+            action: "createAdminAccount",
+            actorMobile,
+            actorPassword,
+            name,
+            phone,
+            password
+          })
+        });
+        alert("Admin account creation request sent. Sync to check whether it was added.");
+      } catch (error) {
+        alert(`Could not send the Admin account creation request: ${error instanceof Error ? error.message : String(error)}`);
+      }
     }
 
     function adminResetAttendance(phone, eventType, empName) {
@@ -2389,6 +2438,12 @@
     }
 
     function renderAll() {
+      const addAdminButton = document.getElementById("btnAddAdminAccount");
+      if (addAdminButton) {
+        const canCreateAdmin = isSuperAdmin();
+        addAdminButton.classList.toggle("hidden", !canCreateAdmin);
+        addAdminButton.disabled = !canCreateAdmin;
+      }
       const dashDateEl = document.getElementById("dashDate");
       if (dashDateEl && !dashDateEl.value) dashDateEl.value = getTodayDateKey();
       const selectedDate = dashDateEl ? dashDateEl.value : getTodayDateKey();
@@ -2427,7 +2482,7 @@
       document.getElementById("adminLeaveDetailsBody").innerHTML = state.attendance.filter(a => a.type.includes("Leave") || a.type.includes("LOP")).map(a => `<tr><td><strong>${escapeHtml(a.userName)}</strong></td><td>${escapeHtml(a.dateKey || a.dateTime)}</td><td>${escapeHtml(a.type)}</td><td>${escapeHtml(a.location || "-")}</td><td>${isAdmin() ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${escapeHtml(a.id)}')">Delete</button>` : "-"}</td></tr>`).join("") || `<tr><td colspan="5" style="color:var(--muted);">No leave records found.</td></tr>`;
       document.getElementById("attBody").innerHTML = state.attendance.map(a => { const hasVideo = Boolean(a.driveFileId || clipStore[a.id] || a.videoDataUrl); return `<tr><td><strong>${escapeHtml(a.userName)}</strong></td><td>${escapeHtml(a.type)}</td><td>${escapeHtml(a.dateTime)}</td><td>${escapeHtml(a.location)}</td><td>${hasVideo && isAdmin() ? `<button type="button" class="btn btn-primary btn-sm" onclick="viewAttendanceClip('${escapeHtml(a.id)}')">▶ Authorized Video</button>` : hasVideo ? `<span style="font-size:11px;color:var(--muted);">Administrator Only</span>` : `<span style="font-size:11px; color:var(--muted);">${escapeHtml(a.videoStatus || "No Video")}</span>`}</td><td>${isAdmin() ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${escapeHtml(a.id)}')">Delete</button>` : "-"}</td></tr>`; }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No logs.</td></tr>`;
       document.getElementById("rxBody").innerHTML = state.prescriptions.map(r => `<tr><td class="admin-bulk-col ${isAdmin() ? "" : "hidden"}"><input type="checkbox" class="chk-rx-row" value="${escapeHtml(r.id)}" /></td><td><strong>${escapeHtml(r.customerName)}</strong></td><td>${escapeHtml(r.phone || "-")}</td><td>${escapeHtml(r.odSph || "-")} / ${escapeHtml(r.odCyl || "-")}</td><td>${escapeHtml(r.osSph || "-")} / ${escapeHtml(r.osCyl || "-")}</td><td>${escapeHtml(r.lensType || "-")}</td><td><div class="action-group"><button type="button" class="btn btn-gold btn-sm" onclick="openPrescriptionPdf('${escapeHtml(r.id)}')">PDF / WhatsApp</button><button type="button" class="btn btn-outline btn-sm" onclick="editRx('${escapeHtml(r.id)}')">Edit</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteRx('${escapeHtml(r.id)}')">Delete</button></div></td></tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted);">No prescriptions saved yet.</td></tr>`;
-      document.getElementById("staffBody").innerHTML = state.users.map(u => { const active = u.active !== false; const roleLabel = u.role === "owner" ? "Administrator" : "Employee"; return `<tr><td><strong>${escapeHtml(u.name)}</strong></td><td>${escapeHtml(u.phone)}</td><td><span class="badge ${u.role === "owner" ? "badge-owner" : "badge-emp"}">${escapeHtml(roleLabel)}</span></td><td>${state.showPasswords ? escapeHtml(u.password) : "••••••"}</td><td><span class="badge ${active ? "badge-paid" : "badge-inactive"}">${active ? "Active" : "Inactive"}</span></td><td>${u.role === "owner" ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button>` : `<div class="action-group"><button type="button" class="btn btn-outline btn-sm" onclick="openEditEmp('${escapeHtml(u.id)}')">Edit</button><button type="button" class="btn btn-gold btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Login (Punch In)','${escapeHtml(u.name)}')">Reset Login</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Logout (Punch Out)','${escapeHtml(u.name)}')">Reset Logout</button><button type="button" class="btn ${active ? "btn-outline" : "btn-success"} btn-sm" onclick="toggleEmpStatus('${escapeHtml(u.id)}')">${active ? "Disable" : "Enable"}</button><button type="button" class="btn btn-danger btn-sm" onclick="removeEmployee('${escapeHtml(u.id)}')">Remove</button></div>`}</td></tr>`; }).join("");
+      document.getElementById("staffBody").innerHTML = state.users.map(u => { const active = u.active !== false, role = String(u.role || "").toLowerCase(), isAdministrator = ["super_admin", "admin", "owner"].includes(role), roleLabel = role === "super_admin" ? "Super Admin" : role === "admin" || role === "owner" ? "Admin" : "Employee"; return `<tr><td><strong>${escapeHtml(u.name)}</strong></td><td>${escapeHtml(u.phone)}</td><td><span class="badge ${isAdministrator ? "badge-owner" : "badge-emp"}">${escapeHtml(roleLabel)}</span></td><td>${state.showPasswords ? escapeHtml(u.password) : "••••••"}</td><td><span class="badge ${active ? "badge-paid" : "badge-inactive"}">${active ? "Active" : "Inactive"}</span></td><td>${isAdministrator ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button>` : `<div class="action-group"><button type="button" class="btn btn-outline btn-sm" onclick="openEditEmp('${escapeHtml(u.id)}')">Edit</button><button type="button" class="btn btn-gold btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Login (Punch In)','${escapeHtml(u.name)}')">Reset Login</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Logout (Punch Out)','${escapeHtml(u.name)}')">Reset Logout</button><button type="button" class="btn ${active ? "btn-outline" : "btn-success"} btn-sm" onclick="toggleEmpStatus('${escapeHtml(u.id)}')">${active ? "Disable" : "Enable"}</button><button type="button" class="btn btn-danger btn-sm" onclick="removeEmployee('${escapeHtml(u.id)}')">Remove</button></div>`}</td></tr>`; }).join("");
 
       if (isAdmin()) {
         const period = state.analyticsPeriod || "daily", groupMap = {};
