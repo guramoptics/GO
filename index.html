@@ -1387,14 +1387,16 @@
       });
     }
 
-    function enqueuePendingOp_(action, payload) {
+    function enqueuePendingOp_(action, payload, lastError = "") {
       const saved = readJsonStorage_(PENDING_QUEUE_KEY, []);
       const queue = Array.isArray(saved) ? saved : [];
       queue.push({
         queueId: `Q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         action,
         payload,
-        createdAt: Date.now()
+        createdAt: Date.now(),
+        attempts: 0,
+        lastError
       });
       if (!writeJsonStorage_(PENDING_QUEUE_KEY, queue)) {
         setSyncStatus_("Sync Queue Save Failed", true, "The cloud write could not be confirmed and the retry queue could not be saved.");
@@ -1411,6 +1413,7 @@
       if (!queue.length) return [];
       pendingQueueFlushInProgress = true;
       const confirmedIds = new Set();
+      const failures = new Map();
       try {
         for (const item of queue) {
           try {
@@ -1418,15 +1421,27 @@
             confirmedIds.add(item.queueId);
           } catch (error) {
             console.error("Queued Apps Script POST failed:", item.action, error);
+            failures.set(item.queueId, {
+              attempts: Number(item.attempts || 0) + 1,
+              lastAttemptAt: Date.now(),
+              lastError: error instanceof Error ? error.message : String(error)
+            });
           }
         }
       } finally {
         const latestQueue = readJsonStorage_(PENDING_QUEUE_KEY, []);
-        const remaining = latestQueue.filter(item => !confirmedIds.has(item.queueId));
+        const remaining = latestQueue.filter(item => !confirmedIds.has(item.queueId)).map(item => ({
+          ...item,
+          ...(failures.get(item.queueId) || {})
+        }));
         writeJsonStorage_(PENDING_QUEUE_KEY, remaining);
         pendingQueueFlushInProgress = false;
         if (remaining.length) {
-          setSyncStatus_(`Sync Failed (${remaining.length})`, true, "Queued changes remain saved locally and will be retried.");
+          const details = remaining.slice(0, 3).map(item =>
+            `${item.payload?.sheetName || item.action}: ${item.lastError || "Awaiting retry"}`
+          );
+          const suffix = remaining.length > details.length ? `; and ${remaining.length - details.length} more` : "";
+          setSyncStatus_(`Sync Failed (${remaining.length})`, true, `${details.join("; ")}${suffix}`);
         }
       }
       return readJsonStorage_(PENDING_QUEUE_KEY, []);
@@ -1455,8 +1470,9 @@
         return { sent: true, confirmed: true, result, status: result?.status ?? result?.httpStatus ?? null, responseType: "confirmed" };
       } catch (error) {
         console.error("Apps Script POST failed:", action, error);
-        const queued = enqueuePendingOp_(action, payload);
-        return { sent: false, queued, error: error instanceof Error ? error.message : String(error) };
+        const message = error instanceof Error ? error.message : String(error);
+        const queued = enqueuePendingOp_(action, payload, message);
+        return { sent: false, queued, error: message };
       }
     }
 
@@ -1550,12 +1566,20 @@
         const savedQueue = readJsonStorage_(PENDING_QUEUE_KEY, []);
         const remainingQueue = Array.isArray(savedQueue) ? savedQueue : [];
         if (remainingQueue.length) {
-          setSyncStatus_(`Syncing Unconfirmed (${remainingQueue.length})`, true, "Some changes remain saved locally and will be retried.");
+          const details = remainingQueue.slice(0, 3).map(item =>
+            `${item.payload?.sheetName || item.action}: ${item.lastError || "Awaiting retry"}`
+          );
+          const suffix = remainingQueue.length > details.length ? `; and ${remainingQueue.length - details.length} more` : "";
+          const summary = `${details.join("; ")}${suffix}`;
+          setSyncStatus_(`Syncing Unconfirmed (${remainingQueue.length})`, true, summary);
+          if (showAlert) {
+            alert(`Cloud sync is incomplete. ${remainingQueue.length} change(s) remain queued.\n${summary}`);
+          }
         } else if (badge) {
           badge.textContent = "☁ Cloud Synced";
           badge.title = `Last synced ${new Date().toLocaleTimeString("en-IN")}`;
         }
-        if (showAlert) alert("Synced successfully with Google Sheets!");
+        if (showAlert && !remainingQueue.length) alert("Synced successfully with Google Sheets!");
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         if (badge) {
