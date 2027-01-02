@@ -1015,7 +1015,8 @@
     const DELETED_RECORD_KEYS = Object.freeze({
       attendance: "guram_deleted_attendance_v1",
       bills: "guram_deleted_bills_v1",
-      activity: "guram_deleted_activity_v1"
+      activity: "guram_deleted_activity_v1",
+      expenses: "guram_deleted_expenses_v1"
     });
     let finReportView = "total";
     let finDateFilter = { from: "", to: "" };
@@ -1151,6 +1152,81 @@
       );
     }
 
+    function expenseRowKey(expense, index) {
+      const rowKey = expense?.rowKey ?? expense?.rowIndex ?? expense?.rowNumber ??
+        expense?._rowIndex ?? expense?.sheetRow ?? expense?.key;
+      if (rowKey != null) return `key:${String(rowKey)}`;
+      const hasId = expense?.id != null || expense?.ExpenseID != null;
+      return !hasId && index != null ? `index:${index}` : "";
+    }
+
+    function expenseSignature(expense) {
+      if (!expense || expense.date == null || expense.particulars == null || expense.amount == null) return "";
+      return JSON.stringify([
+        String(expense.date).trim(),
+        String(expense.particulars).trim().toLowerCase(),
+        Number(expense.amount)
+      ]);
+    }
+
+    function expenseActionKey(expense) {
+      const id = expense?.id ?? expense?.ExpenseID;
+      if (id != null) return String(id);
+      const rowKey = expense?.rowKey ?? expense?.rowIndex ?? expense?.rowNumber ??
+        expense?._rowIndex ?? expense?.sheetRow ?? expense?.key;
+      if (rowKey != null) return String(rowKey);
+      return `legacy:${encodeURIComponent(expenseSignature(expense))}`;
+    }
+
+    function rememberDeletedExpense(expense, index) {
+      const tombstones = safeParseJson(DELETED_RECORD_KEYS.expenses, []);
+      const ids = [expense?.id, expense?.ExpenseID].filter(id => id != null && String(id)).map(String);
+      const rowKey = expenseRowKey(expense, index);
+      const signature = expenseSignature(expense);
+      if (!ids.length && !rowKey && !signature) return;
+      const tombstone = { ids, rowKey, signature };
+      const next = Array.isArray(tombstones) ? tombstones : [];
+      if (!next.some(item =>
+        ids.some(id => item?.ids?.includes(id)) ||
+        (rowKey && item?.rowKey === rowKey) ||
+        (!ids.length && !rowKey && signature && !item?.ids?.length && !item?.rowKey && item?.signature === signature)
+      )) next.push(tombstone);
+      localStorage.setItem(DELETED_RECORD_KEYS.expenses, JSON.stringify(next));
+    }
+
+    function isDeletedExpense(expense, index) {
+      const tombstones = safeParseJson(DELETED_RECORD_KEYS.expenses, []);
+      const ids = [expense?.id, expense?.ExpenseID].filter(id => id != null).map(String);
+      const hasId = ids.length > 0;
+      const rowKey = expenseRowKey(expense, index);
+      const signature = expenseSignature(expense);
+      return Array.isArray(tombstones) && tombstones.some(item =>
+        ids.some(id => item?.ids?.includes(id)) ||
+        (rowKey && item?.rowKey === rowKey &&
+          (!rowKey.startsWith("index:") || !item?.signature || item.signature === signature)) ||
+        (!hasId && signature && item?.signature === signature)
+      );
+    }
+
+    function filterDeletedExpenses(expenses) {
+      return (Array.isArray(expenses) ? expenses : []).filter((expense, index) =>
+        expense && !expense.deletedAt && !isDeletedExpense(expense, index)
+      );
+    }
+
+    function clearDeletedExpense(expense) {
+      const ids = [expense?.id, expense?.ExpenseID].filter(id => id != null).map(String);
+      const signature = expenseSignature(expense);
+      const tombstones = safeParseJson(DELETED_RECORD_KEYS.expenses, []);
+      if (!Array.isArray(tombstones)) return;
+      const rowKey = expenseRowKey(expense);
+      localStorage.setItem(DELETED_RECORD_KEYS.expenses, JSON.stringify(tombstones.filter(item =>
+        !ids.some(id => item?.ids?.includes(id)) &&
+        !(rowKey && item?.rowKey === rowKey) &&
+        !(signature && !item?.ids?.length && !item?.rowKey && item?.signature === signature)
+      )));
+    }
+
     function loadLocal() {
       state.users = safeParseJson("guram_users_v9", DEFAULT_USERS);
       if (!Array.isArray(state.users) || state.users.length === 0) state.users = [...DEFAULT_USERS];
@@ -1168,6 +1244,7 @@
         else state.users.unshift({ ...owner });
       });
       saveLocal();
+      loadFinExpenses();
     }
 
     function saveLocal() {
@@ -1254,15 +1331,13 @@
         const cloudExpenses = data && (data.expenses || data.Expenses);
         if (Array.isArray(cloudExpenses)) {
           const latestExpenses = new Map();
-          cloudExpenses.forEach((expense, index) => {
+          filterDeletedExpenses(cloudExpenses).forEach((expense, index) => {
             latestExpenses.set(String(expense.id ?? `legacy-${index}`), {
               ...expense,
               mode: expense.mode || expense.paymentMode || "Cash"
             });
           });
-          localStorage.setItem(FIN_KEY_TX, JSON.stringify(
-            [...latestExpenses.values()].filter(expense => !expense.deletedAt)
-          ));
+          localStorage.setItem(FIN_KEY_TX, JSON.stringify([...latestExpenses.values()]));
         }
         const cloudAccounts = data && (data.businessAccounts || data.BusinessAccounts);
         if (Array.isArray(cloudAccounts)) {
@@ -2500,6 +2575,7 @@
       };
       expenses = expenses.filter(x => String(x.id) !== String(expenseId) && String(x.ExpenseID) !== String(expenseId));
       expenses.push(expenseRow);
+      clearDeletedExpense(expenseRow);
       localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses));
 
       saveLocal();
@@ -2536,9 +2612,14 @@
       if (!isAdmin()) return alert("Only the Administrator can delete salary entries.");
       if (!confirm("Delete this salary entry and its matching ExpenseID?")) return;
       state.salaryEntries = state.salaryEntries.filter(x => String(x.expenseId) !== String(expenseId));
-      const expenses = loadFinExpenses().filter(x =>
-        String(x.id) !== String(expenseId) &&
-        String(x.ExpenseID) !== String(expenseId)
+      const currentExpenses = loadFinExpenses();
+      const deletedExpense = currentExpenses.find(x =>
+        String(x.id) === String(expenseId) || String(x.ExpenseID) === String(expenseId)
+      );
+      if (deletedExpense) rememberDeletedExpense(deletedExpense, currentExpenses.indexOf(deletedExpense));
+      else rememberDeletedExpense({ id: expenseId, ExpenseID: expenseId });
+      const expenses = currentExpenses.filter(x =>
+        String(x.id) !== String(expenseId) && String(x.ExpenseID) !== String(expenseId)
       );
       localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses));
       saveLocal();
@@ -2844,7 +2925,16 @@
 
     function finFmtINR(n) { return "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
     function loadFinFund() { const raw = localStorage.getItem(FIN_KEY_FUND); return raw !== null ? (parseFloat(raw) || 0) : 100000; }
-    function loadFinExpenses() { try { return JSON.parse(localStorage.getItem(FIN_KEY_TX)) || []; } catch (e) { return []; } }
+    function loadFinExpenses() {
+      let expenses = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem(FIN_KEY_TX));
+        if (Array.isArray(parsed)) expenses = parsed;
+      } catch (e) {}
+      const filtered = filterDeletedExpenses(expenses);
+      if (filtered.length !== expenses.length) localStorage.setItem(FIN_KEY_TX, JSON.stringify(filtered));
+      return filtered;
+    }
     function saveRentEntry(event) {
       event.preventDefault();
       if (!(isAdmin() || isSuperAdmin())) return alert("Only the Administrator can manage rent payments.");
@@ -2876,6 +2966,7 @@
         createdBy: existing?.createdBy || state.currentUser.name,
         updatedAt: new Date().toISOString()
       };
+      clearDeletedExpense(row);
       if (index >= 0) expenses[index] = row;
       else expenses.unshift(row);
       localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses));
@@ -2905,14 +2996,22 @@
       document.getElementById("rentSubmitBtn").textContent = "Save Rent Payment";
       document.getElementById("rentCancelBtn").classList.add("hidden");
     }
-    function deleteRentEntry(id) {
+    async function deleteRentEntry(id) {
       if (!(isAdmin() || isSuperAdmin())) return alert("Only the Administrator can delete rent payments.");
       if (!confirm("Delete this rent payment?")) return;
       const expenses = loadFinExpenses();
-      const row = expenses.find(x => String(x.id) === String(id) && x.category === "Rent");
+      const index = expenses.findIndex(x => String(x.id) === String(id) && x.category === "Rent");
+      const row = expenses[index];
       if (!row) return alert("This rent payment could not be found.");
-      localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses.filter(x => String(x.id) !== String(id))));
-      pushToCloud("Expenses", { id, ExpenseID: row.ExpenseID || id, deletedAt: new Date().toISOString() }, "delete");
+      rememberDeletedExpense(row, index);
+      localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses.filter(x =>
+        ![x.id, x.ExpenseID].some(value =>
+          value != null && [row.id, row.ExpenseID].some(deletedId =>
+            deletedId != null && String(value) === String(deletedId)
+          )
+        )
+      )));
+      await pushToCloud("Expenses", { id: String(id), ExpenseID: row.ExpenseID || id, ...row, deletedAt: new Date().toISOString() }, "delete");
       cancelRentEdit();
       renderRentManagement();
       renderFinanceModule();
@@ -2933,10 +3032,48 @@
       ).join("") || `<tr><td colspan="5" style="color:var(--muted);">No rent payments recorded.</td></tr>`;
     }
     function saveFinOpening() { if (!isAdmin()) return; const val = parseFloat(document.getElementById("finOpeningInput").value) || 0; localStorage.setItem(FIN_KEY_FUND, String(val)); pushToCloud("BusinessAccounts", { id: "OPENING_BALANCE", type: "Opening Balance", date: getTodayDateKey(), amount: val, updatedBy: state.currentUser.name }); renderFinanceModule(); }
-    function saveFinExpense(e) { e.preventDefault(); if (!isAdmin()) return; const date = document.getElementById("finDate").value, particulars = document.getElementById("finParticulars").value.trim(), amount = parseFloat(document.getElementById("finAmount").value) || 0, mode = document.getElementById("finMode").value, editId = document.getElementById("finEditId").value; if (!date || !particulars || amount <= 0) return; let list = loadFinExpenses(), saved; if (editId) list = list.map(x => String(x.id) === String(editId) ? (saved = { ...x, date, particulars, amount, mode }) : x); else { saved = { id: "EXP-" + Date.now(), date, particulars, amount, mode, createdBy: state.currentUser.name }; list.push(saved); } localStorage.setItem(FIN_KEY_TX, JSON.stringify(list)); if (saved) pushToCloud("Expenses", { ...saved, paymentMode: saved.mode }); cancelFinEdit(); renderFinanceModule(); }
+    function saveFinExpense(e) { e.preventDefault(); if (!isAdmin()) return; const date = document.getElementById("finDate").value, particulars = document.getElementById("finParticulars").value.trim(), amount = parseFloat(document.getElementById("finAmount").value) || 0, mode = document.getElementById("finMode").value, editId = document.getElementById("finEditId").value; if (!date || !particulars || amount <= 0) return; let list = loadFinExpenses(), saved; if (editId) list = list.map(x => String(x.id) === String(editId) ? (saved = { ...x, date, particulars, amount, mode }) : x); else { saved = { id: "EXP-" + Date.now(), date, particulars, amount, mode, createdBy: state.currentUser.name }; list.push(saved); } if (saved) clearDeletedExpense(saved); localStorage.setItem(FIN_KEY_TX, JSON.stringify(list)); if (saved) pushToCloud("Expenses", { ...saved, paymentMode: saved.mode }); cancelFinEdit(); renderFinanceModule(); }
     function editFinExpense(id) { const item = loadFinExpenses().find(x => String(x.id) === String(id)); if (!item) return; document.getElementById("finEditId").value = item.id; document.getElementById("finDate").value = item.date; document.getElementById("finParticulars").value = item.particulars; document.getElementById("finAmount").value = item.amount; document.getElementById("finMode").value = item.mode; document.getElementById("finSubmitBtn").textContent = "Update Expense"; document.getElementById("finCancelBtn").classList.remove("hidden"); }
     function cancelFinEdit() { document.getElementById("finEditId").value = ""; document.getElementById("finParticulars").value = ""; document.getElementById("finAmount").value = ""; document.getElementById("finSubmitBtn").textContent = "+ Add Expense"; document.getElementById("finCancelBtn").classList.add("hidden"); }
-    function deleteFinExpense(id) { if (!isAdmin() || !confirm("Delete this expense record?")) return; localStorage.setItem(FIN_KEY_TX, JSON.stringify(loadFinExpenses().filter(x => String(x.id) !== String(id)))); pushToCloud("Expenses", { id, deletedAt: new Date().toISOString() }, "delete"); renderFinanceModule(); }
+    async function deleteFinExpense(id) {
+      if (!isAdmin() || !confirm("Delete this expense record?")) return;
+      const expenses = loadFinExpenses();
+      const isLegacyKey = String(id).startsWith("legacy:");
+      const legacySignature = isLegacyKey ? decodeURIComponent(String(id).slice(7)) : "";
+      const index = expenses.findIndex((expense, rowIndex) =>
+        String(expense.id ?? expense.ExpenseID) === String(id) ||
+        (isLegacyKey && expenseSignature(expense) === legacySignature) ||
+        (expense.id == null && expense.ExpenseID == null && expenseRowKey(expense, rowIndex) === `key:${String(id)}`)
+      );
+      if (index < 0) return;
+      const expense = expenses[index];
+      rememberDeletedExpense(expense, index);
+      const deleteKey = expense.id ?? expense.ExpenseID ?? expense.rowKey ??
+        expense.rowIndex ?? expense.rowNumber ?? expense._rowIndex ??
+        expense.sheetRow ?? expense.key ?? "";
+      localStorage.setItem(FIN_KEY_TX, JSON.stringify(expenses.filter((row, rowIndex) =>
+        rowIndex !== index && ![row.id, row.ExpenseID].some(value =>
+          value != null && [id, expense.id, expense.ExpenseID].some(deletedId =>
+            deletedId != null && String(value) === String(deletedId)
+          )
+        )
+      )));
+      await pushToCloud("Expenses", {
+        id: String(deleteKey),
+        ExpenseID: String(expense.ExpenseID ?? deleteKey),
+        rowKey: expense.rowKey,
+        rowIndex: expense.rowIndex ?? index,
+        rowNumber: expense.rowNumber ?? index,
+        index,
+        key: expense.key,
+        date: expense.date,
+        particulars: expense.particulars,
+        amount: expense.amount,
+        deletedAt: new Date().toISOString()
+      }, "delete");
+      renderRentManagement();
+      renderFinanceModule();
+    }
     function setFinReport(v) { finReportView = v; ["total","daily","weekly","monthly"].forEach(x => document.getElementById("finTab-" + x)?.classList.toggle("active", x === v)); renderFinanceModule(); }
     function applyFinDateFilter() {
       const from = document.getElementById("finFromDate").value;
@@ -2980,7 +3117,7 @@
       const filtered = enriched.filter(e => finReportView === "daily" ? e.date === today : finReportView === "weekly" ? e.date >= weekAgo : finReportView === "monthly" ? String(e.date).startsWith(monthKey) : true);
       document.getElementById("finKpiTotal").textContent = finFmtINR(opening); document.getElementById("finKpiBusiness").textContent = finFmtINR(businessTotal); document.getElementById("finKpiFunds").textContent = finFmtINR(opening + businessTotal); document.getElementById("finKpiSpent").textContent = finFmtINR(spent); document.getElementById("finKpiBalance").textContent = finFmtINR(running); document.getElementById("finKpiSplit").textContent = `${finFmtINR(cashTotal)} / ${finFmtINR(onlineTotal)}`;
       document.getElementById("finTableHead").innerHTML = "<tr><th>Date</th><th>Particulars</th><th style='text-align:right;'>Amount Spent</th><th>Payment Mode</th><th style='text-align:right;'>Remaining Balance</th><th>Actions</th></tr>";
-      document.getElementById("finTableBody").innerHTML = filtered.map(e => `<tr><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.particulars)}</td><td style="text-align:right;">${finFmtINR(e.amount)}</td><td>${escapeHtml(e.mode)}</td><td style="text-align:right;font-weight:700;">${finFmtINR(e.balance)}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="editFinExpense('${escapeHtml(e.id)}')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteFinExpense('${escapeHtml(e.id)}')">Delete</button></td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No expenses.</td></tr>`;
+      document.getElementById("finTableBody").innerHTML = filtered.map(e => `<tr><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.particulars)}</td><td style="text-align:right;">${finFmtINR(e.amount)}</td><td>${escapeHtml(e.mode)}</td><td style="text-align:right;font-weight:700;">${finFmtINR(e.balance)}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="editFinExpense('${escapeHtml(e.id)}')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteFinExpense('${escapeHtml(expenseActionKey(e))}')">Delete</button></td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No expenses.</td></tr>`;
     }
 
     loadLocal();
