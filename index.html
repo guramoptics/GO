@@ -1012,6 +1012,11 @@
     const BILL_BASE_START = 202612260010;
     const FIN_KEY_FUND = "guram_optics_fin_opening_v1";
     const FIN_KEY_TX = "guram_optics_fin_expenses_v1";
+    const DELETED_RECORD_KEYS = Object.freeze({
+      attendance: "guram_deleted_attendance_v1",
+      bills: "guram_deleted_bills_v1",
+      activity: "guram_deleted_activity_v1"
+    });
     let finReportView = "total";
     let finDateFilter = { from: "", to: "" };
     const OWNER_PHONE = "9886030311";
@@ -1127,13 +1132,32 @@
       }
     }
 
+    function getDeletedRecordIds(kind) {
+      const ids = safeParseJson(DELETED_RECORD_KEYS[kind], []);
+      return new Set(Array.isArray(ids) ? ids.map(String) : []);
+    }
+
+    function rememberDeletedRecordIds(kind, ids) {
+      const deletedIds = getDeletedRecordIds(kind);
+      ids.map(String).filter(Boolean).forEach(id => deletedIds.add(id));
+      localStorage.setItem(DELETED_RECORD_KEYS[kind], JSON.stringify([...deletedIds]));
+      return deletedIds;
+    }
+
+    function filterDeletedRecords(records, kind, getId) {
+      const deletedIds = getDeletedRecordIds(kind);
+      return (Array.isArray(records) ? records : []).filter(record =>
+        !deletedIds.has(String(getId(record) ?? ""))
+      );
+    }
+
     function loadLocal() {
       state.users = safeParseJson("guram_users_v9", DEFAULT_USERS);
       if (!Array.isArray(state.users) || state.users.length === 0) state.users = [...DEFAULT_USERS];
-      state.attendance = safeParseJson("guram_attendance_v9", []);
+      state.attendance = filterDeletedRecords(safeParseJson("guram_attendance_v9", []), "attendance", row => row.id);
       state.prescriptions = safeParseJson("guram_rx_v9", []);
-      state.bills = safeParseJson("guram_bills_v9", []);
-      state.auditLogs = safeParseJson("guram_audit_v9", []);
+      state.bills = filterDeletedRecords(safeParseJson("guram_bills_v9", []), "bills", row => row.billNo ?? row.id);
+      state.auditLogs = filterDeletedRecords(safeParseJson("guram_audit_v9", []), "activity", row => row.id);
       state.leaveRequests = safeParseJson("guram_leave_requests_v4", []);
       state.noBusinessDays = safeParseJson("guram_no_business_v4", []);
       state.salaryEntries = safeParseJson("guram_salary_entries_v4", []);
@@ -1148,6 +1172,9 @@
 
     function saveLocal() {
       try {
+        state.attendance = filterDeletedRecords(state.attendance, "attendance", row => row.id);
+        state.bills = filterDeletedRecords(state.bills, "bills", row => row.billNo ?? row.id);
+        state.auditLogs = filterDeletedRecords(state.auditLogs, "activity", row => row.id);
         localStorage.setItem("guram_users_v9", JSON.stringify(state.users));
         localStorage.setItem("guram_attendance_v9", JSON.stringify(state.attendance));
         localStorage.setItem("guram_rx_v9", JSON.stringify(state.prescriptions));
@@ -1215,9 +1242,10 @@
             active: String(u.active).toLowerCase() !== "false"
           }));
         }
-        if (data && Array.isArray(data.attendance)) state.attendance = data.attendance;
+        if (data && Array.isArray(data.attendance)) state.attendance = filterDeletedRecords(data.attendance, "attendance", row => row.id);
         if (data && Array.isArray(data.prescriptions)) state.prescriptions = data.prescriptions;
-        if (data && Array.isArray(data.bills)) state.bills = data.bills;
+        if (data && Array.isArray(data.bills)) state.bills = filterDeletedRecords(data.bills, "bills", row => row.billNo ?? row.id);
+        if (data && Array.isArray(data.auditLogs)) state.auditLogs = filterDeletedRecords(data.auditLogs, "activity", row => row.id);
         if (data && Array.isArray(data.leaveRequests)) state.leaveRequests = data.leaveRequests;
         if (data && Array.isArray(data.leave)) state.leaveRequests = data.leave;
         if (data && Array.isArray(data.noBusinessDays)) state.noBusinessDays = data.noBusinessDays;
@@ -1580,15 +1608,16 @@
       msg.classList.remove("hidden");
     }
 
-    function adminDeleteAttendance(id) {
+    async function adminDeleteAttendance(id) {
       if (!isAdmin()) return alert("Administrative permission required.");
-      const rec = state.attendance.find(a => a.id === id);
+      const rec = state.attendance.find(a => String(a.id) === String(id));
       if (!rec) return;
       const reason = prompt(`Reason for deleting ${rec.type} log of ${rec.userName}:`);
       if (reason === null) return;
-      state.attendance = state.attendance.filter(a => a.id !== id);
+      rememberDeletedRecordIds("attendance", [id]);
+      state.attendance = state.attendance.filter(a => String(a.id) !== String(id));
       saveLocal();
-      pushToCloud("Attendance", { id, deletedAt: new Date().toISOString() }, "delete");
+      await pushToCloud("Attendance", { id: String(id), deletedAt: new Date().toISOString() }, "delete");
       logActivity("Delete", "Attendance", `${rec.userName} - ${rec.type}`, id, "Present", reason);
       renderAll();
     }
@@ -2058,26 +2087,29 @@
       renderFinanceModule();
     }
 
-    function requestDeleteBill(billNo) {
+    async function requestDeleteBill(billNo) {
       if (!isAdmin()) return alert("Administrative permission required.");
       const b = state.bills.find(x => String(x.billNo) === String(billNo));
       const reason = prompt(`Mandatory: Enter reason for deleting Bill #${billNo}:`);
       if (reason === null || !reason.trim()) return alert("Deletion cancelled. Reason required.");
+      rememberDeletedRecordIds("bills", [billNo]);
       state.bills = state.bills.filter(x => String(x.billNo) !== String(billNo));
       saveLocal();
-      pushToCloud("Bills", { billNo, deletedAt: new Date().toISOString(), comment: reason.trim() }, "delete");
+      await pushToCloud("Bills", { id: String(billNo), billNo: String(billNo), deletedAt: new Date().toISOString(), comment: reason.trim() }, "delete");
       logActivity("Delete", "Billing", `Bill #${billNo} (${b?.customerName || ""})`, billNo, "Active", reason.trim());
       renderAll();
       renderFinanceModule();
     }
 
-    function clearAllBillingDetails() {
+    async function clearAllBillingDetails() {
       if (!isAdmin()) return alert("Administrative permission required.");
       const reason = prompt("Mandatory: Enter reason for clearing ALL billing details:");
       if (reason === null || !reason.trim()) return;
+      const deletedBillNos = state.bills.map(bill => bill.billNo ?? bill.id).filter(id => id != null).map(String);
+      rememberDeletedRecordIds("bills", deletedBillNos);
       state.bills = [];
       saveLocal();
-      pushToCloud("Bills", { clearedAt: new Date().toISOString(), comment: reason.trim() }, "clear");
+      await pushToCloud("Bills", { clearedAt: new Date().toISOString(), comment: reason.trim() }, "clear");
       logActivity("Delete", "Billing", "Cleared ALL billing data", "ALL", "Active", reason.trim());
       renderAll();
       renderFinanceModule();
@@ -2762,6 +2794,7 @@
       updateActivityLogSelectionUI();
       try {
         await postActivityLogAction("clearSelectedLogs", { logIds, archive: true, actorPassword: password, adminPassword: password });
+        rememberDeletedRecordIds("activity", logIds);
         state.auditLogs = (Array.isArray(state.auditLogs) ? state.auditLogs : []).filter(log => !logIds.includes(String(log.id ?? "")));
         logIds.forEach(id => selectedActivityLogIds.delete(id));
         saveLocal();
@@ -2784,7 +2817,10 @@
       activityLogClearInProgress = true;
       updateActivityLogSelectionUI();
       try {
+        const deletedIds = (Array.isArray(state.auditLogs) ? state.auditLogs : [])
+          .map(log => log.id).filter(id => id != null).map(String);
         await postActivityLogAction("clearAllLogs", { archive: true, actorPassword: password, adminPassword: password });
+        rememberDeletedRecordIds("activity", deletedIds);
         state.auditLogs = [];
         selectedActivityLogIds.clear();
         saveLocal();
@@ -2803,7 +2839,7 @@
 
     function toggleSelectAllBills(m) { document.querySelectorAll(".chk-bill-row").forEach(cb => cb.checked = m.checked); }
     function toggleSelectAllRx(m) { document.querySelectorAll(".chk-rx-row").forEach(cb => cb.checked = m.checked); }
-    function bulkDeleteBills() { if (!isAdmin()) return; const sel = [...document.querySelectorAll(".chk-bill-row:checked")].map(cb => cb.value); if (!sel.length || !confirm(`Delete ${sel.length} selected bill(s)?`)) return; state.bills = state.bills.filter(b => !sel.includes(String(b.billNo))); saveLocal(); logActivity("Delete", "Billing", `Bulk deleted ${sel.length} bills`, sel.join(", "), `${sel.length} bills`, "Deleted"); renderAll(); renderFinanceModule(); }
+    async function bulkDeleteBills() { if (!isAdmin()) return; const sel = [...document.querySelectorAll(".chk-bill-row:checked")].map(cb => cb.value); if (!sel.length || !confirm(`Delete ${sel.length} selected bill(s)?`)) return; rememberDeletedRecordIds("bills", sel); state.bills = state.bills.filter(b => !sel.includes(String(b.billNo))); saveLocal(); await Promise.all(sel.map(billNo => pushToCloud("Bills", { id: String(billNo), billNo: String(billNo), deletedAt: new Date().toISOString() }, "delete"))); logActivity("Delete", "Billing", `Bulk deleted ${sel.length} bills`, sel.join(", "), `${sel.length} bills`, "Deleted"); renderAll(); renderFinanceModule(); }
     function bulkDeleteRx() { if (!isAdmin()) return; const sel = [...document.querySelectorAll(".chk-rx-row:checked")].map(cb => cb.value); if (!sel.length || !confirm(`Delete ${sel.length} selected prescription(s)?`)) return; state.prescriptions = state.prescriptions.filter(r => !sel.includes(String(r.id))); saveLocal(); logActivity("Delete", "Prescriptions", `Bulk deleted ${sel.length} prescriptions`, sel.join(", "), `${sel.length} Rx`, "Deleted"); renderAll(); }
 
     function finFmtINR(n) { return "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
