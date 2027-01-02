@@ -1362,8 +1362,10 @@
         if (Array.isArray(cloudExpenses)) {
           const latestExpenses = new Map();
           filterDeletedExpenses(cloudExpenses).forEach((expense, index) => {
-            latestExpenses.set(String(expense.id ?? `legacy-${index}`), {
+            const expenseId = expense.id ?? expense.ExpenseID;
+            latestExpenses.set(String(expenseId ?? `legacy-${index}`), {
               ...expense,
+              id: expenseId,
               mode: expense.mode || expense.paymentMode || "Cash"
             });
           });
@@ -3047,6 +3049,7 @@
       if (id && index < 0) return alert("This rent payment could not be found. Refresh the Rent tab and try again.");
       const existing = index >= 0 ? expenses[index] : null;
       const expenseId = existing?.id || `RENT-${Date.now()}`;
+      const comments = document.getElementById("rentComments").value.trim();
       const row = {
         ...existing,
         id: expenseId,
@@ -3054,8 +3057,8 @@
         category: "Rent",
         rentMonth: month,
         date,
-        particulars: `Rent - ${month}`,
-        comments: document.getElementById("rentComments").value.trim(),
+        particulars: `Rent - ${month}${comments ? ` - ${comments}` : ""}`,
+        comments,
         amount,
         mode,
         paymentMode: mode,
@@ -3071,7 +3074,7 @@
         reportSaveError("Rent", error);
         return;
       }
-      await pushToCloud("Expenses", row);
+      await pushToCloud("Expenses", row, "saveExpense");
       cancelRentEdit();
       renderRentManagement();
       renderFinanceModule();
