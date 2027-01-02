@@ -148,6 +148,9 @@
       vertical-align: middle; word-wrap: break-word; overflow-wrap: break-word;
     }
     .inv-table th { background: #F3EBDC; color: #0B2D59; font-weight: 700; }
+    .rx-print-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 10px 0; font-size: 12px; }
+    .rx-print-table th, .rx-print-table td { border: 1px solid #0B2D59; padding: 7px 6px; text-align: center; }
+    .rx-print-table th:first-child, .rx-print-table td:first-child { text-align: left; width: 30%; }
     .inv-terms-plain {
       margin-top: 14px; padding: 4px 2px; border: none !important;
       color: #DC2626 !important; font-size: 11px; line-height: 1.5;
@@ -799,6 +802,13 @@
               <div class="fin-kpi"><div class="kpi-label">Cash / Online Sales</div><div class="kpi-val" id="finKpiSplit" style="font-size:1.05rem;">&#8377;0 / &#8377;0</div></div>
             </div>
 
+            <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+              <div class="form-group" style="margin:0;"><label for="finFromDate">From Date</label><input type="date" id="finFromDate" class="form-control" /></div>
+              <div class="form-group" style="margin:0;"><label for="finToDate">To Date</label><input type="date" id="finToDate" class="form-control" /></div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="applyFinDateFilter()">Apply</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetFinDateFilter()">Reset</button>
+            </div>
+
             <div class="card">
               <div class="card-title"><span>Daily Business Accounts (from Bills sheet)</span></div>
               <div class="table-wrap">
@@ -861,6 +871,22 @@
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
         <button type="button" class="btn btn-outline" onclick="closeEditEmp()">Cancel</button>
         <button type="button" class="btn btn-primary" onclick="saveEditEmp()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="activityLogPasswordModal" class="modal-bg hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="card-title"><span>Confirm Activity Log Clear</span><button type="button" class="btn btn-outline btn-sm" onclick="closeActivityLogPasswordModal()">Close</button></div>
+      <p id="activityLogPasswordPrompt" style="font-size:13px; margin-bottom:12px;"></p>
+      <div id="activityLogPasswordError" class="alert alert-error hidden"></div>
+      <div class="form-group">
+        <label for="activityLogAdminPassword">Administrator / Super Admin Password</label>
+        <input id="activityLogAdminPassword" class="form-control" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter') confirmActivityLogClear()" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeActivityLogPasswordModal()">Cancel</button>
+        <button type="button" id="activityLogPasswordSubmit" class="btn btn-danger" onclick="confirmActivityLogClear()">Confirm Clear</button>
       </div>
     </div>
   </div>
@@ -929,9 +955,9 @@
           </div>
         </div>
         <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-size:12px; color:var(--navy);">
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkPrintBill" checked onchange="syncPrintCheckboxes('bill')" /> Print Customer Bill</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkPrintRx" onchange="syncPrintCheckboxes('rx')" /> Print Eye Prescription</label>
-          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkPrintBoth" onchange="syncPrintCheckboxes('both')" /> Print Both Bill &amp; Prescription</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="printMode" id="chkPrintBill" value="bill" checked onchange="syncPrintCheckboxes('bill')" /> Print Customer Bill</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="printMode" id="chkPrintRx" value="rx" onchange="syncPrintCheckboxes('rx')" /> Print Eye Prescription</label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="printMode" id="chkPrintBoth" value="both" onchange="syncPrintCheckboxes('both')" /> Print Both Bill &amp; Prescription</label>
           <select id="printPaperMode" class="form-control" style="width:auto; padding:4px 8px; font-size:12px;">
             <option value="a4">A4 Standard</option>
             <option value="thermal">Thermal (80mm Compact)</option>
@@ -960,6 +986,7 @@
     const FIN_KEY_FUND = "guram_optics_fin_opening_v1";
     const FIN_KEY_TX = "guram_optics_fin_expenses_v1";
     let finReportView = "total";
+    let finDateFilter = { from: "", to: "" };
     const OWNER_PHONE = "9886030311";
 
     // Change these action names only if your Apps Script doPost/doGet router changes.
@@ -993,6 +1020,7 @@
     };
     let selectedActivityLogIds = new Set();
     let activityLogClearInProgress = false;
+    let pendingActivityLogClearMode = "";
     let cloudSyncTimer = null;
     let cloudSyncInProgress = false;
 
@@ -1032,6 +1060,18 @@
         String(state.currentUser.phone).replace(/\D/g, "").slice(-10) === OWNER_PHONE ||
         String(state.currentUser.role || "").toLowerCase() === "super_admin"
       ));
+    }
+
+    function isSuperAdminUser(user) {
+      return Boolean(user && (
+        String(user.phone || "").replace(/\D/g, "").slice(-10) === OWNER_PHONE ||
+        String(user.role || "").toLowerCase() === "super_admin"
+      ));
+    }
+
+    function normalizedRoleLabel(user) {
+      if (isSuperAdminUser(user)) return "Super Admin";
+      return ["admin", "owner"].includes(String(user?.role || "").toLowerCase()) ? "Admin" : "Employee";
     }
 
     function getTodayDateKey() {
@@ -1259,7 +1299,7 @@
       const owner = isAdmin();
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
-      document.getElementById("userGreeting").textContent = owner ? "Administrative" : `${user.name} (Employee)`;
+      document.getElementById("userGreeting").textContent = `${user.name} (${normalizedRoleLabel(user)})`;
       ["navStaff", "navActivity", "navFinance", "navNoBusiness", "navSalary", "attendanceDriveFileId", "btnBulkDeleteBills", "btnBulkDeleteRx", "customerRecordsCard", "btnClearAllBills", "adminAnalyticsCard", "adminLeaveDetailsCard"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle("hidden", !owner);
@@ -1630,39 +1670,32 @@
     }
 
     function generatePrescriptionPdf(r, customerId, rxId) {
-      const lines = [
-        "GURAM OPTICS",
-        "Prescription",
-        "",
-        `Customer: ${r.customerName || "Walk-in"}`,
-        `CustomerID: ${customerId}`,
-        `RxID: ${rxId}`,
-        `Mobile: ${r.phone || "-"}`,
-        `Address: ${r.address || "-"}`,
-        "",
-        "RIGHT EYE (O.D.)",
-        `SPH ${r.odSph || "-"}  CYL ${r.odCyl || "-"}  AXIS ${r.odAxis || "-"}  ADD ${r.odAdd || "-"}  PD ${r.odPd || "-"} mm`,
-        "",
-        "LEFT EYE (O.S.)",
-        `SPH ${r.osSph || "-"}  CYL ${r.osCyl || "-"}  AXIS ${r.osAxis || "-"}  ADD ${r.osAdd || "-"}  PD ${r.osPd || "-"} mm`,
-        "",
-        `Lens: ${r.lensType || "Standard"}`,
-        `Frame: ${r.frameDetails || "-"}`,
-        `Doctor: ${r.doctor || "Dr. G.N. Patil"}`,
-        "",
-        `Locked to CustomerID ${customerId} / RxID ${rxId}`
+      const commands = [];
+      const text = (x, y, value, size = 10) => commands.push(`BT /F1 ${size} Tf 1 0 0 1 ${x} ${y} Tm (${pdfText(value)}) Tj ET`);
+      const line = (x1, y1, x2, y2) => commands.push(`0.5 w ${x1} ${y1} m ${x2} ${y2} l S`);
+      text(50, 800, "GURAM OPTICS", 18);
+      text(50, 783, "No 34/165, Chikkegowdanapalya, BSK 6th Stage, 4th Block, Bengaluru - 560062", 8);
+      text(50, 758, "EYE PRESCRIPTION", 12);
+      text(50, 737, `Customer: ${r.customerName || "Walk-in"}    Mobile: ${r.phone || "-"}`, 10);
+      text(50, 721, `CustomerID: ${customerId}    RxID: ${rxId}`, 9);
+      text(50, 705, `Address: ${r.address || "-"}`, 9);
+
+      const xs = [50, 215, 285, 355, 425, 490, 562];
+      const ys = [680, 654, 628, 602];
+      xs.forEach(x => line(x, ys[0], x, ys[3]));
+      ys.forEach(y => line(xs[0], y, xs[xs.length - 1], y));
+      const headers = ["Eye", "SPH", "CYL", "AXIS", "ADD", "P.D. (mm)"];
+      headers.forEach((value, index) => text(xs[index] + 5, 664, value, 8));
+      const rows = [
+        ["Right Eye (O.D.)", r.odSph, r.odCyl, r.odAxis, r.odAdd, r.odPd],
+        ["Left Eye (O.S.)", r.osSph, r.osCyl, r.osAxis, r.osAdd, r.osPd]
       ];
-      let y = 790;
-      const commands = ["BT", "/F1 11 Tf"];
-      lines.forEach((line, index) => {
-        if (index === 0) commands.push("/F1 18 Tf");
-        else if (index === 1) commands.push("/F1 12 Tf");
-        else if (index > 1 && index < 8) commands.push("/F1 11 Tf");
-        else commands.push("/F1 10 Tf");
-        commands.push(`1 0 0 1 50 ${y} Tm (${pdfText(line)}) Tj`);
-        y -= 26;
-      });
-      commands.push("ET");
+      rows.forEach((row, rowIndex) => row.forEach((value, colIndex) =>
+        text(xs[colIndex] + 5, rowIndex === 0 ? 637 : 611, value || "-", colIndex === 0 ? 8 : 9)
+      ));
+      text(50, 575, `Lens: ${r.lensType || "Standard"}    Frame: ${r.frameDetails || "-"}`, 9);
+      text(50, 555, "Optometrist: Dr. G.N. Patil", 9);
+      text(50, 525, `Locked to CustomerID ${customerId} / RxID ${rxId}`, 8);
       const stream = commands.join("\n");
       const objects = [
         "<< /Type /Catalog /Pages 2 0 R >>",
@@ -1683,6 +1716,24 @@
       offsets.slice(1).forEach(offset => { pdf += `${String(offset).padStart(10, "0")} 00000 n \n`; });
       pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
       return new Blob([pdf], { type: "application/pdf" });
+    }
+
+    function prescriptionPrintMarkup(r) {
+      return `<section id="printRxSection" class="hide-on-print">
+        <div class="inv-head">
+          <div><div class="inv-title">GURAM OPTICS</div><div style="font-size:11px;">No 34/165, Chikkegowdanapalya, BSK 6th Stage, 4th Block, Bengaluru - 560062</div></div>
+          <div class="inv-meta"><strong>EYE PRESCRIPTION</strong><br/>Optometrist: Dr. G.N. Patil</div>
+        </div>
+        <table class="inv-table"><tbody>
+          <tr><th>Customer Name</th><td>${escapeHtml(r.customerName || "-")}</td><th>Phone</th><td>${escapeHtml(r.phone || "-")}</td></tr>
+          <tr><th>Address</th><td colspan="3">${escapeHtml(r.address || "-")}</td></tr>
+        </tbody></table>
+        <table class="rx-print-table"><thead><tr><th>Eye</th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th><th>P.D. (mm)</th></tr></thead><tbody>
+          <tr><td>Right Eye (O.D.)</td><td>${escapeHtml(r.odSph || "-")}</td><td>${escapeHtml(r.odCyl || "-")}</td><td>${escapeHtml(r.odAxis || "-")}</td><td>${escapeHtml(r.odAdd || "-")}</td><td>${escapeHtml(r.odPd || "-")}</td></tr>
+          <tr><td>Left Eye (O.S.)</td><td>${escapeHtml(r.osSph || "-")}</td><td>${escapeHtml(r.osCyl || "-")}</td><td>${escapeHtml(r.osAxis || "-")}</td><td>${escapeHtml(r.osAdd || "-")}</td><td>${escapeHtml(r.osPd || "-")}</td></tr>
+        </tbody></table>
+        <div style="font-size:11px; margin-top:10px;">Lens: ${escapeHtml(r.lensType || "Standard")} &nbsp; Frame: ${escapeHtml(r.frameDetails || "-")}</div>
+      </section>`;
     }
 
     async function openPrescriptionPdf(id) {
@@ -2002,6 +2053,16 @@
       const b = state.bills.find(x => String(x.billNo) === String(billNo));
       if (!b) return;
       state.activeBill = b;
+      const billPhone = String(b.phone || "").replace(/\D/g, "").slice(-10);
+      const billName = String(b.customerName || "").trim().toLowerCase();
+      state.activeRx = state.prescriptions.find(r => String(r.id) === String(b.rxId || "")) ||
+        (billPhone && state.prescriptions.find(r =>
+          String(r.phone || "").replace(/\D/g, "").slice(-10) === billPhone &&
+          String(r.customerName || "").trim().toLowerCase() === billName
+        )) ||
+        (billPhone && state.prescriptions.find(r => String(r.phone || "").replace(/\D/g, "").slice(-10) === billPhone)) ||
+        state.prescriptions.find(r => String(r.customerName || "").trim().toLowerCase() === billName) ||
+        null;
       const gstTotal = Number(b.gst || 0);
       const totalPaid = Number(b.totalPaid ?? (Number(b.advance || 0) + Number(b.remPaid || 0)));
       const balAmt = Number(b.balanceDue || 0);
@@ -2027,7 +2088,9 @@
           <tr><th>Balance Amount</th><td style="text-align:right;"><strong>${balAmt === 0 ? "No Due / ₹0" : "₹" + balAmt}</strong></td><th>Payment Mode</th><td style="text-align:right;">${escapeHtml(b.paymentMode || "-")}</td></tr>
         </tbody></table>
         <div class="inv-terms-plain"><h4>Terms and Conditions</h4><ol>${TERMS_AND_CONDITIONS.map(t => `<li>${escapeHtml(t.replace(/^\d+\.\s*/, ""))}</li>`).join("")}</ol></div>
-      </div>`;
+      </div>${state.activeRx ? prescriptionPrintMarkup(state.activeRx) : ""}`;
+      document.querySelector('input[name="printMode"][value="bill"]').checked = true;
+      syncPrintCheckboxes("bill");
       document.getElementById("invoiceModal").classList.remove("hidden");
     }
     function closeInvoice() { document.getElementById("invoiceModal").classList.add("hidden"); }
@@ -2080,17 +2143,37 @@
       document.getElementById("empName").value = ""; document.getElementById("empPhone").value = ""; document.getElementById("empPass").value = "";
       renderAll();
     }
-    function openEditEmp(id) { const u = state.users.find(x => x.id === id); if (!u) return; document.getElementById("editEmpId").value = u.id; document.getElementById("editEmpName").value = u.name; document.getElementById("editEmpPhone").value = u.phone; document.getElementById("editEmpPass").value = u.password; document.getElementById("editEmpActive").value = String(u.active !== false); document.getElementById("editEmpModal").classList.remove("hidden"); }
+    function openEditEmp(id) { if (!isAdmin()) return alert("Administrative permission required."); const u = state.users.find(x => x.id === id); if (!u) return; document.getElementById("editEmpId").value = u.id; document.getElementById("editEmpName").value = u.name; document.getElementById("editEmpPhone").value = u.phone; document.getElementById("editEmpPass").value = u.password; document.getElementById("editEmpActive").value = String(u.active !== false); document.getElementById("editEmpModal").classList.remove("hidden"); }
     function closeEditEmp() { document.getElementById("editEmpModal").classList.add("hidden"); }
     function saveEditEmp() {
+      if (!isAdmin()) return alert("Administrative permission required.");
       const idx = state.users.findIndex(u => u.id === document.getElementById("editEmpId").value);
       if (idx === -1) return;
       state.users[idx] = { ...state.users[idx], name: document.getElementById("editEmpName").value.trim(), phone: document.getElementById("editEmpPhone").value.trim(), password: document.getElementById("editEmpPass").value.trim(), active: document.getElementById("editEmpActive").value === "true" };
       saveLocal(); pushToCloud("Users", state.users[idx]); closeEditEmp(); renderAll();
     }
-    function adminResetEmpPassword(id) { if (!isAdmin()) return; const u = state.users.find(x => x.id === id); const nextPw = prompt(`New password for ${u?.name || ""}:`, u?.password || ""); if (u && nextPw?.trim()) { u.password = nextPw.trim(); saveLocal(); pushToCloud("Users", u); renderAll(); } }
-    function toggleEmpStatus(id) { const idx = state.users.findIndex(u => u.id === id); if (idx === -1) return; state.users[idx].active = !(state.users[idx].active !== false); saveLocal(); pushToCloud("Users", state.users[idx]); renderAll(); }
-    function removeEmployee(id) { if (!isAdmin()) return; const u = state.users.find(x => x.id === id); if (!u || !confirm(`Remove employee "${u.name}"?`)) return; state.users = state.users.filter(x => x.id !== id); saveLocal(); pushToCloud("Users", { id, deletedAt: new Date().toISOString() }, "delete"); renderAll(); }
+    function adminResetEmpPassword(id) { if (!isAdmin()) return alert("Administrative permission required."); const u = state.users.find(x => x.id === id); const nextPw = prompt(`New password for ${u?.name || ""}:`, u?.password || ""); if (u && nextPw?.trim()) { u.password = nextPw.trim(); saveLocal(); pushToCloud("Users", u); renderAll(); } }
+    function toggleEmpStatus(id) {
+      if (!isAdmin()) return alert("Administrative permission required.");
+      const target = state.users.find(u => String(u.id) === String(id));
+      if (!target) return;
+      if (isSuperAdminUser(target) && target.active !== false && state.users.filter(u => isSuperAdminUser(u) && u.active !== false).length === 1) {
+        return alert("The last active Super Admin account cannot be disabled.");
+      }
+      target.active = !(target.active !== false);
+      saveLocal(); pushToCloud("Users", target); renderAll();
+    }
+    function removeEmployee(id) {
+      if (!isAdmin()) return alert("Administrative permission required.");
+      const u = state.users.find(x => String(x.id) === String(id));
+      if (!u) return;
+      if (isSuperAdminUser(u) && state.users.filter(isSuperAdminUser).length === 1) {
+        return alert("The sole Super Admin account cannot be removed.");
+      }
+      if (!confirm(`Remove employee "${u.name}"?`)) return;
+      state.users = state.users.filter(x => String(x.id) !== String(id));
+      saveLocal(); pushToCloud("Users", { id, deletedAt: new Date().toISOString() }, "delete"); renderAll();
+    }
 
     function setAnalyticsPeriod(period) {
       state.analyticsPeriod = period;
@@ -2482,7 +2565,19 @@
       document.getElementById("adminLeaveDetailsBody").innerHTML = state.attendance.filter(a => a.type.includes("Leave") || a.type.includes("LOP")).map(a => `<tr><td><strong>${escapeHtml(a.userName)}</strong></td><td>${escapeHtml(a.dateKey || a.dateTime)}</td><td>${escapeHtml(a.type)}</td><td>${escapeHtml(a.location || "-")}</td><td>${isAdmin() ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${escapeHtml(a.id)}')">Delete</button>` : "-"}</td></tr>`).join("") || `<tr><td colspan="5" style="color:var(--muted);">No leave records found.</td></tr>`;
       document.getElementById("attBody").innerHTML = state.attendance.map(a => { const hasVideo = Boolean(a.driveFileId || clipStore[a.id] || a.videoDataUrl); return `<tr><td><strong>${escapeHtml(a.userName)}</strong></td><td>${escapeHtml(a.type)}</td><td>${escapeHtml(a.dateTime)}</td><td>${escapeHtml(a.location)}</td><td>${hasVideo && isAdmin() ? `<button type="button" class="btn btn-primary btn-sm" onclick="viewAttendanceClip('${escapeHtml(a.id)}')">▶ Authorized Video</button>` : hasVideo ? `<span style="font-size:11px;color:var(--muted);">Administrator Only</span>` : `<span style="font-size:11px; color:var(--muted);">${escapeHtml(a.videoStatus || "No Video")}</span>`}</td><td>${isAdmin() ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteAttendance('${escapeHtml(a.id)}')">Delete</button>` : "-"}</td></tr>`; }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No logs.</td></tr>`;
       document.getElementById("rxBody").innerHTML = state.prescriptions.map(r => `<tr><td class="admin-bulk-col ${isAdmin() ? "" : "hidden"}"><input type="checkbox" class="chk-rx-row" value="${escapeHtml(r.id)}" /></td><td><strong>${escapeHtml(r.customerName)}</strong></td><td>${escapeHtml(r.phone || "-")}</td><td>${escapeHtml(r.odSph || "-")} / ${escapeHtml(r.odCyl || "-")}</td><td>${escapeHtml(r.osSph || "-")} / ${escapeHtml(r.osCyl || "-")}</td><td>${escapeHtml(r.lensType || "-")}</td><td><div class="action-group"><button type="button" class="btn btn-gold btn-sm" onclick="openPrescriptionPdf('${escapeHtml(r.id)}')">PDF / WhatsApp</button><button type="button" class="btn btn-outline btn-sm" onclick="editRx('${escapeHtml(r.id)}')">Edit</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteRx('${escapeHtml(r.id)}')">Delete</button></div></td></tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted);">No prescriptions saved yet.</td></tr>`;
-      document.getElementById("staffBody").innerHTML = state.users.map(u => { const active = u.active !== false, role = String(u.role || "").toLowerCase(), isAdministrator = ["super_admin", "admin", "owner"].includes(role), roleLabel = role === "super_admin" ? "Super Admin" : role === "admin" || role === "owner" ? "Admin" : "Employee"; return `<tr><td><strong>${escapeHtml(u.name)}</strong></td><td>${escapeHtml(u.phone)}</td><td><span class="badge ${isAdministrator ? "badge-owner" : "badge-emp"}">${escapeHtml(roleLabel)}</span></td><td>${state.showPasswords ? escapeHtml(u.password) : "••••••"}</td><td><span class="badge ${active ? "badge-paid" : "badge-inactive"}">${active ? "Active" : "Inactive"}</span></td><td>${isAdministrator ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button>` : `<div class="action-group"><button type="button" class="btn btn-outline btn-sm" onclick="openEditEmp('${escapeHtml(u.id)}')">Edit</button><button type="button" class="btn btn-gold btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Login (Punch In)','${escapeHtml(u.name)}')">Reset Login</button><button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Logout (Punch Out)','${escapeHtml(u.name)}')">Reset Logout</button><button type="button" class="btn ${active ? "btn-outline" : "btn-success"} btn-sm" onclick="toggleEmpStatus('${escapeHtml(u.id)}')">${active ? "Disable" : "Enable"}</button><button type="button" class="btn btn-danger btn-sm" onclick="removeEmployee('${escapeHtml(u.id)}')">Remove</button></div>`}</td></tr>`; }).join("");
+      document.getElementById("staffBody").innerHTML = state.users.map(u => {
+        const active = u.active !== false, roleLabel = normalizedRoleLabel(u), isAdministrator = roleLabel !== "Employee";
+        const canManageRow = isSuperAdmin() || !isAdministrator;
+        const actions = canManageRow ? `<div class="action-group">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openEditEmp('${escapeHtml(u.id)}')">Edit</button>
+          <button type="button" class="btn btn-gold btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Login (Punch In)','${escapeHtml(u.name)}')">Reset Login</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="adminResetAttendance('${escapeHtml(u.phone)}','Logout (Punch Out)','${escapeHtml(u.name)}')">Reset Logout</button>
+          <button type="button" class="btn ${active ? "btn-outline" : "btn-success"} btn-sm" onclick="toggleEmpStatus('${escapeHtml(u.id)}')">${active ? "Disable" : "Enable"}</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="removeEmployee('${escapeHtml(u.id)}')">Remove</button>
+        </div>` : `<button type="button" class="btn btn-outline btn-sm" onclick="adminResetEmpPassword('${escapeHtml(u.id)}')">Reset PW</button>`;
+        return `<tr><td><strong>${escapeHtml(u.name)}</strong></td><td>${escapeHtml(u.phone)}</td><td><span class="badge ${isAdministrator ? "badge-owner" : "badge-emp"}">${escapeHtml(roleLabel)}</span></td><td>${state.showPasswords ? escapeHtml(u.password) : "••••••"}</td><td><span class="badge ${active ? "badge-paid" : "badge-inactive"}">${active ? "Active" : "Inactive"}</span></td><td>${actions}</td></tr>`;
+      }).join("");
 
       if (isAdmin()) {
         const period = state.analyticsPeriod || "daily", groupMap = {};
@@ -2498,18 +2593,17 @@
     }
 
     function syncPrintCheckboxes(changed) {
-      const cbBill = document.getElementById("chkPrintBill"), cbRx = document.getElementById("chkPrintRx"), cbBoth = document.getElementById("chkPrintBoth");
-      if (!cbBill || !cbRx || !cbBoth) return;
-      if (changed === "both") { cbBill.checked = cbBoth.checked; cbRx.checked = cbBoth.checked; }
-      else { cbBoth.checked = cbBill.checked && cbRx.checked; }
-      document.getElementById("printBillSection")?.classList.toggle("hide-on-print", !cbBill.checked);
-      document.getElementById("printRxSection")?.classList.toggle("hide-on-print", !cbRx.checked);
+      const mode = changed || document.querySelector('input[name="printMode"]:checked')?.value || "bill";
+      const selected = document.querySelector(`input[name="printMode"][value="${mode}"]`);
+      if (selected) selected.checked = true;
+      document.getElementById("printBillSection")?.classList.toggle("hide-on-print", mode === "rx");
+      document.getElementById("printRxSection")?.classList.toggle("hide-on-print", mode === "bill");
     }
     function printSelectedDocs() {
-      const cbBill = document.getElementById("chkPrintBill"), cbRx = document.getElementById("chkPrintRx");
-      if (!cbBill?.checked && !cbRx?.checked) return alert("Please tick at least one document to print.");
+      const mode = document.querySelector('input[name="printMode"]:checked')?.value || "bill";
+      if (mode !== "bill" && !state.activeRx) return alert("No prescription is linked to this bill or matches its customer.");
       document.body.classList.toggle("thermal-print", document.getElementById("printPaperMode")?.value === "thermal");
-      syncPrintCheckboxes();
+      syncPrintCheckboxes(mode);
       window.print();
       setTimeout(() => document.body.classList.remove("thermal-print"), 500);
     }
@@ -2569,7 +2663,7 @@
       const response = await fetch(CLOUD_SYNC_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=UTF-8" },
-        body: JSON.stringify({ action, actorMobile: OWNER_PHONE, ...payload })
+        body: JSON.stringify({ action, actorMobile: state.currentUser?.phone || "", ...payload })
       });
       if (!response.ok) throw new Error(`Activity log request failed with HTTP ${response.status}.`);
       let result;
@@ -2584,40 +2678,91 @@
       return result;
     }
 
-    async function clearSelectedActivityLogs() {
+    function openActivityLogPasswordModal(mode) {
       if (!isAdmin() || activityLogClearInProgress) return;
+      if (mode === "selected" && selectedActivityLogIds.size === 0) return;
+      pendingActivityLogClearMode = mode;
+      document.getElementById("activityLogPasswordPrompt").textContent = mode === "selected"
+        ? `Enter your administrator password to archive and clear ${selectedActivityLogIds.size} selected activity log(s).`
+        : "Enter your administrator password to archive and clear all activity logs.";
+      document.getElementById("activityLogAdminPassword").value = "";
+      document.getElementById("activityLogPasswordError").classList.add("hidden");
+      document.getElementById("activityLogPasswordSubmit").disabled = false;
+      document.getElementById("activityLogPasswordModal").classList.remove("hidden");
+      document.getElementById("activityLogAdminPassword").focus();
+    }
+
+    function closeActivityLogPasswordModal() {
+      document.getElementById("activityLogPasswordModal").classList.add("hidden");
+      document.getElementById("activityLogAdminPassword").value = "";
+      pendingActivityLogClearMode = "";
+    }
+
+    async function confirmActivityLogClear() {
+      if (!isAdmin() || activityLogClearInProgress) return;
+      const password = document.getElementById("activityLogAdminPassword").value;
+      const errorEl = document.getElementById("activityLogPasswordError");
+      if (!password.trim()) {
+        errorEl.textContent = "Administrator password is required.";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+      const mode = pendingActivityLogClearMode;
+      const count = selectedActivityLogIds.size;
+      if (!mode || (mode === "selected" && count === 0)) return closeActivityLogPasswordModal();
+      const confirmation = mode === "selected"
+        ? `Clear and archive ${count} selected activity log(s)?`
+        : "Clear and archive all activity logs? This cannot be undone from the Activity Log.";
+      if (!confirm(confirmation)) return;
+      document.getElementById("activityLogPasswordSubmit").disabled = true;
+      errorEl.classList.add("hidden");
+      if (mode === "selected") await clearSelectedActivityLogs(password);
+      else await clearAllActivityLogs(password);
+    }
+
+    async function clearSelectedActivityLogs(password) {
+      if (!isAdmin() || activityLogClearInProgress) return;
+      if (password === undefined) return openActivityLogPasswordModal("selected");
       const logIds = [...selectedActivityLogIds];
-      if (!logIds.length || !confirm(`Clear and archive ${logIds.length} selected activity log(s)?`)) return;
       activityLogClearInProgress = true;
       updateActivityLogSelectionUI();
       try {
-        await postActivityLogAction("clearSelectedLogs", { logIds, archive: true });
+        await postActivityLogAction("clearSelectedLogs", { logIds, archive: true, actorPassword: password, adminPassword: password });
         state.auditLogs = (Array.isArray(state.auditLogs) ? state.auditLogs : []).filter(log => !logIds.includes(String(log.id ?? "")));
         logIds.forEach(id => selectedActivityLogIds.delete(id));
         saveLocal();
         renderActivityLog();
+        closeActivityLogPasswordModal();
       } catch (error) {
-        alert(`Could not clear selected activity logs: ${error instanceof Error ? error.message : String(error)}`);
+        const errorEl = document.getElementById("activityLogPasswordError");
+        errorEl.textContent = `Could not clear selected activity logs: ${error instanceof Error ? error.message : String(error)}`;
+        errorEl.classList.remove("hidden");
       } finally {
         activityLogClearInProgress = false;
+        document.getElementById("activityLogPasswordSubmit").disabled = false;
         updateActivityLogSelectionUI();
       }
     }
 
-    async function clearAllActivityLogs() {
-      if (!isAdmin() || activityLogClearInProgress || !confirm("Clear and archive all activity logs? This cannot be undone from the Activity Log.")) return;
+    async function clearAllActivityLogs(password) {
+      if (!isAdmin() || activityLogClearInProgress) return;
+      if (password === undefined) return openActivityLogPasswordModal("all");
       activityLogClearInProgress = true;
       updateActivityLogSelectionUI();
       try {
-        await postActivityLogAction("clearAllLogs", { archive: true });
+        await postActivityLogAction("clearAllLogs", { archive: true, actorPassword: password, adminPassword: password });
         state.auditLogs = [];
         selectedActivityLogIds.clear();
         saveLocal();
         renderActivityLog();
+        closeActivityLogPasswordModal();
       } catch (error) {
-        alert(`Could not clear activity logs: ${error instanceof Error ? error.message : String(error)}`);
+        const errorEl = document.getElementById("activityLogPasswordError");
+        errorEl.textContent = `Could not clear activity logs: ${error instanceof Error ? error.message : String(error)}`;
+        errorEl.classList.remove("hidden");
       } finally {
         activityLogClearInProgress = false;
+        document.getElementById("activityLogPasswordSubmit").disabled = false;
         updateActivityLogSelectionUI();
       }
     }
@@ -2636,6 +2781,27 @@
     function cancelFinEdit() { document.getElementById("finEditId").value = ""; document.getElementById("finParticulars").value = ""; document.getElementById("finAmount").value = ""; document.getElementById("finSubmitBtn").textContent = "+ Add Expense"; document.getElementById("finCancelBtn").classList.add("hidden"); }
     function deleteFinExpense(id) { if (!isAdmin() || !confirm("Delete this expense record?")) return; localStorage.setItem(FIN_KEY_TX, JSON.stringify(loadFinExpenses().filter(x => String(x.id) !== String(id)))); pushToCloud("Expenses", { id, deletedAt: new Date().toISOString() }, "delete"); renderFinanceModule(); }
     function setFinReport(v) { finReportView = v; ["total","daily","weekly","monthly"].forEach(x => document.getElementById("finTab-" + x)?.classList.toggle("active", x === v)); renderFinanceModule(); }
+    function applyFinDateFilter() {
+      const from = document.getElementById("finFromDate").value;
+      const to = document.getElementById("finToDate").value;
+      if ((from && !/^\d{4}-\d{2}-\d{2}$/.test(from)) || (to && !/^\d{4}-\d{2}-\d{2}$/.test(to))) {
+        return alert("Enter valid dates in YYYY-MM-DD format.");
+      }
+      if (from && to && from > to) return alert("From Date cannot be later than To Date.");
+      finDateFilter = { from, to };
+      renderFinanceModule();
+    }
+    function resetFinDateFilter() {
+      document.getElementById("finFromDate").value = "";
+      document.getElementById("finToDate").value = "";
+      finDateFilter = { from: "", to: "" };
+      renderFinanceModule();
+    }
+    function isWithinFinDateFilter(date) {
+      const key = String(date || "").slice(0, 10);
+      return (!finDateFilter.from || key >= finDateFilter.from) &&
+        (!finDateFilter.to || key <= finDateFilter.to);
+    }
     function renderFinanceModule() {
       const denied = document.getElementById("finAccessDenied"), content = document.getElementById("finContent");
       if (!denied || !content) return;
@@ -2643,11 +2809,14 @@
       if (!admin) return;
       const opening = loadFinFund(); document.getElementById("finOpeningInput").value = opening;
       const dateEl = document.getElementById("finDate"); if (dateEl && !dateEl.value) dateEl.value = getTodayDateKey();
+      document.getElementById("finFromDate").value = finDateFilter.from;
+      document.getElementById("finToDate").value = finDateFilter.to;
+      const filteredBills = state.bills.filter(b => isWithinFinDateFilter(getBillDateKey(b)));
       const bizMap = {};
-      state.bills.forEach(b => { const dk = getBillDateKey(b); bizMap[dk] = bizMap[dk] || { count: 0, gross: 0, cash: 0, online: 0, due: 0 }; const amt = Number(b.grandTotal || 0); bizMap[dk].count++; bizMap[dk].gross += amt; if (isOnlineMode(b.paymentMode)) bizMap[dk].online += amt; else bizMap[dk].cash += amt; bizMap[dk].due += Number(b.balanceDue || 0); });
+      filteredBills.forEach(b => { const dk = getBillDateKey(b); bizMap[dk] = bizMap[dk] || { count: 0, gross: 0, cash: 0, online: 0, due: 0 }; const amt = Number(b.grandTotal || 0); bizMap[dk].count++; bizMap[dk].gross += amt; if (isOnlineMode(b.paymentMode)) bizMap[dk].online += amt; else bizMap[dk].cash += amt; bizMap[dk].due += Number(b.balanceDue || 0); });
       document.getElementById("finBusinessBody").innerHTML = Object.entries(bizMap).sort((a, b) => b[0].localeCompare(a[0])).map(([dk, v]) => `<tr><td>${escapeHtml(dk)}</td><td>${v.count}</td><td>${finFmtINR(v.gross)}</td><td>${finFmtINR(v.cash)}</td><td>${finFmtINR(v.online)}</td><td>${finFmtINR(v.due)}</td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">No business records in the Bills sheet.</td></tr>`;
-      const businessTotal = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0), cashTotal = state.bills.filter(b => !isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0), onlineTotal = businessTotal - cashTotal;
-      const sorted = loadFinExpenses().slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const businessTotal = filteredBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0), cashTotal = filteredBills.filter(b => !isOnlineMode(b.paymentMode)).reduce((s, b) => s + Number(b.grandTotal || 0), 0), onlineTotal = businessTotal - cashTotal;
+      const sorted = loadFinExpenses().filter(e => isWithinFinDateFilter(e.date)).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
       let running = opening + businessTotal, spent = 0;
       const enriched = sorted.map(e => { spent += Number(e.amount); running -= Number(e.amount); return { ...e, balance: running }; });
       const today = getTodayDateKey(), weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10), monthKey = today.slice(0, 7);
